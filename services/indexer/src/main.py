@@ -1,0 +1,86 @@
+"""Indexer service — indexes on-chain events and serves GraphQL API."""
+
+import asyncio
+from contextlib import asynccontextmanager
+
+import structlog
+from fastapi import FastAPI
+from strawberry.fastapi import GraphQLRouter
+from web3 import Web3
+
+from src.config import settings
+from src.database import async_session, engine
+from src.models.base import Base
+from src.resolvers.schema import create_schema
+from src.services.event_listener import EventListener
+from src.services.indexer_service import IndexerService
+
+logger = structlog.get_logger()
+
+# Module-level references set during lifespan
+_indexer_service: IndexerService | None = None
+_indexer_task: asyncio.Task | None = None
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    global _indexer_service, _indexer_task
+
+    # Create tables if they don't exist (dev convenience)
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+
+    # Set up event listener and indexer
+    w3 = Web3(Web3.HTTPProvider(settings.rpc_url))
+
+    if settings.privacy_vault_address and settings.position_manager_address:
+        event_listener = EventListener(
+            w3=w3,
+            vault_address=settings.privacy_vault_address,
+            position_manager_address=settings.position_manager_address,
+        )
+        _indexer_service = IndexerService(
+            event_listener=event_listener,
+            session_factory=async_session,
+            batch_size=settings.batch_size,
+        )
+
+        # Mount GraphQL with live tree reference
+        schema = create_schema(
+            tree=_indexer_service.tree,
+            session_factory=async_session,
+        )
+        graphql_app = GraphQLRouter(schema)
+        app.include_router(graphql_app, prefix="/graphql")
+
+        # Start indexer background loop
+        _indexer_task = asyncio.create_task(
+            _indexer_service.run_loop(poll_interval=settings.poll_interval_seconds)
+        )
+        logger.info("indexer_started")
+    else:
+        logger.warning("indexer_skipped", reason="vault/position_manager addresses not configured")
+
+    yield
+
+    # Shutdown
+    if _indexer_task is not None:
+        _indexer_task.cancel()
+        try:
+            await _indexer_task
+        except asyncio.CancelledError:
+            pass
+    logger.info("indexer_stopped")
+
+
+app = FastAPI(
+    title="Privacy DeFi Indexer",
+    description="Event indexer and GraphQL API for ZK privacy middleware",
+    version="0.1.0",
+    lifespan=lifespan,
+)
+
+
+@app.get("/health")
+async def health() -> dict[str, str]:
+    return {"status": "ok"}

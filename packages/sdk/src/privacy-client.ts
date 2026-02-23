@@ -1,0 +1,380 @@
+/**
+ * PrivacyClient — main orchestrator for the privacy-focused DeFi lending SDK.
+ *
+ * Coordinates between NoteManager, ProofGenerator, RelayerClient,
+ * MerkleTreeClient, and on-chain contracts.
+ */
+
+import type {
+  PrivacyClientConfig,
+  Note,
+  DepositParams,
+  BorrowParams,
+  RepayParams,
+  WithdrawParams,
+  OperationResult,
+  FeeEstimate,
+  MerklePath,
+} from '@privacy-defi/core';
+import {
+  NoteStatus,
+  OperationType,
+  NoteManager,
+  MemoryStorageAdapter,
+  computeOwner,
+  computeCommitment,
+  computeNullifier,
+  computeHealthFactor,
+  ConfigError,
+  ACTION_BORROW,
+  ACTION_REPAY,
+  ACTION_WITHDRAW,
+} from '@privacy-defi/core';
+import { ProofGenerator } from '@privacy-defi/circuits';
+import { RelayerClient } from '@privacy-defi/relayer-client';
+import { MerkleTreeClient } from './merkle-tree-client.js';
+
+export class PrivacyClient {
+  private config: PrivacyClientConfig;
+  private noteManager: NoteManager;
+  private proofGenerator: ProofGenerator;
+  private relayerClient: RelayerClient | null = null;
+  private merkleTreeClient: MerkleTreeClient | null = null;
+  private initialized = false;
+
+  constructor(config: PrivacyClientConfig) {
+    this.config = config;
+    this.noteManager = new NoteManager(config.storage ?? new MemoryStorageAdapter());
+    this.proofGenerator = new ProofGenerator();
+
+    if (config.relayerUrl) {
+      this.relayerClient = new RelayerClient({ baseUrl: config.relayerUrl });
+    }
+    if (config.indexerUrl) {
+      this.merkleTreeClient = new MerkleTreeClient(config.indexerUrl);
+    }
+  }
+
+  /** Initialize the client (preload proof generator). */
+  async connect(): Promise<void> {
+    if (!this.config.vaultAddress) throw new ConfigError('vaultAddress is required');
+    if (!this.config.positionManagerAddress) throw new ConfigError('positionManagerAddress is required');
+    await this.proofGenerator.initialize();
+    this.initialized = true;
+  }
+
+  /** Check if the client is initialized. */
+  get isConnected(): boolean {
+    return this.initialized;
+  }
+
+  /**
+   * Deposit collateral into a private note.
+   * Creates a new UTXO note and generates a deposit proof.
+   */
+  async deposit(params: DepositParams): Promise<OperationResult> {
+    this.ensureConnected();
+
+    const nonce = BigInt(Math.floor(Math.random() * Number.MAX_SAFE_INTEGER));
+    const owner = computeOwner(params.secretKey);
+    const commitment = computeCommitment({
+      owner,
+      asset: params.asset,
+      amount: params.amount,
+      debt: 0n,
+      debtAsset: '0x0000000000000000000000000000000000000000' as `0x${string}`,
+      protocol: params.protocolId,
+      nonce,
+    });
+
+    const proofResult = await this.proofGenerator.generateDepositProof({
+      commitment,
+      amount: params.amount,
+      asset: params.asset,
+      protocol: params.protocolId,
+    });
+
+    // Create the note in local storage
+    const note = this.noteManager.createNote({
+      secretKey: params.secretKey,
+      asset: params.asset,
+      amount: params.amount,
+      debt: 0n,
+      debtAsset: '0x0000000000000000000000000000000000000000' as `0x${string}`,
+      protocol: params.protocolId,
+      nonce,
+    });
+
+    return {
+      txHash: proofResult.proof, // Placeholder — in production, call VaultClient.deposit()
+      newNote: note,
+    };
+  }
+
+  /**
+   * Borrow against a private note via relayer.
+   * Nullifies the old note, creates a new note with updated debt.
+   */
+  async borrow(params: BorrowParams): Promise<OperationResult> {
+    this.ensureConnected();
+    this.ensureRelayer();
+
+    const merklePath = await this.getMerklePath(params.note.leafIndex!);
+    const newNonce = BigInt(Math.floor(Math.random() * Number.MAX_SAFE_INTEGER));
+
+    const proofResult = await this.proofGenerator.generateBorrowProof({
+      secretKey: params.secretKey,
+      note: {
+        owner: params.note.owner,
+        asset: params.note.asset,
+        amount: params.note.amount,
+        debt: params.note.debt,
+        debtAsset: params.note.debtAsset,
+        protocol: params.note.protocol,
+        nonce: params.note.nonce,
+      },
+      newNonce,
+      actionNonce: ACTION_BORROW,
+      merklePath,
+      leafIndex: params.note.leafIndex!,
+      borrowAmount: params.borrowAmount,
+      recipient: params.recipient,
+      priceCollateral: 0n, // Would come from oracle
+      priceDebt: 0n,
+      liquidationThreshold: 0n,
+      relayerFee: 0n,
+      maxRelayerFee: params.maxRelayerFee,
+    });
+
+    const response = await this.relayerClient!.relay(
+      OperationType.Borrow,
+      proofResult.proof,
+      proofResult.publicInputs,
+      params.maxRelayerFee,
+    );
+
+    // Mark old note spent, create new note
+    this.noteManager.spendNote(params.note.commitment);
+    const newNote = this.noteManager.createNote({
+      secretKey: params.secretKey,
+      asset: params.note.asset,
+      amount: params.note.amount,
+      debt: params.note.debt + params.borrowAmount,
+      debtAsset: params.note.debtAsset,
+      protocol: params.note.protocol,
+      nonce: newNonce,
+    });
+
+    return {
+      txHash: response.txHash as `0x${string}`,
+      newNote,
+      nullifiedCommitment: params.note.commitment,
+    };
+  }
+
+  /**
+   * Repay debt on a private note via relayer.
+   */
+  async repay(params: RepayParams): Promise<OperationResult> {
+    this.ensureConnected();
+    this.ensureRelayer();
+
+    const merklePath = await this.getMerklePath(params.note.leafIndex!);
+    const newNonce = BigInt(Math.floor(Math.random() * Number.MAX_SAFE_INTEGER));
+
+    const proofResult = await this.proofGenerator.generateRepayProof({
+      secretKey: params.secretKey,
+      note: {
+        owner: params.note.owner,
+        asset: params.note.asset,
+        amount: params.note.amount,
+        debt: params.note.debt,
+        debtAsset: params.note.debtAsset,
+        protocol: params.note.protocol,
+        nonce: params.note.nonce,
+      },
+      newNonce,
+      actionNonce: ACTION_REPAY,
+      merklePath,
+      leafIndex: params.note.leafIndex!,
+      repayAmount: params.repayAmount,
+      relayerFee: 0n,
+      maxRelayerFee: params.maxRelayerFee,
+    });
+
+    const response = await this.relayerClient!.relay(
+      OperationType.Repay,
+      proofResult.proof,
+      proofResult.publicInputs,
+      params.maxRelayerFee,
+    );
+
+    this.noteManager.spendNote(params.note.commitment);
+    const newDebt = params.note.debt - params.repayAmount;
+    const newNote = this.noteManager.createNote({
+      secretKey: params.secretKey,
+      asset: params.note.asset,
+      amount: params.note.amount,
+      debt: newDebt > 0n ? newDebt : 0n,
+      debtAsset: params.note.debtAsset,
+      protocol: params.note.protocol,
+      nonce: newNonce,
+    });
+
+    return {
+      txHash: response.txHash as `0x${string}`,
+      newNote,
+      nullifiedCommitment: params.note.commitment,
+    };
+  }
+
+  /**
+   * Withdraw collateral from a private note via relayer.
+   */
+  async withdraw(params: WithdrawParams): Promise<OperationResult> {
+    this.ensureConnected();
+    this.ensureRelayer();
+
+    const merklePath = await this.getMerklePath(params.note.leafIndex!);
+    const newNonce = BigInt(Math.floor(Math.random() * Number.MAX_SAFE_INTEGER));
+    const isFullWithdrawal = params.withdrawAmount === params.note.amount;
+
+    const proofResult = await this.proofGenerator.generateWithdrawProof({
+      secretKey: params.secretKey,
+      note: {
+        owner: params.note.owner,
+        asset: params.note.asset,
+        amount: params.note.amount,
+        debt: params.note.debt,
+        debtAsset: params.note.debtAsset,
+        protocol: params.note.protocol,
+        nonce: params.note.nonce,
+      },
+      newNonce,
+      actionNonce: ACTION_WITHDRAW,
+      merklePath,
+      leafIndex: params.note.leafIndex!,
+      withdrawAmount: params.withdrawAmount,
+      recipient: params.recipient,
+      priceCollateral: 0n,
+      priceDebt: 0n,
+      liquidationThreshold: 0n,
+      relayerFee: 0n,
+      maxRelayerFee: params.maxRelayerFee,
+      isFullWithdrawal,
+    });
+
+    const response = await this.relayerClient!.relay(
+      OperationType.Withdraw,
+      proofResult.proof,
+      proofResult.publicInputs,
+      params.maxRelayerFee,
+    );
+
+    this.noteManager.spendNote(params.note.commitment);
+    let newNote: Note | undefined;
+    if (!isFullWithdrawal) {
+      newNote = this.noteManager.createNote({
+        secretKey: params.secretKey,
+        asset: params.note.asset,
+        amount: params.note.amount - params.withdrawAmount,
+        debt: params.note.debt,
+        debtAsset: params.note.debtAsset,
+        protocol: params.note.protocol,
+        nonce: newNonce,
+      });
+    }
+
+    return {
+      txHash: response.txHash as `0x${string}`,
+      newNote,
+      nullifiedCommitment: params.note.commitment,
+    };
+  }
+
+  /** Get all notes managed by the client. */
+  getNotes(status?: NoteStatus): Note[] {
+    return this.noteManager.getNotes(status);
+  }
+
+  /** Compute health factor for a note given oracle prices. */
+  getHealthFactor(
+    note: Note,
+    priceCollateral: bigint,
+    priceDebt: bigint,
+    liquidationThreshold: bigint,
+  ) {
+    return computeHealthFactor(
+      note.amount,
+      priceCollateral,
+      note.debt,
+      priceDebt,
+      liquidationThreshold,
+    );
+  }
+
+  /** Estimate relayer fee for an operation. */
+  async estimateFee(operationType: OperationType): Promise<FeeEstimate> {
+    this.ensureRelayer();
+    return this.relayerClient!.estimateFee(operationType);
+  }
+
+  /** Save notes to storage (encrypted). */
+  async saveNotes(password: string): Promise<void> {
+    await this.noteManager.save(password);
+  }
+
+  /** Load notes from storage (encrypted). */
+  async loadNotes(password: string): Promise<void> {
+    await this.noteManager.load(password);
+  }
+
+  /** Sync notes with the on-chain state via the indexer. */
+  async syncNotes(): Promise<void> {
+    if (!this.merkleTreeClient) return;
+
+    const pending = this.noteManager.getNotes(NoteStatus.Pending);
+    const events = await this.merkleTreeClient.getEvents(0, 1000);
+
+    for (const note of pending) {
+      const depositEvent = events.find(
+        (e) => e.eventType === 'Deposit' && e.commitment === note.commitment,
+      );
+      // Ideally we'd also check LeafInserted events, but this is sufficient for the stub
+      if (depositEvent) {
+        this.noteManager.confirmNote(note.commitment, depositEvent.logIndex, depositEvent.blockNumber);
+      }
+    }
+
+    // Check for spent notes
+    const active = this.noteManager.getNotes(NoteStatus.Active);
+    for (const note of active) {
+      const nullified = events.find(
+        (e) => e.nullifier && e.commitment === note.commitment,
+      );
+      if (nullified) {
+        this.noteManager.spendNote(note.commitment);
+      }
+    }
+  }
+
+  /** Get a Merkle path from the indexer. */
+  private async getMerklePath(leafIndex: number): Promise<MerklePath> {
+    if (!this.merkleTreeClient) {
+      throw new ConfigError('indexerUrl is required for Merkle path retrieval');
+    }
+    return this.merkleTreeClient.getPath(leafIndex);
+  }
+
+  private ensureConnected(): void {
+    if (!this.initialized) {
+      throw new ConfigError('Client not connected. Call connect() first.');
+    }
+  }
+
+  private ensureRelayer(): void {
+    if (!this.relayerClient) {
+      throw new ConfigError('relayerUrl is required for relayed operations');
+    }
+  }
+}

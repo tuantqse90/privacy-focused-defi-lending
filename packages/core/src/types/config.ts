@@ -1,0 +1,38 @@
+/** Configuration for the PrivacyClient SDK. */
+export interface PrivacyClientConfig {
+  /** RPC URL for the Monad node. */
+  rpcUrl: string;
+  /** Chain ID (default: Monad). */
+  chainId?: number;
+  /** PrivacyVault contract address. */
+  vaultAddress: `0x${string}`;
+  /** PositionManager contract address. */
+  positionManagerAddress: `0x${string}`;
+  /** Relayer contract address. */
+  relayerContractAddress?: `0x${string}`;
+  /** Relayer HTTP API URL. */
+  relayerUrl?: string;
+  /** Indexer GraphQL endpoint URL. */
+  indexerUrl?: string;
+  /** Storage adapter for persisting notes. */
+  storage?: StorageAdapter;
+}
+
+/** Configuration for the relayer client. */
+export interface RelayerConfig {
+  /** Base URL of the relayer HTTP API. */
+  baseUrl: string;
+  /** Request timeout in milliseconds (default: 30000). */
+  timeout?: number;
+  /** Maximum number of retry attempts (default: 3). */
+  maxRetries?: number;
+  /** Base delay for exponential backoff in ms (default: 1000). */
+  retryBaseDelay?: number;
+}
+
+/** Abstraction for note storage (memory, localStorage, etc.). */
+export interface StorageAdapter {
+  get(key: string): Promise<string | null>;
+  set(key: string, value: string): Promise<void>;
+  delete(key: string): Promise<void>;
+}

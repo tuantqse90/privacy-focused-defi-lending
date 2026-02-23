@@ -1,0 +1,12 @@
+// Re-export everything from internal packages for convenience
+export * from '@privacy-defi/core';
+export { ProofGenerator, CIRCUIT_METADATA, getCircuitInfo, bigintToHex, hexToBigint, formatPublicInputs } from '@privacy-defi/circuits';
+export { RelayerClient, withRetry } from '@privacy-defi/relayer-client';
+
+// SDK-specific exports
+export { PrivacyClient } from './privacy-client.js';
+export { MerkleTreeClient } from './merkle-tree-client.js';
+export type { MerkleTreeInfo, NoteEvent } from './merkle-tree-client.js';
+export { VaultClient, PositionManagerClient } from './contracts/index.js';
+export { PRIVACY_VAULT_ABI, POSITION_MANAGER_ABI, RELAYER_ABI, ERC20_ABI } from './contracts/index.js';
+export { monad, monadMainnet } from './chains.js';

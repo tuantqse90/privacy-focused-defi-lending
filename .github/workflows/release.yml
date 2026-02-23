@@ -1,0 +1,124 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+env:
+  FOUNDRY_PROFILE: default
+  NODE_VERSION: "20"
+  PYTHON_VERSION: "3.11"
+
+jobs:
+  # ───────────────────────────────────────────────────────────────────
+  # Full Test Suite
+  # ───────────────────────────────────────────────────────────────────
+  full-tests:
+    name: Full Test Suite
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: nightly
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Poetry
+        run: pip install poetry
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      # Solidity
+      - name: Build & test contracts
+        working-directory: contracts
+        run: |
+          forge build --sizes
+          forge test -vvv
+
+      # Extended fuzzing (release only — 2000 runs)
+      - name: Extended fuzz testing
+        working-directory: contracts
+        run: forge test --fuzz-runs 2000 -vv
+
+      # Python services
+      - name: Test Indexer
+        working-directory: services/indexer
+        run: |
+          poetry install
+          poetry run pytest tests/ -v --timeout=60
+
+      - name: Test Relayer
+        working-directory: services/relayer
+        run: |
+          poetry install
+          poetry run pytest tests/ -v --timeout=60
+
+      - name: Test Liquidation Bot
+        working-directory: services/liquidation_bot
+        run: |
+          poetry install
+          poetry run pytest tests/ -v --timeout=60
+
+      # TypeScript
+      - name: Install JS dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Test SDK packages
+        run: |
+          pnpm --filter @privacy-defi/core test
+          pnpm --filter @privacy-defi/circuits test
+          pnpm --filter @privacy-defi/relayer-client test
+          pnpm --filter @privacy-defi/sdk test
+          pnpm --filter @privacy-defi/react test
+          pnpm --filter @privacy-defi/frontend test
+
+      # E2E integration tests
+      - name: Build contracts for E2E
+        working-directory: contracts
+        run: forge build
+
+      - name: Install E2E dependencies
+        working-directory: tests
+        run: poetry install
+
+      - name: Run E2E + performance + privacy tests
+        working-directory: tests
+        run: poetry run pytest e2e/ performance/ privacy/ -v --timeout=120
+
+  # ───────────────────────────────────────────────────────────────────
+  # Gas Report
+  # ───────────────────────────────────────────────────────────────────
+  gas-report:
+    name: Gas Report
+    runs-on: ubuntu-latest
+    needs: [full-tests]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: nightly
+
+      - name: Generate gas report
+        working-directory: contracts
+        run: forge test --gas-report

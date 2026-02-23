@@ -1,0 +1,8 @@
+[package]
+name = "liquidate"
+type = "bin"
+authors = ["Privacy DeFi Team"]
+compiler_version = ">=0.30.0"
+
+[dependencies]
+privacy_lib = { path = "../lib" }

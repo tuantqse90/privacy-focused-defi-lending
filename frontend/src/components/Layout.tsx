@@ -1,0 +1,43 @@
+import React from 'react';
+import type { Page } from '../store/useAppStore.js';
+import { useAppStore } from '../store/useAppStore.js';
+
+const NAV_ITEMS: { page: Page; label: string }[] = [
+  { page: 'dashboard', label: 'Dashboard' },
+  { page: 'deposit', label: 'Deposit' },
+  { page: 'borrow', label: 'Borrow' },
+  { page: 'repay', label: 'Repay' },
+  { page: 'withdraw', label: 'Withdraw' },
+  { page: 'settings', label: 'Settings' },
+];
+
+export function Layout({ children }: { children: React.ReactNode }) {
+  const { currentPage, setPage, secretKey } = useAppStore();
+
+  return (
+    <div className="app-layout">
+      <header className="app-header">
+        <h1 className="app-title">ShadowLend</h1>
+        <nav className="app-nav">
+          {NAV_ITEMS.map((item) => (
+            <button
+              key={item.page}
+              className={`nav-btn ${currentPage === item.page ? 'active' : ''}`}
+              onClick={() => setPage(item.page)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
+        <div className="connection-status">
+          {secretKey ? (
+            <span className="status-connected">Connected</span>
+          ) : (
+            <span className="status-disconnected">Not Connected</span>
+          )}
+        </div>
+      </header>
+      <main className="app-main">{children}</main>
+    </div>
+  );
+}

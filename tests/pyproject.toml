@@ -1,0 +1,28 @@
+[tool.poetry]
+name = "privacy-defi-integration-tests"
+version = "0.1.0"
+description = "Integration, E2E, performance, and privacy tests for ZK Privacy Middleware"
+authors = ["privacy-defi"]
+package-mode = false
+
+[tool.poetry.dependencies]
+python = "^3.11"
+web3 = "^6.0"
+httpx = "^0.27"
+pytest = "^8.0"
+pytest-asyncio = "^0.24"
+pytest-timeout = "^2.2"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+timeout = 120
+pythonpath = ["."]
+testpaths = ["e2e", "performance", "privacy", "testnet"]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "testnet: marks tests that require a live RPC endpoint",
+]
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

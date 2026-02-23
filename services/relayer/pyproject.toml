@@ -1,0 +1,36 @@
+[tool.poetry]
+name = "privacy-defi-relayer"
+version = "0.1.0"
+description = "Relayer service for ZK privacy middleware"
+authors = ["Privacy DeFi Team"]
+readme = "README.md"
+packages = [{include = "src"}]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+fastapi = "^0.115.0"
+uvicorn = {extras = ["standard"], version = "^0.34.0"}
+web3 = "^7.6.0"
+pydantic = "^2.10.0"
+pydantic-settings = "^2.7.0"
+celery = {extras = ["redis"], version = "^5.4.0"}
+structlog = "^24.4.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.3.0"
+pytest-asyncio = "^0.24.0"
+pytest-cov = "^6.0.0"
+ruff = "^0.8.0"
+httpx = "^0.28.0"
+fakeredis = "^2.26.0"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 88
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

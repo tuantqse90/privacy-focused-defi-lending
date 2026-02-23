@@ -1,0 +1,55 @@
+# Foundry
+contracts/out/
+contracts/cache/
+contracts/cache_forge/
+contracts/broadcast/
+
+# Noir
+circuits/*/target/
+circuits/*/proofs/
+circuits/lib/target/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+.eggs/
+*.egg
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Node / TypeScript
+node_modules/
+.turbo/
+dist/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+services/postgres_data/
+services/redis_data/
+
+# Coverage
+lcov.info
+coverage/
+htmlcov/

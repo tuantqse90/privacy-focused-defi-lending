@@ -1,0 +1,63 @@
+import type { Note } from './note.js';
+
+/** Parameters for a deposit operation. */
+export interface DepositParams {
+  /** Collateral asset address. */
+  asset: `0x${string}`;
+  /** Amount to deposit in wei. */
+  amount: bigint;
+  /** Target lending protocol ID. */
+  protocolId: number;
+  /** User's secret key for note ownership. */
+  secretKey: `0x${string}`;
+}
+
+/** Parameters for a borrow operation. */
+export interface BorrowParams {
+  /** Note to borrow against (will be nullified). */
+  note: Note;
+  /** Amount to borrow in wei. */
+  borrowAmount: bigint;
+  /** Recipient address for borrowed funds. */
+  recipient: `0x${string}`;
+  /** User's secret key. */
+  secretKey: `0x${string}`;
+  /** Maximum relayer fee in wei. */
+  maxRelayerFee: bigint;
+}
+
+/** Parameters for a repay operation. */
+export interface RepayParams {
+  /** Note with outstanding debt (will be nullified). */
+  note: Note;
+  /** Amount to repay in wei. */
+  repayAmount: bigint;
+  /** User's secret key. */
+  secretKey: `0x${string}`;
+  /** Maximum relayer fee in wei. */
+  maxRelayerFee: bigint;
+}
+
+/** Parameters for a withdraw operation. */
+export interface WithdrawParams {
+  /** Note to withdraw from (will be nullified). */
+  note: Note;
+  /** Amount to withdraw in wei. */
+  withdrawAmount: bigint;
+  /** Recipient address for withdrawn funds. */
+  recipient: `0x${string}`;
+  /** User's secret key. */
+  secretKey: `0x${string}`;
+  /** Maximum relayer fee in wei. */
+  maxRelayerFee: bigint;
+}
+
+/** Result of any privacy operation. */
+export interface OperationResult {
+  /** Transaction hash (or Celery task ID if relayed). */
+  txHash: `0x${string}`;
+  /** The new note created by this operation (if any). */
+  newNote?: Note;
+  /** The nullified (spent) note commitment. */
+  nullifiedCommitment?: `0x${string}`;
+}

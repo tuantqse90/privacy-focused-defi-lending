@@ -1,0 +1,7 @@
+# Example prover inputs for deposit circuit
+owner = "0x1234"
+nonce = "0xabcd"
+commitment = ""
+amount = "1000000000000000000"
+asset = "0xdead"
+protocol = "0"

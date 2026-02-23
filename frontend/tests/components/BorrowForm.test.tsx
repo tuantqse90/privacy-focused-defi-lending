@@ -1,0 +1,52 @@
+import '../../tests/setup.js';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import React from 'react';
+import { renderWithProviders } from '../helpers.js';
+import { BorrowForm } from '../../src/components/BorrowForm.js';
+import { useAppStore } from '../../src/store/useAppStore.js';
+
+describe('BorrowForm', () => {
+  beforeEach(() => {
+    useAppStore.setState({ secretKey: '0xabc123', currentPage: 'borrow', txHistory: [] });
+  });
+
+  it('renders form elements', async () => {
+    renderWithProviders(<BorrowForm />);
+    await waitFor(() => {
+      expect(screen.getByTestId('borrow-form')).toBeDefined();
+      expect(screen.getByTestId('borrow-note-select')).toBeDefined();
+      expect(screen.getByTestId('borrow-amount')).toBeDefined();
+    });
+  });
+
+  it('validates missing note selection', async () => {
+    renderWithProviders(<BorrowForm />);
+    await waitFor(() => {
+      expect(screen.getByTestId('borrow-submit')).toBeDefined();
+    });
+
+    fireEvent.change(screen.getByTestId('borrow-amount'), { target: { value: '100' } });
+    fireEvent.change(screen.getByTestId('borrow-recipient'), {
+      target: { value: '0x1234567890123456789012345678901234567890' },
+    });
+    fireEvent.click(screen.getByTestId('borrow-submit'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('validation-error').textContent).toContain('select a note');
+    });
+  });
+
+  it('validates missing amount', async () => {
+    renderWithProviders(<BorrowForm />);
+    await waitFor(() => {
+      expect(screen.getByTestId('borrow-submit')).toBeDefined();
+    });
+
+    fireEvent.click(screen.getByTestId('borrow-submit'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('validation-error')).toBeDefined();
+    });
+  });
+});

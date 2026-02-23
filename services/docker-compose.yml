@@ -1,0 +1,123 @@
+services:
+  postgres:
+    image: postgres:16
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: privacy
+      POSTGRES_PASSWORD: privacy
+      POSTGRES_DB: privacy_indexer
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U privacy"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7.2-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  anvil:
+    image: ghcr.io/foundry-rs/foundry:latest
+    ports:
+      - "8545:8545"
+    entrypoint: ["anvil", "--host", "0.0.0.0", "--block-time", "1"]
+
+  indexer:
+    build:
+      context: ./indexer
+      dockerfile: Dockerfile
+    ports:
+      - "8001:8001"
+    environment:
+      INDEXER_DATABASE_URL: "postgresql+asyncpg://privacy:privacy@postgres:5432/privacy_indexer"
+      INDEXER_REDIS_URL: "redis://redis:6379/0"
+      INDEXER_RPC_URL: "http://anvil:8545"
+      INDEXER_PRIVACY_VAULT_ADDRESS: ""
+      INDEXER_POSITION_MANAGER_ADDRESS: ""
+      INDEXER_POLL_INTERVAL_SECONDS: "2"
+      INDEXER_BATCH_SIZE: "1000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      anvil:
+        condition: service_started
+
+  relayer:
+    build:
+      context: ./relayer
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      RELAYER_RPC_URL: "http://anvil:8545"
+      RELAYER_CHAIN_ID: "31337"
+      RELAYER_PRIVATE_KEY: ""
+      RELAYER_PRIVACY_VAULT_ADDRESS: ""
+      RELAYER_RELAYER_CONTRACT_ADDRESS: ""
+      RELAYER_MIN_FEE_WEI: "1000000000000000"
+      RELAYER_REDIS_URL: "redis://redis:6379/1"
+      RELAYER_FEE_MULTIPLIER: "1.2"
+      RELAYER_RATE_LIMIT_REQUESTS: "60"
+      RELAYER_RATE_LIMIT_WINDOW: "60"
+    depends_on:
+      redis:
+        condition: service_healthy
+      anvil:
+        condition: service_started
+
+  relayer-worker:
+    build:
+      context: ./relayer
+      dockerfile: Dockerfile
+    command: ["celery", "-A", "src.tasks.celery_app", "worker", "--loglevel=info"]
+    environment:
+      RELAYER_RPC_URL: "http://anvil:8545"
+      RELAYER_CHAIN_ID: "31337"
+      RELAYER_PRIVATE_KEY: ""
+      RELAYER_RELAYER_CONTRACT_ADDRESS: ""
+      RELAYER_REDIS_URL: "redis://redis:6379/1"
+    depends_on:
+      redis:
+        condition: service_healthy
+      anvil:
+        condition: service_started
+
+  liquidation-bot:
+    build:
+      context: ./liquidation_bot
+      dockerfile: Dockerfile
+    ports:
+      - "8002:8002"
+    environment:
+      LIQUIDATION_RPC_URL: "http://anvil:8545"
+      LIQUIDATION_BOT_PRIVATE_KEY: ""
+      LIQUIDATION_PRIVACY_VAULT_ADDRESS: ""
+      LIQUIDATION_RELAYER_URL: "http://relayer:8000"
+      LIQUIDATION_INDEXER_URL: "http://indexer:8001"
+      LIQUIDATION_POLL_INTERVAL_SECONDS: "5"
+      LIQUIDATION_MAX_CONCURRENT_LIQUIDATIONS: "3"
+      LIQUIDATION_ADAPTER_ADDRESSES: ""
+    depends_on:
+      anvil:
+        condition: service_started
+      relayer:
+        condition: service_started
+      indexer:
+        condition: service_started
+
+volumes:
+  postgres_data:
+  redis_data:

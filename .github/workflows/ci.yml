@@ -1,0 +1,169 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  FOUNDRY_PROFILE: default
+  NODE_VERSION: "20"
+  PYTHON_VERSION: "3.11"
+
+jobs:
+  # ───────────────────────────────────────────────────────────────────
+  # Lint
+  # ───────────────────────────────────────────────────────────────────
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Ruff
+        run: pip install ruff
+
+      - name: Lint Relayer
+        run: ruff check services/relayer/src/
+
+      - name: Lint Indexer
+        run: ruff check services/indexer/src/
+
+      - name: Lint Liquidation Bot
+        run: ruff check services/liquidation_bot/src/
+
+  # ───────────────────────────────────────────────────────────────────
+  # Solidity Tests
+  # ───────────────────────────────────────────────────────────────────
+  solidity-tests:
+    name: Solidity Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: nightly
+
+      - name: Build contracts
+        working-directory: contracts
+        run: forge build --sizes
+
+      - name: Run tests
+        working-directory: contracts
+        run: forge test -vvv
+
+      - name: Run coverage
+        working-directory: contracts
+        run: forge coverage
+        continue-on-error: true
+
+  # ───────────────────────────────────────────────────────────────────
+  # Python Service Tests
+  # ───────────────────────────────────────────────────────────────────
+  service-tests:
+    name: Service Tests
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [indexer, relayer, liquidation_bot]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Poetry
+        run: pip install poetry
+
+      - name: Install dependencies
+        working-directory: services/${{ matrix.service }}
+        run: poetry install
+
+      - name: Run tests
+        working-directory: services/${{ matrix.service }}
+        run: poetry run pytest tests/ -v --timeout=60
+
+  # ───────────────────────────────────────────────────────────────────
+  # TypeScript SDK + Frontend Tests
+  # ───────────────────────────────────────────────────────────────────
+  sdk-tests:
+    name: SDK & Frontend Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run SDK tests
+        run: |
+          pnpm --filter @privacy-defi/core test
+          pnpm --filter @privacy-defi/circuits test
+          pnpm --filter @privacy-defi/relayer-client test
+          pnpm --filter @privacy-defi/sdk test
+
+      - name: Run React tests
+        run: pnpm --filter @privacy-defi/react test
+
+      - name: Run Frontend tests
+        run: pnpm --filter @privacy-defi/frontend test
+
+  # ───────────────────────────────────────────────────────────────────
+  # E2E Integration Tests (main branch only)
+  # ───────────────────────────────────────────────────────────────────
+  e2e-tests:
+    name: E2E Integration Tests
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    needs: [solidity-tests, service-tests, sdk-tests]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: nightly
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Poetry
+        run: pip install poetry
+
+      - name: Build contracts
+        working-directory: contracts
+        run: forge build
+
+      - name: Install test dependencies
+        working-directory: tests
+        run: poetry install
+
+      - name: Run E2E tests
+        working-directory: tests
+        run: poetry run pytest e2e/ performance/ privacy/ -v --timeout=120
