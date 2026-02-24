@@ -135,6 +135,11 @@ contract PrivacyVault is ReentrancyGuard, Pausable, Ownable {
     /// @param adapter The adapter contract address.
     event AdapterRegistered(uint256 indexed protocolId, address adapter);
 
+    /// @notice Emitted when encrypted note metadata is attached to a commitment.
+    /// @param commitment The note commitment this encrypted data is associated with.
+    /// @param encryptedData The ECIES-encrypted position metadata blob.
+    event EncryptedNoteData(bytes32 indexed commitment, bytes encryptedData);
+
     // ──────────────────────────────────────────────────────────────────────────
     // Immutables
     // ──────────────────────────────────────────────────────────────────────────
@@ -193,15 +198,7 @@ contract PrivacyVault is ReentrancyGuard, Pausable, Ownable {
     // ──────────────────────────────────────────────────────────────────────────
 
     /// @notice Deposits tokens into the privacy pool and creates a new note commitment.
-    /// @dev Validates the denomination, verifies the ZK proof, transfers tokens from the caller,
-    ///      inserts the commitment into the Merkle tree, and forwards the supply to the lending
-    ///      protocol adapter. Follows checks-effects-interactions pattern.
-    /// @param commitment The note commitment to insert (hash of note data).
-    /// @param amount The amount of tokens to deposit.
-    /// @param asset The ERC-20 token to deposit.
-    /// @param protocolId The lending protocol to supply into.
-    /// @param proof The serialized deposit ZK proof.
-    /// @param publicInputs The public inputs for the deposit circuit.
+    /// @dev Backward-compatible overload without encrypted data.
     function deposit(
         bytes32 commitment,
         uint256 amount,
@@ -210,193 +207,117 @@ contract PrivacyVault is ReentrancyGuard, Pausable, Ownable {
         bytes calldata proof,
         bytes32[] calldata publicInputs
     ) external nonReentrant whenNotPaused {
-        // Checks
-        if (!allowedDenominations[asset][amount]) revert InvalidDenomination();
-        if (address(adapters[protocolId]) == address(0)) revert UnsupportedProtocol();
-        if (!_verifyProof(CIRCUIT_DEPOSIT, proof, publicInputs)) revert InvalidProof();
+        _executeDeposit(commitment, amount, asset, protocolId, proof, publicInputs, "");
+    }
 
-        // Effects
-        uint256 leafIndex = positionManager.insertLeaf(commitment);
-
-        // Interactions
-        IERC20(asset).safeTransferFrom(msg.sender, address(this), amount);
-
-        // Approve and supply to the lending protocol
-        IERC20(asset).safeIncreaseAllowance(address(adapters[protocolId]), amount);
-        adapters[protocolId].supply(asset, amount);
-
-        emit NoteCreated(commitment, leafIndex);
-        emit Deposit(commitment, asset, protocolId);
+    /// @notice Deposits tokens into the privacy pool with encrypted position metadata.
+    /// @param commitment The note commitment to insert (hash of note data).
+    /// @param amount The amount of tokens to deposit.
+    /// @param asset The ERC-20 token to deposit.
+    /// @param protocolId The lending protocol to supply into.
+    /// @param proof The serialized deposit ZK proof.
+    /// @param publicInputs The public inputs for the deposit circuit.
+    /// @param encryptedData ECIES-encrypted position metadata for the liquidation bot.
+    function deposit(
+        bytes32 commitment,
+        uint256 amount,
+        address asset,
+        uint256 protocolId,
+        bytes calldata proof,
+        bytes32[] calldata publicInputs,
+        bytes calldata encryptedData
+    ) external nonReentrant whenNotPaused {
+        _executeDeposit(commitment, amount, asset, protocolId, proof, publicInputs, encryptedData);
     }
 
     /// @notice Borrows tokens from a lending protocol against a private position.
-    /// @dev Nullifies the existing note, verifies the ZK proof (which proves sufficient
-    ///      collateral and health factor), inserts a new note commitment reflecting the
-    ///      updated position, and executes the borrow via the protocol adapter.
-    /// @param proof The serialized borrow ZK proof.
-    /// @param publicInputs The public inputs: [merkleRoot, nullifier, newCommitment,
-    ///        borrowAmount, recipientAddress, protocolId].
+    /// @dev Backward-compatible overload without encrypted data.
     function borrow(
         bytes calldata proof,
         bytes32[] calldata publicInputs
     ) external nonReentrant whenNotPaused {
-        // Decode public inputs
-        bytes32 merkleRoot = publicInputs[PI_MERKLE_ROOT];
-        bytes32 nullifier = publicInputs[PI_NULLIFIER];
-        bytes32 newCommitment = publicInputs[PI_NEW_COMMITMENT];
-        uint256 borrowAmount = uint256(publicInputs[PI_BORROW_AMOUNT]);
-        address recipient = address(uint160(uint256(publicInputs[PI_BORROW_RECIPIENT])));
-        uint256 protocolId = uint256(publicInputs[PI_BORROW_PROTOCOL]);
+        _executeBorrow(proof, publicInputs, "");
+    }
 
-        // Checks
-        if (!positionManager.isKnownRoot(merkleRoot)) revert MerkleRootNotRecent();
-        if (address(adapters[protocolId]) == address(0)) revert UnsupportedProtocol();
-        if (!_verifyProof(CIRCUIT_BORROW, proof, publicInputs)) revert InvalidProof();
-
-        // Effects
-        positionManager.markNullified(nullifier);
-        uint256 leafIndex = positionManager.insertLeaf(newCommitment);
-
-        // Interactions
-        adapters[protocolId].borrow(address(0), borrowAmount, recipient);
-
-        emit NoteNullified(nullifier);
-        emit NoteCreated(newCommitment, leafIndex);
-        emit Borrow(nullifier, newCommitment, protocolId);
+    /// @notice Borrows tokens from a lending protocol with encrypted position metadata.
+    /// @param proof The serialized borrow ZK proof.
+    /// @param publicInputs The public inputs for the borrow circuit.
+    /// @param encryptedData ECIES-encrypted position metadata for the liquidation bot.
+    function borrow(
+        bytes calldata proof,
+        bytes32[] calldata publicInputs,
+        bytes calldata encryptedData
+    ) external nonReentrant whenNotPaused {
+        _executeBorrow(proof, publicInputs, encryptedData);
     }
 
     /// @notice Repays debt in a lending protocol for a private position.
-    /// @dev Nullifies the existing note, verifies the ZK proof, transfers repay tokens from
-    ///      the caller, inserts a new note commitment with the updated position, and forwards
-    ///      the repayment to the protocol adapter.
-    /// @param proof The serialized repay ZK proof.
-    /// @param publicInputs The public inputs: [merkleRoot, nullifier, newCommitment, protocolId].
-    /// @param repayAmount The amount of tokens to repay.
-    /// @param repayAsset The ERC-20 token to repay with.
+    /// @dev Backward-compatible overload without encrypted data.
     function repay(
         bytes calldata proof,
         bytes32[] calldata publicInputs,
         uint256 repayAmount,
         address repayAsset
     ) external nonReentrant whenNotPaused {
-        // Decode public inputs
-        bytes32 merkleRoot = publicInputs[PI_MERKLE_ROOT];
-        bytes32 nullifier = publicInputs[PI_NULLIFIER];
-        bytes32 newCommitment = publicInputs[PI_NEW_COMMITMENT];
-        uint256 protocolId = uint256(publicInputs[PI_REPAY_PROTOCOL]);
+        _executeRepay(proof, publicInputs, repayAmount, repayAsset, "");
+    }
 
-        // Checks
-        if (!positionManager.isKnownRoot(merkleRoot)) revert MerkleRootNotRecent();
-        if (address(adapters[protocolId]) == address(0)) revert UnsupportedProtocol();
-        if (!_verifyProof(CIRCUIT_REPAY, proof, publicInputs)) revert InvalidProof();
-
-        // Effects
-        positionManager.markNullified(nullifier);
-        uint256 leafIndex = positionManager.insertLeaf(newCommitment);
-
-        // Interactions
-        IERC20(repayAsset).safeTransferFrom(msg.sender, address(this), repayAmount);
-        IERC20(repayAsset).safeIncreaseAllowance(address(adapters[protocolId]), repayAmount);
-        adapters[protocolId].repay(repayAsset, repayAmount);
-
-        emit NoteNullified(nullifier);
-        emit NoteCreated(newCommitment, leafIndex);
-        emit Repay(nullifier, newCommitment, protocolId);
+    /// @notice Repays debt with encrypted position metadata.
+    /// @param proof The serialized repay ZK proof.
+    /// @param publicInputs The public inputs for the repay circuit.
+    /// @param repayAmount The amount of tokens to repay.
+    /// @param repayAsset The ERC-20 token to repay with.
+    /// @param encryptedData ECIES-encrypted position metadata for the liquidation bot.
+    function repay(
+        bytes calldata proof,
+        bytes32[] calldata publicInputs,
+        uint256 repayAmount,
+        address repayAsset,
+        bytes calldata encryptedData
+    ) external nonReentrant whenNotPaused {
+        _executeRepay(proof, publicInputs, repayAmount, repayAsset, encryptedData);
     }
 
     /// @notice Withdraws tokens from a lending protocol for a private position.
-    /// @dev Nullifies the existing note, verifies the ZK proof, inserts a new note if partial
-    ///      withdrawal (newCommitment != 0), and calls the adapter to withdraw tokens to the
-    ///      recipient address encoded in the proof.
-    /// @param proof The serialized withdraw ZK proof.
-    /// @param publicInputs The public inputs: [merkleRoot, nullifier, newCommitment,
-    ///        withdrawAmount, recipientAddress, protocolId].
+    /// @dev Backward-compatible overload without encrypted data.
     function withdraw(
         bytes calldata proof,
         bytes32[] calldata publicInputs
     ) external nonReentrant whenNotPaused {
-        // Decode public inputs
-        bytes32 merkleRoot = publicInputs[PI_MERKLE_ROOT];
-        bytes32 nullifier = publicInputs[PI_NULLIFIER];
-        bytes32 newCommitment = publicInputs[PI_NEW_COMMITMENT];
-        uint256 withdrawAmount = uint256(publicInputs[PI_WITHDRAW_AMOUNT]);
-        address recipient = address(uint160(uint256(publicInputs[PI_WITHDRAW_RECIPIENT])));
-        uint256 protocolId = uint256(publicInputs[PI_WITHDRAW_PROTOCOL]);
+        _executeWithdraw(proof, publicInputs, "");
+    }
 
-        // Checks
-        if (!positionManager.isKnownRoot(merkleRoot)) revert MerkleRootNotRecent();
-        if (address(adapters[protocolId]) == address(0)) revert UnsupportedProtocol();
-        if (!_verifyProof(CIRCUIT_WITHDRAW, proof, publicInputs)) revert InvalidProof();
-
-        // Effects
-        positionManager.markNullified(nullifier);
-
-        // Insert new commitment only for partial withdrawals
-        if (newCommitment != bytes32(0)) {
-            uint256 leafIndex = positionManager.insertLeaf(newCommitment);
-            emit NoteCreated(newCommitment, leafIndex);
-        }
-
-        // Interactions
-        adapters[protocolId].withdraw(address(0), withdrawAmount, recipient);
-
-        emit NoteNullified(nullifier);
-        emit Withdrawal(nullifier, newCommitment, protocolId);
+    /// @notice Withdraws tokens with encrypted position metadata.
+    /// @param proof The serialized withdraw ZK proof.
+    /// @param publicInputs The public inputs for the withdraw circuit.
+    /// @param encryptedData ECIES-encrypted position metadata for the liquidation bot.
+    function withdraw(
+        bytes calldata proof,
+        bytes32[] calldata publicInputs,
+        bytes calldata encryptedData
+    ) external nonReentrant whenNotPaused {
+        _executeWithdraw(proof, publicInputs, encryptedData);
     }
 
     /// @notice Liquidates an unhealthy private position.
-    /// @dev The ZK proof proves the position is undercollateralised without revealing its details.
-    ///      Nullifies the liquidated note, inserts a residual note for any remaining position,
-    ///      executes the liquidation on the protocol adapter, and sends the liquidation bonus
-    ///      to the liquidator address encoded in the proof.
-    /// @param proof The serialized liquidate ZK proof.
-    /// @param publicInputs The public inputs: [merkleRoot, nullifier, newCommitment,
-    ///        liquidatedCollateral, liquidatedDebt, protocolId, liquidatorAddress].
+    /// @dev Backward-compatible overload without encrypted data.
     function liquidate(
         bytes calldata proof,
         bytes32[] calldata publicInputs
     ) external nonReentrant whenNotPaused {
-        // Decode public inputs
-        bytes32 merkleRoot = publicInputs[PI_MERKLE_ROOT];
-        bytes32 nullifier = publicInputs[PI_NULLIFIER];
-        bytes32 newCommitment = publicInputs[PI_NEW_COMMITMENT];
-        uint256 liquidatedCollateral = uint256(publicInputs[PI_LIQ_COLLATERAL]);
-        uint256 liquidatedDebt = uint256(publicInputs[PI_LIQ_DEBT]);
-        uint256 protocolId = uint256(publicInputs[PI_LIQ_PROTOCOL]);
-        address liquidator = address(uint160(uint256(publicInputs[PI_LIQ_LIQUIDATOR])));
+        _executeLiquidate(proof, publicInputs, "");
+    }
 
-        // Checks
-        if (!positionManager.isKnownRoot(merkleRoot)) revert MerkleRootNotRecent();
-        if (address(adapters[protocolId]) == address(0)) revert UnsupportedProtocol();
-        if (!_verifyProof(CIRCUIT_LIQUIDATE, proof, publicInputs)) revert InvalidProof();
-
-        // Effects
-        positionManager.markNullified(nullifier);
-        uint256 leafIndex = positionManager.insertLeaf(newCommitment);
-
-        // Interactions — execute liquidation on the lending protocol
-        // The adapter handles the collateral seizure and debt repayment internally.
-        // liquidatedCollateral and liquidatedDebt are used by the adapter.
-        uint256 collateralSeized = adapters[protocolId].liquidate(
-            address(0), // collateralAsset — determined by adapter from position data
-            address(0), // debtAsset — determined by adapter from position data
-            liquidatedDebt,
-            address(this) // borrower is this contract (privacy pool)
-        );
-
-        // Send liquidation bonus to the liquidator.
-        // In a full implementation, the collateral asset address would be decoded from
-        // additional public inputs or adapter state, and the seized collateral (minus debt)
-        // would be transferred to the liquidator.
-        // TODO: Transfer liquidation bonus to `liquidator` once asset routing is finalized.
-        // Suppress unused variable warnings for placeholder parameters.
-        collateralSeized;
-        liquidatedCollateral;
-        liquidator;
-
-        emit NoteNullified(nullifier);
-        emit NoteCreated(newCommitment, leafIndex);
-        emit Liquidation(nullifier, newCommitment, protocolId);
+    /// @notice Liquidates an unhealthy position with encrypted residual note metadata.
+    /// @param proof The serialized liquidate ZK proof.
+    /// @param publicInputs The public inputs for the liquidate circuit.
+    /// @param encryptedData ECIES-encrypted residual position metadata.
+    function liquidate(
+        bytes calldata proof,
+        bytes32[] calldata publicInputs,
+        bytes calldata encryptedData
+    ) external nonReentrant whenNotPaused {
+        _executeLiquidate(proof, publicInputs, encryptedData);
     }
 
     // ──────────────────────────────────────────────────────────────────────────
@@ -444,17 +365,195 @@ contract PrivacyVault is ReentrancyGuard, Pausable, Ownable {
     }
 
     // ──────────────────────────────────────────────────────────────────────────
-    // Internal Functions
+    // Internal — Operation Implementations
+    // ──────────────────────────────────────────────────────────────────────────
+
+    function _executeDeposit(
+        bytes32 commitment,
+        uint256 amount,
+        address asset,
+        uint256 protocolId,
+        bytes calldata proof,
+        bytes32[] calldata publicInputs,
+        bytes memory encryptedData
+    ) internal {
+        // Checks
+        if (!allowedDenominations[asset][amount]) revert InvalidDenomination();
+        if (address(adapters[protocolId]) == address(0)) revert UnsupportedProtocol();
+        if (!_verifyProof(CIRCUIT_DEPOSIT, proof, publicInputs)) revert InvalidProof();
+
+        // Effects
+        uint256 leafIndex = positionManager.insertLeaf(commitment);
+
+        // Interactions
+        IERC20(asset).safeTransferFrom(msg.sender, address(this), amount);
+
+        // Approve and supply to the lending protocol
+        IERC20(asset).safeIncreaseAllowance(address(adapters[protocolId]), amount);
+        adapters[protocolId].supply(asset, amount);
+
+        emit NoteCreated(commitment, leafIndex);
+        emit Deposit(commitment, asset, protocolId);
+        if (encryptedData.length > 0) {
+            emit EncryptedNoteData(commitment, encryptedData);
+        }
+    }
+
+    function _executeBorrow(
+        bytes calldata proof,
+        bytes32[] calldata publicInputs,
+        bytes memory encryptedData
+    ) internal {
+        // Decode public inputs
+        bytes32 merkleRoot = publicInputs[PI_MERKLE_ROOT];
+        bytes32 nullifier = publicInputs[PI_NULLIFIER];
+        bytes32 newCommitment = publicInputs[PI_NEW_COMMITMENT];
+        uint256 borrowAmount = uint256(publicInputs[PI_BORROW_AMOUNT]);
+        address recipient = address(uint160(uint256(publicInputs[PI_BORROW_RECIPIENT])));
+        uint256 protocolId = uint256(publicInputs[PI_BORROW_PROTOCOL]);
+
+        // Checks
+        if (!positionManager.isKnownRoot(merkleRoot)) revert MerkleRootNotRecent();
+        if (address(adapters[protocolId]) == address(0)) revert UnsupportedProtocol();
+        if (!_verifyProof(CIRCUIT_BORROW, proof, publicInputs)) revert InvalidProof();
+
+        // Effects
+        positionManager.markNullified(nullifier);
+        uint256 leafIndex = positionManager.insertLeaf(newCommitment);
+
+        // Interactions
+        adapters[protocolId].borrow(address(0), borrowAmount, recipient);
+
+        emit NoteNullified(nullifier);
+        emit NoteCreated(newCommitment, leafIndex);
+        emit Borrow(nullifier, newCommitment, protocolId);
+        if (encryptedData.length > 0) {
+            emit EncryptedNoteData(newCommitment, encryptedData);
+        }
+    }
+
+    function _executeRepay(
+        bytes calldata proof,
+        bytes32[] calldata publicInputs,
+        uint256 repayAmount,
+        address repayAsset,
+        bytes memory encryptedData
+    ) internal {
+        // Decode public inputs
+        bytes32 merkleRoot = publicInputs[PI_MERKLE_ROOT];
+        bytes32 nullifier = publicInputs[PI_NULLIFIER];
+        bytes32 newCommitment = publicInputs[PI_NEW_COMMITMENT];
+        uint256 protocolId = uint256(publicInputs[PI_REPAY_PROTOCOL]);
+
+        // Checks
+        if (!positionManager.isKnownRoot(merkleRoot)) revert MerkleRootNotRecent();
+        if (address(adapters[protocolId]) == address(0)) revert UnsupportedProtocol();
+        if (!_verifyProof(CIRCUIT_REPAY, proof, publicInputs)) revert InvalidProof();
+
+        // Effects
+        positionManager.markNullified(nullifier);
+        uint256 leafIndex = positionManager.insertLeaf(newCommitment);
+
+        // Interactions
+        IERC20(repayAsset).safeTransferFrom(msg.sender, address(this), repayAmount);
+        IERC20(repayAsset).safeIncreaseAllowance(address(adapters[protocolId]), repayAmount);
+        adapters[protocolId].repay(repayAsset, repayAmount);
+
+        emit NoteNullified(nullifier);
+        emit NoteCreated(newCommitment, leafIndex);
+        emit Repay(nullifier, newCommitment, protocolId);
+        if (encryptedData.length > 0) {
+            emit EncryptedNoteData(newCommitment, encryptedData);
+        }
+    }
+
+    function _executeWithdraw(
+        bytes calldata proof,
+        bytes32[] calldata publicInputs,
+        bytes memory encryptedData
+    ) internal {
+        // Decode public inputs
+        bytes32 merkleRoot = publicInputs[PI_MERKLE_ROOT];
+        bytes32 nullifier = publicInputs[PI_NULLIFIER];
+        bytes32 newCommitment = publicInputs[PI_NEW_COMMITMENT];
+        uint256 withdrawAmount = uint256(publicInputs[PI_WITHDRAW_AMOUNT]);
+        address recipient = address(uint160(uint256(publicInputs[PI_WITHDRAW_RECIPIENT])));
+        uint256 protocolId = uint256(publicInputs[PI_WITHDRAW_PROTOCOL]);
+
+        // Checks
+        if (!positionManager.isKnownRoot(merkleRoot)) revert MerkleRootNotRecent();
+        if (address(adapters[protocolId]) == address(0)) revert UnsupportedProtocol();
+        if (!_verifyProof(CIRCUIT_WITHDRAW, proof, publicInputs)) revert InvalidProof();
+
+        // Effects
+        positionManager.markNullified(nullifier);
+
+        // Insert new commitment only for partial withdrawals
+        if (newCommitment != bytes32(0)) {
+            uint256 leafIndex = positionManager.insertLeaf(newCommitment);
+            emit NoteCreated(newCommitment, leafIndex);
+        }
+
+        // Interactions
+        adapters[protocolId].withdraw(address(0), withdrawAmount, recipient);
+
+        emit NoteNullified(nullifier);
+        emit Withdrawal(nullifier, newCommitment, protocolId);
+        if (encryptedData.length > 0 && newCommitment != bytes32(0)) {
+            emit EncryptedNoteData(newCommitment, encryptedData);
+        }
+    }
+
+    function _executeLiquidate(
+        bytes calldata proof,
+        bytes32[] calldata publicInputs,
+        bytes memory encryptedData
+    ) internal {
+        // Decode public inputs
+        bytes32 merkleRoot = publicInputs[PI_MERKLE_ROOT];
+        bytes32 nullifier = publicInputs[PI_NULLIFIER];
+        bytes32 newCommitment = publicInputs[PI_NEW_COMMITMENT];
+        uint256 liquidatedCollateral = uint256(publicInputs[PI_LIQ_COLLATERAL]);
+        uint256 liquidatedDebt = uint256(publicInputs[PI_LIQ_DEBT]);
+        uint256 protocolId = uint256(publicInputs[PI_LIQ_PROTOCOL]);
+        address liquidator = address(uint160(uint256(publicInputs[PI_LIQ_LIQUIDATOR])));
+
+        // Checks
+        if (!positionManager.isKnownRoot(merkleRoot)) revert MerkleRootNotRecent();
+        if (address(adapters[protocolId]) == address(0)) revert UnsupportedProtocol();
+        if (!_verifyProof(CIRCUIT_LIQUIDATE, proof, publicInputs)) revert InvalidProof();
+
+        // Effects
+        positionManager.markNullified(nullifier);
+        uint256 leafIndex = positionManager.insertLeaf(newCommitment);
+
+        // Interactions — execute liquidation on the lending protocol
+        uint256 collateralSeized = adapters[protocolId].liquidate(
+            address(0),
+            address(0),
+            liquidatedDebt,
+            address(this)
+        );
+
+        // TODO: Transfer liquidation bonus to `liquidator` once asset routing is finalized.
+        collateralSeized;
+        liquidatedCollateral;
+        liquidator;
+
+        emit NoteNullified(nullifier);
+        emit NoteCreated(newCommitment, leafIndex);
+        emit Liquidation(nullifier, newCommitment, protocolId);
+        if (encryptedData.length > 0) {
+            emit EncryptedNoteData(newCommitment, encryptedData);
+        }
+    }
+
+    // ──────────────────────────────────────────────────────────────────────────
+    // Internal — Proof Verification
     // ──────────────────────────────────────────────────────────────────────────
 
     /// @notice Verifies a ZK proof by calling the ZKVerifier contract.
     /// @dev Uses a regular CALL (not STATICCALL) so the ZKVerifier can emit events.
-    ///      The ZKVerifier.verify function is non-view, so we encode the call manually
-    ///      to avoid Solidity generating a STATICCALL through the IZKVerifier view interface.
-    /// @param circuitId The circuit identifier.
-    /// @param proof The serialized proof bytes.
-    /// @param publicInputs The public inputs array.
-    /// @return True if the proof is valid.
     function _verifyProof(
         uint256 circuitId,
         bytes calldata proof,

@@ -60,4 +60,6 @@ export interface OperationResult {
   newNote?: Note;
   /** The nullified (spent) note commitment. */
   nullifiedCommitment?: `0x${string}`;
+  /** ECIES-encrypted position metadata (hex-encoded, if liquidation public key was configured). */
+  encryptedData?: `0x${string}`;
 }

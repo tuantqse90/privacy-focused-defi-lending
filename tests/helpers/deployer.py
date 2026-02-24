@@ -24,6 +24,7 @@ class DeployedAddresses:
     privacy_vault: str
     relayer: str
     morpho_adapter: str
+    liquidation_key_registry: str = ""
 
 
 def deploy_contracts(rpc_url: str, deployer_private_key: str) -> DeployedAddresses:
@@ -97,6 +98,7 @@ def _parse_addresses(output: str) -> DeployedAddresses:
         privacy_vault=found["PrivacyVault"],
         relayer=found["Relayer"],
         morpho_adapter=found["MorphoAdapter"],
+        liquidation_key_registry=found.get("LiquidationKeyRegistry", ""),
     )
 
 

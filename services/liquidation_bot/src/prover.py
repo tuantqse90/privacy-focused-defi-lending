@@ -15,6 +15,15 @@ PLACEHOLDER_PROOF_LENGTH = 128
 class LiquidationProver:
     """Generates ZK proofs for liquidation transactions (stub implementation)."""
 
+    def __init__(self, liquidation_key: bytes = b"") -> None:
+        """Initialize the prover.
+
+        Args:
+            liquidation_key: The derived circuit key (31 bytes, BN254 field element).
+                             Used as a private input to the liquidation circuit.
+        """
+        self.liquidation_key = liquidation_key
+
     def generate_proof(
         self,
         *,
@@ -39,7 +48,11 @@ class LiquidationProver:
         Returns:
             (proof_bytes, public_inputs) — placeholder values for now.
         """
-        logger.warning("using_placeholder_proof", commitment=commitment)
+        logger.warning(
+            "using_placeholder_proof",
+            commitment=commitment,
+            has_liquidation_key=len(self.liquidation_key) > 0,
+        )
 
         # Placeholder proof
         proof = b"\x00" * PLACEHOLDER_PROOF_LENGTH

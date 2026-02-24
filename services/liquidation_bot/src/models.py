@@ -13,6 +13,19 @@ class PositionData(BaseModel):
     collateral_asset: str = Field(description="Collateral token address")
     debt_asset: str = Field(description="Debt token address")
     protocol_id: int = Field(description="Lending protocol identifier")
+    owner: str = Field(default="", description="Owner identifier (derived from secret key)")
+    nonce: int = Field(default=0, description="Note nonce")
+    key_version: int = Field(default=1, description="Encryption key version used")
+
+
+class EncryptedPositionData(BaseModel):
+    """Encrypted position metadata as stored by the indexer."""
+
+    commitment: str = Field(description="Hex commitment")
+    encrypted_data: str = Field(description="Hex-encoded ECIES ciphertext")
+    key_version: int = Field(default=1, description="Encryption key version")
+    block_number: int = Field(description="Block number of the event")
+    is_nullified: bool = Field(default=False, description="Whether the note has been nullified")
 
 
 class HealthStatus(BaseModel):

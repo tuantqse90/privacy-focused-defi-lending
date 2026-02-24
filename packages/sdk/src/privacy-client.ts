@@ -15,6 +15,7 @@ import type {
   OperationResult,
   FeeEstimate,
   MerklePath,
+  PositionMetadata,
 } from '@privacy-defi/core';
 import {
   NoteStatus,
@@ -29,6 +30,8 @@ import {
   ACTION_BORROW,
   ACTION_REPAY,
   ACTION_WITHDRAW,
+  ECIESEncryptor,
+  bytesToHex,
 } from '@privacy-defi/core';
 import { ProofGenerator } from '@privacy-defi/circuits';
 import { RelayerClient } from '@privacy-defi/relayer-client';
@@ -40,6 +43,7 @@ export class PrivacyClient {
   private proofGenerator: ProofGenerator;
   private relayerClient: RelayerClient | null = null;
   private merkleTreeClient: MerkleTreeClient | null = null;
+  private _encryptor: ECIESEncryptor | null = null;
   private initialized = false;
 
   constructor(config: PrivacyClientConfig) {
@@ -61,6 +65,10 @@ export class PrivacyClient {
     if (!this.config.positionManagerAddress) throw new ConfigError('positionManagerAddress is required');
     await this.proofGenerator.initialize();
     this.initialized = true;
+
+    if (this.config.liquidationPublicKey) {
+      this._encryptor = new ECIESEncryptor(this.config.liquidationPublicKey);
+    }
   }
 
   /** Check if the client is initialized. */
@@ -105,9 +113,25 @@ export class PrivacyClient {
       nonce,
     });
 
+    let encryptedData: `0x${string}` | undefined;
+    if (this._encryptor) {
+      const metadata: PositionMetadata = {
+        owner: note.owner,
+        asset: params.asset,
+        amount: params.amount.toString(),
+        debt: '0',
+        debtAsset: '0x0000000000000000000000000000000000000000',
+        protocol: params.protocolId,
+        nonce: nonce.toString(),
+      };
+      const encrypted = await this._encryptor.encryptPosition(metadata);
+      encryptedData = bytesToHex(encrypted) as `0x${string}`;
+    }
+
     return {
       txHash: proofResult.proof, // Placeholder — in production, call VaultClient.deposit()
       newNote: note,
+      encryptedData,
     };
   }
 
@@ -165,10 +189,26 @@ export class PrivacyClient {
       nonce: newNonce,
     });
 
+    let encryptedData: `0x${string}` | undefined;
+    if (this._encryptor) {
+      const metadata: PositionMetadata = {
+        owner: newNote.owner,
+        asset: params.note.asset,
+        amount: params.note.amount.toString(),
+        debt: (params.note.debt + params.borrowAmount).toString(),
+        debtAsset: params.note.debtAsset,
+        protocol: params.note.protocol,
+        nonce: newNonce.toString(),
+      };
+      const encrypted = await this._encryptor.encryptPosition(metadata);
+      encryptedData = bytesToHex(encrypted) as `0x${string}`;
+    }
+
     return {
       txHash: response.txHash as `0x${string}`,
       newNote,
       nullifiedCommitment: params.note.commitment,
+      encryptedData,
     };
   }
 
@@ -211,20 +251,37 @@ export class PrivacyClient {
 
     this.noteManager.spendNote(params.note.commitment);
     const newDebt = params.note.debt - params.repayAmount;
+    const actualDebt = newDebt > 0n ? newDebt : 0n;
     const newNote = this.noteManager.createNote({
       secretKey: params.secretKey,
       asset: params.note.asset,
       amount: params.note.amount,
-      debt: newDebt > 0n ? newDebt : 0n,
+      debt: actualDebt,
       debtAsset: params.note.debtAsset,
       protocol: params.note.protocol,
       nonce: newNonce,
     });
 
+    let encryptedData: `0x${string}` | undefined;
+    if (this._encryptor) {
+      const metadata: PositionMetadata = {
+        owner: newNote.owner,
+        asset: params.note.asset,
+        amount: params.note.amount.toString(),
+        debt: actualDebt.toString(),
+        debtAsset: params.note.debtAsset,
+        protocol: params.note.protocol,
+        nonce: newNonce.toString(),
+      };
+      const encrypted = await this._encryptor.encryptPosition(metadata);
+      encryptedData = bytesToHex(encrypted) as `0x${string}`;
+    }
+
     return {
       txHash: response.txHash as `0x${string}`,
       newNote,
       nullifiedCommitment: params.note.commitment,
+      encryptedData,
     };
   }
 
@@ -285,10 +342,26 @@ export class PrivacyClient {
       });
     }
 
+    let encryptedData: `0x${string}` | undefined;
+    if (this._encryptor && newNote) {
+      const metadata: PositionMetadata = {
+        owner: newNote.owner,
+        asset: params.note.asset,
+        amount: (params.note.amount - params.withdrawAmount).toString(),
+        debt: params.note.debt.toString(),
+        debtAsset: params.note.debtAsset,
+        protocol: params.note.protocol,
+        nonce: newNonce.toString(),
+      };
+      const encrypted = await this._encryptor.encryptPosition(metadata);
+      encryptedData = bytesToHex(encrypted) as `0x${string}`;
+    }
+
     return {
       txHash: response.txHash as `0x${string}`,
       newNote,
       nullifiedCommitment: params.note.commitment,
+      encryptedData,
     };
   }
 

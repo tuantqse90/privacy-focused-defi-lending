@@ -79,9 +79,10 @@ export {
   numberToBytes32,
   computeHealthFactor,
   isHealthy,
+  ECIESEncryptor,
 } from './crypto/index.js';
 
-export type { HealthFactorResult } from './crypto/index.js';
+export type { HealthFactorResult, PositionMetadata } from './crypto/index.js';
 
 // Storage
 export { MemoryStorageAdapter, LocalStorageAdapter } from './storage.js';

@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from src.merkle.tree import IncrementalMerkleTree
+from src.models.encrypted_note import EncryptedNote
 from src.models.merkle_leaf import MerkleLeaf
 from src.models.merkle_root import MerkleRoot
 from src.models.nullifier import Nullifier
@@ -74,6 +75,7 @@ class IndexerService:
         leaf_events = self.event_listener.fetch_leaf_events(from_block, to_block)
         nullifier_events = self.event_listener.fetch_nullifier_events(from_block, to_block)
         protocol_events = self.event_listener.fetch_protocol_events(from_block, to_block)
+        encrypted_note_events = self.event_listener.fetch_encrypted_note_events(from_block, to_block)
 
         async with self.session_factory() as session:
             # Process leaf insertions (order matters for Merkle tree)
@@ -114,9 +116,18 @@ class IndexerService:
                     protocol_id=event.get("protocol_id"),
                 ))
 
+            # Process encrypted note data events
+            for event in encrypted_note_events:
+                session.add(EncryptedNote(
+                    commitment=event["commitment"],
+                    encrypted_data=event["encrypted_data"],
+                    block_number=event["block_number"],
+                    tx_hash=event["tx_hash"],
+                ))
+
             await session.commit()
 
-        total = len(leaf_events) + len(nullifier_events) + len(protocol_events)
+        total = len(leaf_events) + len(nullifier_events) + len(protocol_events) + len(encrypted_note_events)
         if total > 0:
             logger.info(
                 "block_range_processed",
@@ -125,6 +136,7 @@ class IndexerService:
                 leaves=len(leaf_events),
                 nullifiers=len(nullifier_events),
                 protocol_events=len(protocol_events),
+                encrypted_notes=len(encrypted_note_events),
             )
         return total
 

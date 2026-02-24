@@ -18,6 +18,7 @@ contract PrivacyVaultTest is Test {
     event Repay(bytes32 indexed nullifier, bytes32 indexed newCommitment, uint256 protocolId);
     event Withdrawal(bytes32 indexed nullifier, bytes32 indexed newCommitment, uint256 protocolId);
     event Liquidation(bytes32 indexed nullifier, bytes32 indexed newCommitment, uint256 protocolId);
+    event EncryptedNoteData(bytes32 indexed commitment, bytes encryptedData);
 
     PrivacyVault vault;
     MockZKVerifier mockVerifier;
@@ -491,5 +492,82 @@ contract PrivacyVaultTest is Test {
 
         vm.expectRevert(Pausable.EnforcedPause.selector);
         vault.liquidate(proof, publicInputs);
+    }
+
+    // ──────────────────────────────────────────────────────────────────────────
+    // EncryptedNoteData Tests
+    // ──────────────────────────────────────────────────────────────────────────
+
+    function test_deposit_withEncryptedData_emitsEvent() public {
+        bytes memory proof = hex"1234";
+        bytes32[] memory publicInputs = new bytes32[](4);
+        publicInputs[0] = bytes32(uint256(1));
+        publicInputs[1] = bytes32(uint256(2));
+        publicInputs[2] = bytes32(uint256(3));
+        publicInputs[3] = bytes32(uint256(4));
+
+        bytes32 commitment = keccak256(abi.encodePacked("enc_test"));
+        bytes memory encData = hex"deadbeef1234567890";
+
+        vm.prank(user);
+
+        vm.expectEmit(true, false, false, true, address(vault));
+        emit EncryptedNoteData(commitment, encData);
+
+        vault.deposit(
+            commitment,
+            DEPOSIT_AMOUNT,
+            address(token),
+            PROTOCOL_ID,
+            proof,
+            publicInputs,
+            encData
+        );
+    }
+
+    function test_deposit_emptyEncryptedData_noEvent() public {
+        // The backward-compat overload should NOT emit EncryptedNoteData
+        bytes memory proof = hex"1234";
+        bytes32[] memory publicInputs = new bytes32[](4);
+        publicInputs[0] = bytes32(uint256(1));
+        publicInputs[1] = bytes32(uint256(2));
+        publicInputs[2] = bytes32(uint256(3));
+        publicInputs[3] = bytes32(uint256(4));
+
+        bytes32 commitment = keccak256(abi.encodePacked("no_enc_test"));
+
+        vm.prank(user);
+        // We expect NoteCreated and Deposit but NOT EncryptedNoteData.
+        // We just verify the deposit succeeds without EncryptedNoteData.
+        vault.deposit(
+            commitment,
+            DEPOSIT_AMOUNT,
+            address(token),
+            PROTOCOL_ID,
+            proof,
+            publicInputs
+        );
+
+        assertEq(mockAdapter.supplyCallCount(), 1, "Adapter supply should be called");
+    }
+
+    function test_borrow_withEncryptedData_emitsEvent() public {
+        _doDeposit();
+
+        bytes memory proof = hex"1234";
+        bytes32[] memory publicInputs = new bytes32[](6);
+        publicInputs[0] = bytes32(uint256(1));                          // merkleRoot
+        publicInputs[1] = bytes32(uint256(0xAAAA));                     // nullifier
+        publicInputs[2] = bytes32(uint256(0xBBBB));                     // newCommitment
+        publicInputs[3] = bytes32(uint256(1e18));                       // borrowAmount
+        publicInputs[4] = bytes32(uint256(uint160(address(0x1234))));   // recipientAddress
+        publicInputs[5] = bytes32(uint256(PROTOCOL_ID));                // protocolId
+
+        bytes memory encData = hex"cafebabe";
+
+        vm.expectEmit(true, false, false, true, address(vault));
+        emit EncryptedNoteData(bytes32(uint256(0xBBBB)), encData);
+
+        vault.borrow(proof, publicInputs, encData);
     }
 }

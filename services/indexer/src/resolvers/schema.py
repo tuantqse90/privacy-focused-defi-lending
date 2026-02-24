@@ -7,6 +7,7 @@ from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from src.merkle.tree import IncrementalMerkleTree
+from src.models.encrypted_note import EncryptedNote
 from src.models.nullifier import Nullifier
 from src.models.protocol_event import ProtocolEvent
 
@@ -34,6 +35,16 @@ class NoteEvent:
     tx_hash: str
     log_index: int
     protocol_id: Optional[int]
+
+
+@strawberry.type
+class EncryptedNoteInfo:
+    commitment: str
+    encrypted_data: str  # hex-encoded
+    key_version: int
+    block_number: int
+    tx_hash: str
+    is_nullified: bool
 
 
 def create_schema(
@@ -113,5 +124,58 @@ def create_schema(
                 )
                 rows = result.scalars().all()
                 return [r.root_hash for r in rows]
+
+        @strawberry.field
+        async def encrypted_notes(
+            self,
+            since_block: int = 0,
+            only_active: bool = True,
+            limit: int = 100,
+        ) -> list[EncryptedNoteInfo]:
+            async with session_factory() as session:
+                query = select(EncryptedNote).where(
+                    EncryptedNote.block_number >= since_block
+                )
+                if only_active:
+                    query = query.where(EncryptedNote.is_nullified == False)  # noqa: E712
+                query = query.order_by(EncryptedNote.block_number).limit(
+                    min(limit, 1000)
+                )
+                result = await session.execute(query)
+                rows = result.scalars().all()
+                return [
+                    EncryptedNoteInfo(
+                        commitment=r.commitment,
+                        encrypted_data="0x" + r.encrypted_data.hex(),
+                        key_version=r.key_version,
+                        block_number=r.block_number,
+                        tx_hash=r.tx_hash,
+                        is_nullified=r.is_nullified,
+                    )
+                    for r in rows
+                ]
+
+        @strawberry.field
+        async def encrypted_note(
+            self,
+            commitment: str,
+        ) -> Optional[EncryptedNoteInfo]:
+            async with session_factory() as session:
+                result = await session.execute(
+                    select(EncryptedNote).where(
+                        EncryptedNote.commitment == commitment
+                    )
+                )
+                r = result.scalar_one_or_none()
+                if r is None:
+                    return None
+                return EncryptedNoteInfo(
+                    commitment=r.commitment,
+                    encrypted_data="0x" + r.encrypted_data.hex(),
+                    key_version=r.key_version,
+                    block_number=r.block_number,
+                    tx_hash=r.tx_hash,
+                    is_nullified=r.is_nullified,
+                )
 
     return strawberry.Schema(query=Query)

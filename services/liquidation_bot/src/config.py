@@ -15,6 +15,9 @@ class Settings(BaseSettings):
     poll_interval_seconds: float = 5.0
     max_concurrent_liquidations: int = 3
     adapter_addresses: str = ""  # JSON string: '{"1": "0x..."}'
+    liquidation_private_key: str = ""  # Hex ECIES private key for decrypting positions
+    auto_discover_positions: bool = True  # Enable automatic position discovery
+    discovery_poll_interval: float = 10.0  # Seconds between discovery polls
 
     model_config = {"env_prefix": "LIQUIDATION_"}
 

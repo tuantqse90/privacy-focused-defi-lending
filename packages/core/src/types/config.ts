@@ -16,6 +16,8 @@ export interface PrivacyClientConfig {
   indexerUrl?: string;
   /** Storage adapter for persisting notes. */
   storage?: StorageAdapter;
+  /** Liquidation public key for encrypting position metadata (hex, 33 bytes compressed secp256k1). */
+  liquidationPublicKey?: `0x${string}`;
 }
 
 /** Configuration for the relayer client. */

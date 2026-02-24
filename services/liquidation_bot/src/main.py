@@ -35,8 +35,24 @@ async def lifespan(app: FastAPI):
     w3 = Web3(Web3.HTTPProvider(settings.rpc_url))
     price_service = PriceService(w3=w3, adapter_addresses=adapter_map)
     monitor = PositionMonitor(price_service=price_service)
-    prover = LiquidationProver()
     indexer_client = IndexerClient(indexer_url=settings.indexer_url)
+
+    discovery_service = None
+    if settings.liquidation_private_key and settings.auto_discover_positions:
+        from src.crypto.ecies import ECIESDecryptor
+        from src.services.position_discovery import PositionDiscoveryService
+
+        decryptor = ECIESDecryptor(settings.liquidation_private_key)
+        circuit_key = decryptor.derive_circuit_key()
+        prover = LiquidationProver(liquidation_key=circuit_key)
+        discovery_service = PositionDiscoveryService(
+            decryptor=decryptor,
+            indexer_client=indexer_client,
+            monitor=monitor,
+        )
+        logger.info("position_discovery_enabled")
+    else:
+        prover = LiquidationProver()
 
     liquidation_service = LiquidationService(
         monitor=monitor,
@@ -45,6 +61,7 @@ async def lifespan(app: FastAPI):
         price_service=price_service,
         relayer_url=settings.relayer_url,
         max_concurrent=settings.max_concurrent_liquidations,
+        discovery_service=discovery_service,
     )
 
     set_services(monitor, liquidation_service)

@@ -69,6 +69,24 @@ export const PRIVACY_VAULT_ABI = [
   },
 ] as const;
 
+export const PRIVACY_VAULT_DEPOSIT_WITH_ENCRYPTED_ABI = [
+  {
+    type: 'function',
+    name: 'deposit',
+    inputs: [
+      { name: 'commitment', type: 'bytes32' },
+      { name: 'amount', type: 'uint256' },
+      { name: 'asset', type: 'address' },
+      { name: 'protocolId', type: 'uint256' },
+      { name: 'proof', type: 'bytes' },
+      { name: 'publicInputs', type: 'bytes32[]' },
+      { name: 'encryptedData', type: 'bytes' },
+    ],
+    outputs: [],
+    stateMutability: 'nonpayable',
+  },
+] as const;
+
 export const POSITION_MANAGER_ABI = [
   {
     type: 'function',

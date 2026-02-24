@@ -6,6 +6,7 @@ import "../src/ZKVerifier.sol";
 import "../src/PositionManager.sol";
 import "../src/PrivacyVault.sol";
 import "../src/Relayer.sol";
+import "../src/LiquidationKeyRegistry.sol";
 import "../src/adapters/MorphoAdapter.sol";
 
 /// @title Deploy
@@ -67,6 +68,9 @@ contract Deploy is Script {
         zkVerifier.setVerificationKey(3, hex"00"); // withdraw
         zkVerifier.setVerificationKey(4, hex"00"); // liquidate
 
+        // 8. Deploy LiquidationKeyRegistry
+        LiquidationKeyRegistry liquidationKeyRegistry = new LiquidationKeyRegistry(deployer);
+
         vm.stopBroadcast();
 
         // Log deployed addresses for reference
@@ -75,5 +79,6 @@ contract Deploy is Script {
         console.log("PrivacyVault:", address(vault));
         console.log("Relayer:", address(relayer));
         console.log("MorphoAdapter:", address(morphoAdapter));
+        console.log("LiquidationKeyRegistry:", address(liquidationKeyRegistry));
     }
 }

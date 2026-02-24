@@ -178,12 +178,69 @@ VAULT_ABI = [
             {"name": "protocolId", "type": "uint256", "indexed": False},
         ],
     },
+    # EncryptedNoteData event
+    {
+        "type": "event",
+        "name": "EncryptedNoteData",
+        "inputs": [
+            {"name": "commitment", "type": "bytes32", "indexed": True},
+            {"name": "encryptedData", "type": "bytes", "indexed": False},
+        ],
+    },
+    # Deposit with encryptedData overload
+    {
+        "type": "function",
+        "name": "deposit",
+        "inputs": [
+            {"name": "commitment", "type": "bytes32"},
+            {"name": "amount", "type": "uint256"},
+            {"name": "asset", "type": "address"},
+            {"name": "protocolId", "type": "uint256"},
+            {"name": "proof", "type": "bytes"},
+            {"name": "publicInputs", "type": "bytes32[]"},
+            {"name": "encryptedData", "type": "bytes"},
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable",
+    },
     # Errors
     {"type": "error", "name": "InvalidProof", "inputs": []},
     {"type": "error", "name": "NullifierAlreadyUsed", "inputs": []},
     {"type": "error", "name": "MerkleRootNotRecent", "inputs": []},
     {"type": "error", "name": "UnsupportedProtocol", "inputs": []},
     {"type": "error", "name": "InvalidDenomination", "inputs": []},
+]
+
+LIQUIDATION_KEY_REGISTRY_ABI = [
+    {
+        "type": "function",
+        "name": "setLiquidationKey",
+        "inputs": [{"name": "_key", "type": "bytes"}],
+        "outputs": [],
+        "stateMutability": "nonpayable",
+    },
+    {
+        "type": "function",
+        "name": "getLiquidationKey",
+        "inputs": [],
+        "outputs": [{"name": "", "type": "bytes"}],
+        "stateMutability": "view",
+    },
+    {
+        "type": "function",
+        "name": "keyVersion",
+        "inputs": [],
+        "outputs": [{"name": "", "type": "uint256"}],
+        "stateMutability": "view",
+    },
+    {
+        "type": "event",
+        "name": "LiquidationKeyUpdated",
+        "inputs": [
+            {"name": "newKey", "type": "bytes", "indexed": False},
+            {"name": "version", "type": "uint256", "indexed": False},
+        ],
+    },
 ]
 
 PM_ABI = [
@@ -509,6 +566,37 @@ class VaultClient:
         tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
         return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
 
+    def deposit_with_encrypted_data(
+        self,
+        commitment: bytes,
+        amount: int,
+        asset: str,
+        protocol_id: int,
+        proof: bytes,
+        public_inputs: list[bytes],
+        encrypted_data: bytes,
+        sender: str,
+        sender_key: str,
+    ) -> dict:
+        # Use the 7-param overload selector directly
+        # The ABI has both 6-param and 7-param deposit; web3.py picks by arg count
+        fn = self.contract.get_function_by_args(
+            commitment, amount, asset, protocol_id, proof, public_inputs, encrypted_data
+        )
+        tx = fn(
+            commitment, amount, asset, protocol_id, proof, public_inputs, encrypted_data
+        ).build_transaction(
+            {
+                "from": sender,
+                "nonce": self.w3.eth.get_transaction_count(sender),
+                "gas": 1_000_000,
+                "gasPrice": self.w3.eth.gas_price,
+            }
+        )
+        signed = self.w3.eth.account.sign_transaction(tx, sender_key)
+        tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
+        return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
+
     def get_events(self, event_name: str, from_block: int = 0) -> list:
         return self.contract.events[event_name]().get_logs(fromBlock=from_block)
 
@@ -636,3 +724,37 @@ class ERC20Client:
 
     def balance_of(self, account: str) -> int:
         return self.contract.functions.balanceOf(account).call()
+
+
+class LiquidationKeyRegistryClient:
+    """Typed wrapper around LiquidationKeyRegistry contract."""
+
+    def __init__(self, w3: Web3, address: str) -> None:
+        self.w3 = w3
+        self.address = Web3.to_checksum_address(address)
+        try:
+            abi = _load_abi("LiquidationKeyRegistry")
+        except FileNotFoundError:
+            abi = LIQUIDATION_KEY_REGISTRY_ABI
+        self.contract: Contract = w3.eth.contract(address=self.address, abi=abi)
+
+    def set_liquidation_key(
+        self, key: bytes, sender: str, sender_key: str
+    ) -> dict:
+        tx = self.contract.functions.setLiquidationKey(key).build_transaction(
+            {
+                "from": sender,
+                "nonce": self.w3.eth.get_transaction_count(sender),
+                "gas": 200_000,
+                "gasPrice": self.w3.eth.gas_price,
+            }
+        )
+        signed = self.w3.eth.account.sign_transaction(tx, sender_key)
+        tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
+        return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
+
+    def get_liquidation_key(self) -> bytes:
+        return self.contract.functions.getLiquidationKey().call()
+
+    def key_version(self) -> int:
+        return self.contract.functions.keyVersion().call()

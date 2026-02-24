@@ -25,6 +25,7 @@ class LiquidationService:
         price_service: PriceService,
         relayer_url: str,
         max_concurrent: int = 3,
+        discovery_service=None,  # Optional PositionDiscoveryService
     ) -> None:
         self.monitor = monitor
         self.prover = prover
@@ -34,6 +35,7 @@ class LiquidationService:
         self.max_concurrent = max_concurrent
         self.pending_count = 0
         self.last_poll_block = 0
+        self.discovery_service = discovery_service
 
     async def scan_and_liquidate(self) -> int:
         """Scan all positions and submit liquidations for unhealthy ones."""
@@ -143,6 +145,11 @@ class LiquidationService:
                 # Update last known block
                 tree_info = await self.indexer_client.get_merkle_tree()
                 self.last_poll_block = tree_info.get("nextLeafIndex", 0)
+
+                # Auto-discover positions from encrypted notes
+                if self.discovery_service is not None:
+                    await self.discovery_service.discover()
+                    await self.discovery_service.prune_nullified()
 
                 await self.scan_and_liquidate()
             except Exception:

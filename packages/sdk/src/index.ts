@@ -8,5 +8,5 @@ export { PrivacyClient } from './privacy-client.js';
 export { MerkleTreeClient } from './merkle-tree-client.js';
 export type { MerkleTreeInfo, NoteEvent } from './merkle-tree-client.js';
 export { VaultClient, PositionManagerClient } from './contracts/index.js';
-export { PRIVACY_VAULT_ABI, POSITION_MANAGER_ABI, RELAYER_ABI, ERC20_ABI } from './contracts/index.js';
+export { PRIVACY_VAULT_ABI, PRIVACY_VAULT_DEPOSIT_WITH_ENCRYPTED_ABI, POSITION_MANAGER_ABI, RELAYER_ABI, ERC20_ABI } from './contracts/index.js';
 export { monad, monadMainnet } from './chains.js';

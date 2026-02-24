@@ -3,7 +3,7 @@
  */
 
 import type { WalletClient, PublicClient, Hash } from 'viem';
-import { PRIVACY_VAULT_ABI, ERC20_ABI } from './abis.js';
+import { PRIVACY_VAULT_ABI, PRIVACY_VAULT_DEPOSIT_WITH_ENCRYPTED_ABI, ERC20_ABI } from './abis.js';
 
 export class VaultClient {
   constructor(
@@ -20,6 +20,7 @@ export class VaultClient {
     protocolId: number,
     proof: `0x${string}`,
     publicInputs: `0x${string}`[],
+    encryptedData?: `0x${string}`,
   ): Promise<Hash> {
     const account = this.walletClient.account;
     if (!account) throw new Error('Wallet account not connected');
@@ -34,7 +35,18 @@ export class VaultClient {
       chain: this.walletClient.chain,
     });
 
-    // Execute deposit
+    // Execute deposit (with or without encrypted data)
+    if (encryptedData) {
+      return this.walletClient.writeContract({
+        address: this.vaultAddress,
+        abi: PRIVACY_VAULT_DEPOSIT_WITH_ENCRYPTED_ABI,
+        functionName: 'deposit',
+        args: [commitment, amount, asset, BigInt(protocolId), proof, publicInputs, encryptedData],
+        account,
+        chain: this.walletClient.chain,
+      });
+    }
+
     return this.walletClient.writeContract({
       address: this.vaultAddress,
       abi: PRIVACY_VAULT_ABI,

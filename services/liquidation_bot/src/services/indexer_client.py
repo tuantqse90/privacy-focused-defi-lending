@@ -70,6 +70,31 @@ class IndexerClient:
         data = await self._query(query, {"sinceBlock": since_block, "limit": limit})
         return data["events"]
 
+    async def get_encrypted_notes(
+        self,
+        since_block: int = 0,
+        only_active: bool = True,
+        limit: int = 100,
+    ) -> list[dict]:
+        """Fetch encrypted note data from the indexer."""
+        query = """
+        query($sinceBlock: Int!, $onlyActive: Boolean!, $limit: Int!) {
+            encryptedNotes(sinceBlock: $sinceBlock, onlyActive: $onlyActive, limit: $limit) {
+                commitment
+                encryptedData
+                keyVersion
+                blockNumber
+                txHash
+                isNullified
+            }
+        }
+        """
+        data = await self._query(
+            query,
+            {"sinceBlock": since_block, "onlyActive": only_active, "limit": limit},
+        )
+        return data["encryptedNotes"]
+
     async def _query(self, query: str, variables: dict | None = None) -> dict:
         """Execute a GraphQL query."""
         payload: dict = {"query": query}

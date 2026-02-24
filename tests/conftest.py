@@ -18,7 +18,7 @@ from web3 import Web3
 
 from fixtures.wallets import ALICE, BOB, CHARLIE, DEPLOYER, RELAYER_OPERATOR
 from helpers.anvil import AnvilProcess
-from helpers.contract_client import ERC20Client, PMClient, RelayerClient, VaultClient
+from helpers.contract_client import ERC20Client, LiquidationKeyRegistryClient, PMClient, RelayerClient, VaultClient
 from helpers.deployer import DeployedAddresses, deploy_contracts, deploy_mock_adapter, deploy_mock_erc20
 
 ANVIL_PORT = 8546
@@ -161,3 +161,10 @@ def relayer_contract(w3: Web3, addresses: DeployedAddresses) -> RelayerClient:
 @pytest.fixture
 def token(w3: Web3, token_address: str) -> ERC20Client:
     return ERC20Client(w3, token_address)
+
+
+@pytest.fixture
+def lkr(w3: Web3, addresses: DeployedAddresses) -> LiquidationKeyRegistryClient:
+    if not addresses.liquidation_key_registry:
+        pytest.skip("LiquidationKeyRegistry not deployed")
+    return LiquidationKeyRegistryClient(w3, addresses.liquidation_key_registry)

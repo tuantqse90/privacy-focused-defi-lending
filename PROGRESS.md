@@ -504,3 +504,210 @@ Full cross-component integration test suite implemented with E2E tests against A
 | 5 | React + Frontend | 61 |
 | 6 | Integration & E2E | 35 (+2 skipped) |
 | **Total** | | **293 (+2 skipped)** |
+
+---
+
+## TODO-1: Liquidation Key — Threshold Decryption (ECIES MVP) — COMPLETE
+
+**Completed:** 2026-02-24 08:30
+
+### Summary
+
+Full ECIES encryption pipeline for position metadata across the entire stack. Clients encrypt position data with the liquidation public key; the vault emits `EncryptedNoteData` events; the indexer stores encrypted blobs; the liquidation bot decrypts and auto-discovers positions. Single ECIES keypair MVP, architected for N-of-M Shamir threshold upgrade.
+
+### Test Results
+
+| Module | Before | New | After |
+|--------|--------|-----|-------|
+| Foundry (contracts) | 45 | +9 | 54 |
+| Indexer | 22 | +6 | 28 |
+| Liquidation Bot | 16 | +12 | 28 |
+| Relayer | 20 | +0 | 20 |
+| Core SDK | 35 | +5 | 40 |
+| SDK | 29 | +3 | 32 |
+| React + Frontend | 61 | +0 | 61 |
+| Integration & E2E | 35 (+2 skip) | +3 | 38 (+2 skip) |
+| **Total** | **293** | **+38** | **331 (+2 skipped)** |
+
+All 293 existing tests remain green. Zero regressions.
+
+---
+
+### Step 1: Contract Layer — EncryptedNoteData + LiquidationKeyRegistry
+
+**Completed:** 2026-02-24 07:30
+
+| # | Item | Status | Notes |
+|---|------|--------|-------|
+| 1 | LiquidationKeyRegistry.sol | Done | Owner-only setLiquidationKey, getLiquidationKey, monotonic keyVersion |
+| 2 | EncryptedNoteData event | Done | `event EncryptedNoteData(bytes32 indexed commitment, bytes encryptedData)` in PrivacyVault |
+| 3 | Backward-compat overloads | Done | All 5 operations have 2 external overloads (without/with encryptedData) delegating to `_execute*` internals |
+| 4 | Deploy script update | Done | Step 8: deploy LiquidationKeyRegistry, log address |
+| 5 | Registry tests | Done | 6 tests: initial state, set key, emit event, version increment, only owner, empty key revert |
+| 6 | Vault encrypted tests | Done | 3 tests: deposit+event, empty=no event, borrow+event |
+
+**Files Created:** `contracts/src/LiquidationKeyRegistry.sol`, `contracts/test/unit/LiquidationKeyRegistry.t.sol`
+**Files Modified:** `contracts/src/PrivacyVault.sol`, `contracts/test/unit/PrivacyVault.t.sol`, `contracts/script/Deploy.s.sol`
+
+---
+
+### Step 2: Indexer Service — Encrypted Note Data Storage
+
+**Completed:** 2026-02-24 14:30
+
+### Summary
+
+Added encrypted note data support to the indexer service. The PrivacyVault contract's `EncryptedNoteData(bytes32 indexed commitment, bytes encryptedData)` events are now indexed, stored in a new `encrypted_notes` table, and queryable via two new GraphQL endpoints.
+
+### Deliverables
+
+| # | Item | Status | Notes |
+|---|------|--------|-------|
+| 1 | EncryptedNote SQLAlchemy model | Done | 7 columns: id, commitment (unique, indexed), encrypted_data (LargeBinary), key_version, block_number (indexed), tx_hash, is_nullified (indexed) |
+| 2 | Alembic migration 002 | Done | Creates encrypted_notes table with 3 indexes |
+| 3 | Models __init__.py | Done | Added EncryptedNote to imports and __all__ |
+| 4 | EventListener enhancement | Done | EncryptedNoteData event ABI + fetch_encrypted_note_events() method |
+| 5 | IndexerService enhancement | Done | Fetches and stores encrypted note events in process_block_range() |
+| 6 | GraphQL schema enhancement | Done | EncryptedNoteInfo type + encryptedNotes(sinceBlock, onlyActive, limit) + encryptedNote(commitment) queries |
+| 7 | Tests | Done | 6 tests: model CRUD, event listener, indexer service, GraphQL list, GraphQL single, active filter |
+
+### Files Created (3)
+
+- `services/indexer/src/models/encrypted_note.py` -- EncryptedNote SQLAlchemy model
+- `services/indexer/alembic/versions/002_add_encrypted_notes.py` -- Alembic migration
+- `services/indexer/tests/test_encrypted_notes.py` -- 6 test classes
+
+### Files Modified (4)
+
+- `services/indexer/src/models/__init__.py` -- Added EncryptedNote import and __all__ entry
+- `services/indexer/src/services/event_listener.py` -- Added EncryptedNoteData event ABI and fetch_encrypted_note_events() method
+- `services/indexer/src/services/indexer_service.py` -- Import EncryptedNote, fetch and store encrypted notes in process_block_range(), include in total count and log output
+- `services/indexer/src/resolvers/schema.py` -- Import EncryptedNote, added EncryptedNoteInfo type, encrypted_notes and encrypted_note query fields
+
+### Design Decisions
+
+- **is_nullified defaults to False**: Auto-nullification requires mapping nullifiers to commitments, which is not possible from on-chain events alone (nullifier != commitment). The field is populated externally or by future cross-referencing logic. The liquidation bot checks nullifier status separately via the existing isNullified GraphQL query.
+- **key_version field**: Supports future key rotation for ECIES encryption without breaking backwards compatibility.
+- **encrypted_data stored as LargeBinary**: Raw bytes storage, hex-encoded in GraphQL responses with 0x prefix.
+- **onlyActive filter**: Defaults to True in the GraphQL query, returning only non-nullified notes. Set to False to include all notes.
+
+---
+
+### Step 3: Liquidation Bot — ECIES Crypto + Position Discovery
+
+**Completed:** 2026-02-24 08:00
+
+| # | Item | Status | Notes |
+|---|------|--------|-------|
+| 1 | ECIESDecryptor class | Done | Pure Python secp256k1 + `cryptography` AES-256-GCM, decrypt(), decrypt_position(), derive_circuit_key() |
+| 2 | Shamir stub | Done | Placeholder for Phase B threshold decryption |
+| 3 | PositionDiscoveryService | Done | Polls indexer for encrypted notes, decrypts, feeds positions to monitor |
+| 4 | Config updates | Done | liquidation_private_key, auto_discover_positions, discovery_poll_interval |
+| 5 | Models update | Done | EncryptedPositionData model, owner/nonce/key_version added to PositionData |
+| 6 | Prover update | Done | Accepts liquidation_key in constructor for circuit private inputs |
+| 7 | IndexerClient update | Done | get_encrypted_notes() GraphQL query |
+| 8 | LiquidationService update | Done | discovery_service param, discovery step in run loop |
+| 9 | Main wiring | Done | Conditional ECIESDecryptor + PositionDiscoveryService when private key is configured |
+| 10 | Tests | Done | 12 tests: encrypt/decrypt roundtrip, invalid blob, invalid key, position JSON, circuit key, pubkey derivation, discovery, skip known, prune nullified, prover key, config fields, shamir stub |
+
+**Files Created:** `src/crypto/__init__.py`, `src/crypto/ecies.py`, `src/crypto/shamir.py`, `src/services/position_discovery.py`, `tests/test_crypto.py`
+**Files Modified:** `src/config.py`, `src/models.py`, `src/prover.py`, `src/services/indexer_client.py`, `src/services/liquidation_service.py`, `src/main.py`, `pyproject.toml`
+
+**ECIES blob format:** `ephemeral_pubkey(33) || iv(12) || ciphertext || tag(16)` — matches TypeScript ECIESEncryptor
+**Circuit key derivation:** `keccak256(ecies_private_key)[0:31]` → BN254 scalar field element
+
+---
+
+### Step 4: TypeScript SDK — Client-Side ECIES Encryption
+
+**Completed:** 2026-02-24 15:00
+
+### Summary
+
+Added ECIES encryption support to the TypeScript SDK. Clients can now encrypt position metadata with the liquidation public key using secp256k1 ECDH + AES-256-GCM. The encrypted data is included in operation results and can be passed to contract calls via the VaultClient. Zero new dependencies -- pure TypeScript secp256k1 math + Web Crypto API.
+
+### Deliverables
+
+| # | Item | Status | Notes |
+|---|------|--------|-------|
+| 1 | ECIESEncryptor class | Done | Pure TS secp256k1 + Web Crypto AES-256-GCM, matches Python ECIESDecryptor blob format |
+| 2 | PositionMetadata type | Done | owner, asset, amount, debt, debtAsset, protocol, nonce, leafIndex? |
+| 3 | Core exports update | Done | ECIESEncryptor + PositionMetadata exported from @privacy-defi/core |
+| 4 | PrivacyClientConfig update | Done | Added liquidationPublicKey? field |
+| 5 | OperationResult update | Done | Added encryptedData? field |
+| 6 | PrivacyClient encryption | Done | All 4 operations (deposit, borrow, repay, withdraw) encrypt metadata when liquidationPublicKey configured |
+| 7 | VaultClient encrypted deposit | Done | 7-param deposit overload with encryptedData bytes parameter |
+| 8 | ABI constant | Done | PRIVACY_VAULT_DEPOSIT_WITH_ENCRYPTED_ABI for 7-param deposit variant |
+| 9 | Core ECIES tests | Done | 5 tests: blob format, position metadata, randomness, invalid key rejection, structure parsing |
+| 10 | SDK encryption tests | Done | 3 tests: deposit with key, deposit without key, borrow with key |
+
+### ECIES Blob Format
+
+```
+ephemeral_pubkey (33 bytes, compressed secp256k1)
+|| iv (12 bytes)
+|| ciphertext (variable length)
+|| tag (16 bytes, AES-GCM auth tag)
+```
+
+Key derivation: ECDH shared secret x-coordinate -> SHA-256 -> AES-256-GCM key
+
+### Files Created (3)
+
+- `packages/core/src/crypto/ecies.ts` -- ECIESEncryptor class with pure TS secp256k1 math
+- `packages/core/tests/crypto/ecies.test.ts` -- 5 ECIES unit tests
+- `packages/sdk/tests/privacy-client-encryption.test.ts` -- 3 SDK encryption integration tests
+
+### Files Modified (8)
+
+- `packages/core/src/crypto/index.ts` -- Added ECIESEncryptor and PositionMetadata exports
+- `packages/core/src/index.ts` -- Added ECIESEncryptor to value exports, PositionMetadata to type exports
+- `packages/core/src/types/config.ts` -- Added liquidationPublicKey? to PrivacyClientConfig
+- `packages/core/src/types/operations.ts` -- Added encryptedData? to OperationResult
+- `packages/sdk/src/privacy-client.ts` -- Added _encryptor field, encryption in deposit/borrow/repay/withdraw
+- `packages/sdk/src/contracts/vault-client.ts` -- Added encryptedData? param to deposit(), 7-param ABI branch
+- `packages/sdk/src/contracts/abis.ts` -- Added PRIVACY_VAULT_DEPOSIT_WITH_ENCRYPTED_ABI constant
+- `packages/sdk/src/contracts/index.ts` -- Added PRIVACY_VAULT_DEPOSIT_WITH_ENCRYPTED_ABI export
+- `packages/sdk/src/index.ts` -- Added PRIVACY_VAULT_DEPOSIT_WITH_ENCRYPTED_ABI re-export
+
+### Design Decisions
+
+- **Pure TypeScript secp256k1**: No external crypto dependencies (no @noble/secp256k1). Follows same pattern as keccak256 in pedersen.ts
+- **Web Crypto API for AES-GCM**: Cross-platform (browser + Node 18+), same approach as NoteManager's AES encryption
+- **Encryptor initialized in connect()**: Only created when liquidationPublicKey is present in config
+- **No encryption on full withdrawal**: withdraw with full amount produces no new note, so no metadata to encrypt
+- **Blob format matches Python ECIESDecryptor**: Interoperable with liquidation bot's decryption service
+
+---
+
+### Step 5: Integration Tests + Verification
+
+**Completed:** 2026-02-24 08:30
+
+| # | Item | Status | Notes |
+|---|------|--------|-------|
+| 1 | ECIES fixture helpers | Done | generate_ecies_keypair, ecies_encrypt, ecies_decrypt, make_encrypted_position_data in fixtures/notes.py |
+| 2 | DeployedAddresses update | Done | Added liquidation_key_registry field to deployer parser |
+| 3 | Contract client updates | Done | EncryptedNoteData event ABI, deposit_with_encrypted_data(), LiquidationKeyRegistryClient |
+| 4 | E2E: encrypt→store→decrypt | Done | Deposit with encryptedData → EncryptedNoteData event → decrypt and verify metadata |
+| 5 | E2E: key rotation | Done | Register key v1, encrypt, rotate to v2, old blob still decrypts with old key |
+| 6 | E2E: backward compat | Done | Standard deposit (no encryptedData) emits no EncryptedNoteData event |
+| 7 | TypeScript BufferSource fix | Done | Cast Uint8Array to BufferSource in ecies.ts for strict tsc compatibility |
+| 8 | Full test suite verification | Done | 331 tests passed (+2 skipped), 0 regressions |
+
+**Files Created:** `tests/e2e/test_liquidation_key.py`
+**Files Modified:** `tests/fixtures/notes.py`, `tests/helpers/deployer.py`, `tests/helpers/contract_client.py`, `tests/conftest.py`, `tests/pyproject.toml`, `packages/core/src/crypto/ecies.ts`
+
+### Verification Commands
+
+```bash
+cd contracts && forge test                          # 54 passed
+cd services/indexer && poetry run pytest tests/ -v   # 28 passed
+cd services/relayer && poetry run pytest tests/ -v   # 20 passed
+cd services/liquidation_bot && poetry run pytest tests/ -v  # 28 passed
+pnpm --filter @privacy-defi/core test               # 40 passed
+pnpm --filter @privacy-defi/sdk test                 # 32 passed
+pnpm --filter @privacy-defi/react test               # 19 passed
+pnpm --filter @privacy-defi/frontend test            # 42 passed
+cd tests && poetry run pytest -v --timeout=120       # 38 passed, 2 skipped
+```

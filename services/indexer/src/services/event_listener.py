@@ -79,6 +79,15 @@ PRIVACY_VAULT_EVENTS_ABI = [
         "name": "Liquidation",
         "type": "event",
     },
+    {
+        "anonymous": False,
+        "inputs": [
+            {"indexed": True, "name": "commitment", "type": "bytes32"},
+            {"indexed": False, "name": "encryptedData", "type": "bytes"},
+        ],
+        "name": "EncryptedNoteData",
+        "type": "event",
+    },
 ]
 
 
@@ -135,6 +144,24 @@ class EventListener:
         for log in logs:
             results.append({
                 "nullifier": "0x" + log.args.nullifier.hex(),
+                "block_number": log.blockNumber,
+                "tx_hash": "0x" + log.transactionHash.hex(),
+                "log_index": log.logIndex,
+            })
+        return results
+
+    def fetch_encrypted_note_events(
+        self, from_block: int, to_block: int
+    ) -> list[dict]:
+        """Fetch EncryptedNoteData events from PrivacyVault."""
+        logs = self.vault_contract.events.EncryptedNoteData().get_logs(
+            fromBlock=from_block, toBlock=to_block
+        )
+        results = []
+        for log in logs:
+            results.append({
+                "commitment": "0x" + log.args.commitment.hex(),
+                "encrypted_data": bytes(log.args.encryptedData),
                 "block_number": log.blockNumber,
                 "tx_hash": "0x" + log.transactionHash.hex(),
                 "log_index": log.logIndex,
