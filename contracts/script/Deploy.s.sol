@@ -61,14 +61,26 @@ contract Deploy is Script {
         // 6. Register adapter with protocol ID 0
         vault.registerAdapter(0, address(morphoAdapter));
 
-        // 7. Set placeholder verification keys for all circuits
+        // 7. Register standard denominations for the mock token
+        //    In production, call setAllowedDenominations per asset after deployment.
+        address mockToken = vm.envOr("TOKEN_ADDRESS", address(0));
+        if (mockToken != address(0)) {
+            uint256[] memory ethDenoms = new uint256[](4);
+            ethDenoms[0] = 0.1 ether;
+            ethDenoms[1] = 1 ether;
+            ethDenoms[2] = 10 ether;
+            ethDenoms[3] = 100 ether;
+            vault.setAllowedDenominations(mockToken, ethDenoms, true);
+        }
+
+        // 8. Set placeholder verification keys for all circuits
         zkVerifier.setVerificationKey(0, hex"00"); // deposit
         zkVerifier.setVerificationKey(1, hex"00"); // borrow
         zkVerifier.setVerificationKey(2, hex"00"); // repay
         zkVerifier.setVerificationKey(3, hex"00"); // withdraw
         zkVerifier.setVerificationKey(4, hex"00"); // liquidate
 
-        // 8. Deploy LiquidationKeyRegistry
+        // 9. Deploy LiquidationKeyRegistry
         LiquidationKeyRegistry liquidationKeyRegistry = new LiquidationKeyRegistry(deployer);
 
         vm.stopBroadcast();

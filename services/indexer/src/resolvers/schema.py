@@ -10,6 +10,8 @@ from src.merkle.tree import IncrementalMerkleTree
 from src.models.encrypted_note import EncryptedNote
 from src.models.nullifier import Nullifier
 from src.models.protocol_event import ProtocolEvent
+from src.models.view_key_registration import ViewKeyRegistration
+from src.models.view_key_delegation import ViewKeyDelegation
 
 
 @strawberry.type
@@ -45,6 +47,28 @@ class EncryptedNoteInfo:
     block_number: int
     tx_hash: str
     is_nullified: bool
+
+
+@strawberry.type
+class ViewKeyRegistrationInfo:
+    depositor: str
+    view_key_public_key: str
+    key_type: int  # 0=FULL, 1=SCOPED
+    key_index: int
+    active: bool
+    block_number: int
+    tx_hash: str
+
+
+@strawberry.type
+class ViewKeyDelegationInfo:
+    depositor: str
+    auditor: str
+    view_key_public_key: str
+    delegation_index: int
+    active: bool
+    block_number: int
+    tx_hash: str
 
 
 def create_schema(
@@ -177,5 +201,67 @@ def create_schema(
                     tx_hash=r.tx_hash,
                     is_nullified=r.is_nullified,
                 )
+
+        @strawberry.field
+        async def view_key_registrations(
+            self,
+            depositor: Optional[str] = None,
+            only_active: bool = True,
+            limit: int = 100,
+        ) -> list[ViewKeyRegistrationInfo]:
+            async with session_factory() as session:
+                query = select(ViewKeyRegistration)
+                if depositor:
+                    query = query.where(ViewKeyRegistration.depositor == depositor)
+                if only_active:
+                    query = query.where(ViewKeyRegistration.active == True)  # noqa: E712
+                query = query.order_by(ViewKeyRegistration.block_number).limit(
+                    min(limit, 1000)
+                )
+                result = await session.execute(query)
+                rows = result.scalars().all()
+                return [
+                    ViewKeyRegistrationInfo(
+                        depositor=r.depositor,
+                        view_key_public_key=r.view_key_public_key,
+                        key_type=r.key_type,
+                        key_index=r.key_index,
+                        active=r.active,
+                        block_number=r.block_number,
+                        tx_hash=r.tx_hash,
+                    )
+                    for r in rows
+                ]
+
+        @strawberry.field
+        async def view_key_delegations(
+            self,
+            depositor: Optional[str] = None,
+            auditor: Optional[str] = None,
+            limit: int = 100,
+        ) -> list[ViewKeyDelegationInfo]:
+            async with session_factory() as session:
+                query = select(ViewKeyDelegation)
+                if depositor:
+                    query = query.where(ViewKeyDelegation.depositor == depositor)
+                if auditor:
+                    query = query.where(ViewKeyDelegation.auditor == auditor)
+                query = query.order_by(ViewKeyDelegation.block_number).limit(
+                    min(limit, 1000)
+                )
+                result = await session.execute(query)
+                rows = result.scalars().all()
+                return [
+                    ViewKeyDelegationInfo(
+                        depositor=r.depositor,
+                        auditor=r.auditor,
+                        view_key_public_key=r.view_key_public_key,
+                        delegation_index=r.delegation_index,
+                        active=r.active,
+                        block_number=r.block_number,
+                        tx_hash=r.tx_hash,
+                    )
+                    for r in rows
+                ]
 
     return strawberry.Schema(query=Query)

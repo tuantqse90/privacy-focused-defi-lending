@@ -13,6 +13,8 @@ from src.models.merkle_root import MerkleRoot
 from src.models.nullifier import Nullifier
 from src.models.protocol_event import ProtocolEvent
 from src.models.sync_state import SyncState
+from src.models.view_key_registration import ViewKeyRegistration
+from src.models.view_key_delegation import ViewKeyDelegation
 from src.services.event_listener import EventListener
 
 logger = structlog.get_logger()
@@ -125,9 +127,51 @@ class IndexerService:
                     tx_hash=event["tx_hash"],
                 ))
 
+            # Process view key registration events
+            vk_registered = self.event_listener.fetch_view_key_registered_events(from_block, to_block)
+            for event in vk_registered:
+                session.add(ViewKeyRegistration(
+                    depositor=event["depositor"],
+                    view_key_public_key=event["view_key_public_key"],
+                    key_type=event["key_type"],
+                    key_index=event["key_index"],
+                    block_number=event["block_number"],
+                    tx_hash=event["tx_hash"],
+                ))
+
+            # Process view key revocation events
+            vk_revoked = self.event_listener.fetch_view_key_revoked_events(from_block, to_block)
+            for event in vk_revoked:
+                # Mark existing registration as inactive
+                result = await session.execute(
+                    select(ViewKeyRegistration).where(
+                        ViewKeyRegistration.depositor == event["depositor"],
+                        ViewKeyRegistration.key_index == event["key_index"],
+                    )
+                )
+                reg = result.scalar_one_or_none()
+                if reg:
+                    reg.active = False
+
+            # Process view key delegation events
+            vk_delegated = self.event_listener.fetch_view_key_delegated_events(from_block, to_block)
+            for event in vk_delegated:
+                session.add(ViewKeyDelegation(
+                    depositor=event["depositor"],
+                    auditor=event["auditor"],
+                    view_key_public_key=event["view_key_public_key"],
+                    delegation_index=event["delegation_index"],
+                    block_number=event["block_number"],
+                    tx_hash=event["tx_hash"],
+                ))
+
             await session.commit()
 
-        total = len(leaf_events) + len(nullifier_events) + len(protocol_events) + len(encrypted_note_events)
+        total = (
+            len(leaf_events) + len(nullifier_events) + len(protocol_events)
+            + len(encrypted_note_events) + len(vk_registered) + len(vk_revoked)
+            + len(vk_delegated)
+        )
         if total > 0:
             logger.info(
                 "block_range_processed",
@@ -137,6 +181,9 @@ class IndexerService:
                 nullifiers=len(nullifier_events),
                 protocol_events=len(protocol_events),
                 encrypted_notes=len(encrypted_note_events),
+                view_key_registrations=len(vk_registered),
+                view_key_revocations=len(vk_revoked),
+                view_key_delegations=len(vk_delegated),
             )
         return total
 

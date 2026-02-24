@@ -2,6 +2,7 @@
 
 from web3 import Web3
 
+from conftest import _send_impersonated_tx
 from fixtures.notes import (
     MOCK_PROOF,
     borrow_public_inputs,
@@ -97,3 +98,62 @@ class TestUnregisteredProtocol:
             MOCK_PROOF, pis, ALICE.address, ALICE.private_key,
         )
         assert receipt["status"] == 0, "Should revert with UnsupportedProtocol"
+
+
+class TestBatchDenominations:
+    def test_batch_denomination_set(
+        self, w3: Web3, vault: VaultClient, pm: PMClient, token: ERC20Client,
+        token_address: str, vault_owner: str,
+    ):
+        """Batch set denominations via impersonation, verify all work for deposits."""
+        amounts = [
+            10**17,      # 0.1 ETH
+            10**18,      # 1 ETH (already set, but idempotent)
+            10 * 10**18, # 10 ETH
+        ]
+        data = vault.contract.encode_abi(
+            "setAllowedDenominations",
+            [Web3.to_checksum_address(token_address), amounts, True],
+        )
+        receipt = _send_impersonated_tx(w3, vault_owner, vault.address, data)
+        assert receipt["status"] == 1, "Batch denomination set should succeed"
+
+        # Verify 0.1 ETH deposit works
+        commitment = random_commitment(750)
+        pis = deposit_public_inputs()
+        receipt = vault.deposit(
+            commitment, 10**17, token_address, MORPHO_PROTOCOL_ID,
+            MOCK_PROOF, pis, ALICE.address, ALICE.private_key,
+        )
+        assert receipt["status"] == 1, "0.1 ETH deposit should succeed after batch set"
+
+    def test_denomination_event_emitted(
+        self, w3: Web3, vault: VaultClient, pm: PMClient, token: ERC20Client,
+        token_address: str, vault_owner: str,
+    ):
+        """Setting a denomination emits a DenominationUpdated event."""
+        data = vault.contract.encode_abi(
+            "setAllowedDenomination",
+            [Web3.to_checksum_address(token_address), 5 * 10**18, True],
+        )
+        receipt = _send_impersonated_tx(w3, vault_owner, vault.address, data)
+        assert receipt["status"] == 1
+
+        events = vault.get_events("DenominationUpdated", from_block=receipt["blockNumber"])
+        assert len(events) >= 1, "DenominationUpdated event should be emitted"
+        assert events[-1]["args"]["amount"] == 5 * 10**18
+        assert events[-1]["args"]["allowed"] is True
+
+    def test_deposit_count_increments(
+        self, vault: VaultClient, pm: PMClient, token: ERC20Client, token_address: str
+    ):
+        """Deposit counter increments on each deposit."""
+        count_before = vault.get_deposit_count(token_address, DEPOSIT_AMOUNT)
+
+        _deposit(vault, pm, token, token_address, seed=760)
+        count_after_1 = vault.get_deposit_count(token_address, DEPOSIT_AMOUNT)
+        assert count_after_1 == count_before + 1
+
+        _deposit(vault, pm, token, token_address, seed=761)
+        count_after_2 = vault.get_deposit_count(token_address, DEPOSIT_AMOUNT)
+        assert count_after_2 == count_before + 2

@@ -3,15 +3,15 @@
  * Must match circuits/lib/src/lib.nr exactly.
  *
  * - compute_commitment(owner, asset, amount, debt, debt_asset, protocol, nonce)
- *   = pedersen_hash([owner, asset, amount, debt, debt_asset, protocol, nonce])
+ *   = poseidon([owner, asset, amount, debt, debt_asset, protocol, nonce])  (t=8)
  *
- * - compute_owner(secret_key) = pedersen_hash([secret_key])
+ * - compute_owner(secret_key) = poseidon([secret_key])  (t=2)
  *
  * - compute_nullifier(key, commitment, action_nonce)
- *   = pedersen_hash([key, commitment, action_nonce])
+ *   = poseidon([key, commitment, action_nonce])  (t=4)
  */
 
-import { pedersenHash } from './pedersen.js';
+import { poseidonHash } from './poseidon.js';
 
 /** Pad a bigint to 32-byte hex. */
 function bigintToBytes32(value: bigint): `0x${string}` {
@@ -30,16 +30,16 @@ function numberToBytes32(n: number): `0x${string}` {
 
 /**
  * Compute the owner field from a secret key.
- * owner = pedersen_hash([secret_key])
+ * owner = poseidon([secret_key])  — Noir hash_1
  */
 export function computeOwner(secretKey: `0x${string}`): `0x${string}` {
   const key = secretKey.length === 66 ? secretKey : (`0x${secretKey.slice(2).padStart(64, '0')}` as `0x${string}`);
-  return pedersenHash([key]);
+  return poseidonHash([key]);
 }
 
 /**
  * Compute the UTXO note commitment.
- * commitment = pedersen_hash([owner, asset, amount, debt, debt_asset, protocol, nonce])
+ * commitment = poseidon([owner, asset, amount, debt, debt_asset, protocol, nonce])  — Noir hash_7
  */
 export function computeCommitment(params: {
   owner: `0x${string}`;
@@ -59,12 +59,12 @@ export function computeCommitment(params: {
     numberToBytes32(params.protocol),
     bigintToBytes32(params.nonce),
   ];
-  return pedersenHash(inputs);
+  return poseidonHash(inputs);
 }
 
 /**
  * Compute the nullifier for spending a note.
- * nullifier = pedersen_hash([secret_key, commitment, action_nonce])
+ * nullifier = poseidon([secret_key, commitment, action_nonce])  — Noir hash_3
  */
 export function computeNullifier(
   secretKey: `0x${string}`,
@@ -73,7 +73,7 @@ export function computeNullifier(
 ): `0x${string}` {
   const key = secretKey.length === 66 ? secretKey : (`0x${secretKey.slice(2).padStart(64, '0')}` as `0x${string}`);
   const comm = commitment.length === 66 ? commitment : (`0x${commitment.slice(2).padStart(64, '0')}` as `0x${string}`);
-  return pedersenHash([key, comm, bigintToBytes32(actionNonce)]);
+  return poseidonHash([key, comm, bigintToBytes32(actionNonce)]);
 }
 
 export { bigintToBytes32, addressToBytes32, numberToBytes32 };

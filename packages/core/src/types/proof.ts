@@ -134,4 +134,6 @@ export interface CircuitInfo {
   publicInputCount: number;
   /** Estimated proving time in milliseconds. */
   estimatedProvingTimeMs: number;
+  /** Estimated gate count (constraint count) for the compiled circuit. */
+  estimatedGateCount?: number;
 }

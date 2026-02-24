@@ -127,7 +127,7 @@ privacy-focused-defi-lending/
 
 1. **Non-custodial**: Users retain sole control via secret keys and note secrets. System cannot seize or freeze funds.
 2. **UTXO model**: Notes are created and consumed (nullified), never modified in place. Every operation: nullify old note -> execute -> insert new note.
-3. **Incremental Merkle tree**: Depth 20 (1M+ leaves), Pedersen hash, append-only. Last 100 roots cached for concurrent proof validation.
+3. **Incremental Merkle tree**: Depth 20 (1M+ leaves), Poseidon hash (BN254), append-only. Last 100 roots cached for concurrent proof validation.
 4. **Health factor in ZK**: Circuit proves position health without revealing amounts. Oracle prices are public inputs.
 5. **Gasless via relayer**: Relayer pays gas, deducts fee from user's note (encoded in ZK proof). Users can always self-relay.
 
@@ -234,14 +234,41 @@ pnpm test                              # Run all tests
 | `docs/COMPLIANCE_LEGAL_FRAMEWORK.md` | View keys, sanctions screening, KYC tiers, GDPR, regulatory analysis |
 | `docs/WHITEPAPER.md` | Public-facing whitepaper "ShadowLend", investors/community/researchers |
 
-## Open TODOs
+## TODOs
 
-| ID | Topic | Decision Needed |
+### Completed
+
+| ID | Topic | Result |
 |---|---|---|
-| TODO-1 | Liquidation key | Threshold decryption vs timelock vs optimistic |
-| TODO-2 | Hash function | Pedersen vs Poseidon for on-chain Merkle tree |
-| TODO-3 | Position data storage | On-chain events vs off-chain (IPFS/EthStorage) |
-| TODO-4 | Denomination sets | What fixed denominations per asset |
-| TODO-7 | Multi-collateral | Support multiple collateral types per note |
-| TODO-8 | Compliance hooks | View key design for regulatory compliance |
-| TODO-9 | Upgrade strategy | Proxy pattern or immutable deploy |
+| ~~TODO-1~~ | ~~Liquidation key~~ | ECIES single keypair MVP, architected for Shamir threshold upgrade |
+| ~~TODO-2~~ | ~~Hash function~~ | Poseidon (BN254, circomlib-compatible) across all 4 layers |
+| ~~TODO-4~~ | ~~Denomination sets~~ | Fixed tiers (0.1/1/10/100 ETH), batch setter, deposit counter, SDK validation, DenominationUpdated events |
+| ~~TODO-9~~ | ~~Upgrade strategy~~ | UUPS Proxy Hybrid — PrivacyVault + PositionManager upgradeable, everything else immutable. TimelockController (48h) + pause guardian |
+| ~~TODO-6~~ | ~~Circuit optimization~~ | Branchless Merkle swap (~35-37% gate reduction), gate profiling script, CI circuit-tests job |
+| ~~TODO-8~~ | ~~Compliance hooks~~ | View keys (Ed25519 + ChaCha20-Poly1305), HKDF-SHA256 hierarchy, ViewKeyRegistry (immutable), ViewKeyManager SDK, 4-layer implementation |
+| ~~TODO-6~~ | ~~Circuit optimization~~ | Branchless Merkle swap (~35-37% gate reduction), redundant owner removal, gate profiling script, CI circuit-tests job |
+| ~~TODO-5~~ | ~~Gas benchmarks~~ | Monad testnet verified (chain_id=10143): Anvil 2.6-3.1M, Monad 4.5M (~47-76% higher). All ops under 10M. forge snapshot CI, gas-report.sh |
+
+### Deployment Flow: Local (Anvil) → Monad Testnet → Monad Mainnet
+
+#### Phase A — Local (Anvil) — Must complete before any deployment
+
+| Priority | ID | Topic | Status | Notes |
+|---|---|---|---|---|
+| ~~**P0**~~ | ~~TODO-9~~ | ~~Upgrade strategy~~ | **Done** | UUPS Proxy Hybrid — PrivacyVaultUpgradeable + PositionManagerUpgradeable via ERC1967Proxy, TimelockController (48h), pause guardian |
+| ~~**P1**~~ | ~~TODO-4~~ | ~~Denomination sets~~ | **Done** | Fixed tiers per asset (0.1/1/10/100 ETH). DenominationUpdated events, batch setter, deposit counter, SDK validation. Storage gap[46]→[45] |
+| ~~**P2**~~ | ~~TODO-6~~ | ~~Circuit optimization~~ | **Done** | Branchless Merkle swap (~35-37% gate reduction), redundant owner removal, gate profiling script + CI job |
+| ~~**P2**~~ | ~~TODO-8~~ | ~~Compliance hooks~~ | **Done** | View key design — Ed25519 + ChaCha20-Poly1305, HKDF-SHA256 hierarchy, ViewKeyRegistry (immutable), 4-layer implementation |
+
+#### Phase B — Monad Testnet — Validate with real network conditions
+
+| Priority | ID | Topic | Status | Notes |
+|---|---|---|---|---|
+| ~~**P3**~~ | ~~TODO-5~~ | ~~Gas benchmarks~~ | **Done** | Monad testnet verified (chain_id=10143). Anvil: 2.6-3.1M, Monad: 4.5-4.5M (~47-76% higher). All ops under 10M. forge snapshot CI check |
+
+#### Phase C — Monad Mainnet — Post-audit, production deployment
+
+| Priority | ID | Topic | Status | Notes |
+|---|---|---|---|---|
+| **P4** | TODO-3 | Position data storage | Open | On-chain events vs off-chain (IPFS/EthStorage). Events work fine, this is cost optimization |
+| **P4** | TODO-7 | Multi-collateral | Open | Support multiple collateral types per note. Feature extension, not blocking launch |

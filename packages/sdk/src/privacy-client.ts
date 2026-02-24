@@ -27,15 +27,20 @@ import {
   computeNullifier,
   computeHealthFactor,
   ConfigError,
+  InvalidDenominationError,
   ACTION_BORROW,
   ACTION_REPAY,
   ACTION_WITHDRAW,
   ECIESEncryptor,
   bytesToHex,
+  AssetClass,
+  isValidDenomination,
+  DENOMINATION_SETS,
 } from '@privacy-defi/core';
 import { ProofGenerator } from '@privacy-defi/circuits';
 import { RelayerClient } from '@privacy-defi/relayer-client';
 import { MerkleTreeClient } from './merkle-tree-client.js';
+import { ViewKeyManager } from './view-key-manager.js';
 
 export class PrivacyClient {
   private config: PrivacyClientConfig;
@@ -44,6 +49,7 @@ export class PrivacyClient {
   private relayerClient: RelayerClient | null = null;
   private merkleTreeClient: MerkleTreeClient | null = null;
   private _encryptor: ECIESEncryptor | null = null;
+  private _viewKeyManager: ViewKeyManager | null = null;
   private initialized = false;
 
   constructor(config: PrivacyClientConfig) {
@@ -69,6 +75,16 @@ export class PrivacyClient {
     if (this.config.liquidationPublicKey) {
       this._encryptor = new ECIESEncryptor(this.config.liquidationPublicKey);
     }
+
+    if (this.config.viewKeySeed) {
+      this._viewKeyManager = new ViewKeyManager();
+      this._viewKeyManager.init(this.config.viewKeySeed);
+    }
+  }
+
+  /** Get the ViewKeyManager instance (null if view key seed not configured). */
+  get viewKeyManager(): ViewKeyManager | null {
+    return this._viewKeyManager;
   }
 
   /** Check if the client is initialized. */
@@ -82,6 +98,13 @@ export class PrivacyClient {
    */
   async deposit(params: DepositParams): Promise<OperationResult> {
     this.ensureConnected();
+
+    if (this.config.validateDenominations) {
+      const assetClass = params.assetClass ?? AssetClass.ERC20;
+      if (!isValidDenomination(params.amount, assetClass)) {
+        throw new InvalidDenominationError(params.amount, DENOMINATION_SETS[assetClass]);
+      }
+    }
 
     const nonce = BigInt(Math.floor(Math.random() * Number.MAX_SAFE_INTEGER));
     const owner = computeOwner(params.secretKey);
@@ -128,10 +151,28 @@ export class PrivacyClient {
       encryptedData = bytesToHex(encrypted) as `0x${string}`;
     }
 
+    let viewKeyEncryptedData: `0x${string}` | undefined;
+    if (this._viewKeyManager) {
+      const viewMetadata: PositionMetadata = {
+        owner: note.owner,
+        asset: params.asset,
+        amount: params.amount.toString(),
+        debt: '0',
+        debtAsset: '0x0000000000000000000000000000000000000000',
+        protocol: params.protocolId,
+        nonce: nonce.toString(),
+      };
+      viewKeyEncryptedData = this._viewKeyManager.encryptForViewKey(
+        note.commitment,
+        viewMetadata,
+      );
+    }
+
     return {
       txHash: proofResult.proof, // Placeholder — in production, call VaultClient.deposit()
       newNote: note,
       encryptedData,
+      viewKeyEncryptedData,
     };
   }
 
@@ -204,11 +245,29 @@ export class PrivacyClient {
       encryptedData = bytesToHex(encrypted) as `0x${string}`;
     }
 
+    let viewKeyEncryptedData: `0x${string}` | undefined;
+    if (this._viewKeyManager) {
+      const viewMetadata: PositionMetadata = {
+        owner: newNote.owner,
+        asset: params.note.asset,
+        amount: params.note.amount.toString(),
+        debt: (params.note.debt + params.borrowAmount).toString(),
+        debtAsset: params.note.debtAsset,
+        protocol: params.note.protocol,
+        nonce: newNonce.toString(),
+      };
+      viewKeyEncryptedData = this._viewKeyManager.encryptForViewKey(
+        newNote.commitment,
+        viewMetadata,
+      );
+    }
+
     return {
       txHash: response.txHash as `0x${string}`,
       newNote,
       nullifiedCommitment: params.note.commitment,
       encryptedData,
+      viewKeyEncryptedData,
     };
   }
 
@@ -277,11 +336,29 @@ export class PrivacyClient {
       encryptedData = bytesToHex(encrypted) as `0x${string}`;
     }
 
+    let viewKeyEncryptedData: `0x${string}` | undefined;
+    if (this._viewKeyManager && newNote) {
+      const viewMetadata: PositionMetadata = {
+        owner: newNote.owner,
+        asset: params.note.asset,
+        amount: params.note.amount.toString(),
+        debt: actualDebt.toString(),
+        debtAsset: params.note.debtAsset,
+        protocol: params.note.protocol,
+        nonce: newNonce.toString(),
+      };
+      viewKeyEncryptedData = this._viewKeyManager.encryptForViewKey(
+        newNote.commitment,
+        viewMetadata,
+      );
+    }
+
     return {
       txHash: response.txHash as `0x${string}`,
       newNote,
       nullifiedCommitment: params.note.commitment,
       encryptedData,
+      viewKeyEncryptedData,
     };
   }
 
@@ -357,11 +434,29 @@ export class PrivacyClient {
       encryptedData = bytesToHex(encrypted) as `0x${string}`;
     }
 
+    let viewKeyEncryptedData: `0x${string}` | undefined;
+    if (this._viewKeyManager && newNote) {
+      const viewMetadata: PositionMetadata = {
+        owner: newNote.owner,
+        asset: params.note.asset,
+        amount: (params.note.amount - params.withdrawAmount).toString(),
+        debt: params.note.debt.toString(),
+        debtAsset: params.note.debtAsset,
+        protocol: params.note.protocol,
+        nonce: newNonce.toString(),
+      };
+      viewKeyEncryptedData = this._viewKeyManager.encryptForViewKey(
+        newNote.commitment,
+        viewMetadata,
+      );
+    }
+
     return {
       txHash: response.txHash as `0x${string}`,
       newNote,
       nullifiedCommitment: params.note.commitment,
       encryptedData,
+      viewKeyEncryptedData,
     };
   }
 

@@ -203,12 +203,46 @@ VAULT_ABI = [
         "outputs": [],
         "stateMutability": "nonpayable",
     },
+    # Batch denomination setter
+    {
+        "type": "function",
+        "name": "setAllowedDenominations",
+        "inputs": [
+            {"name": "asset", "type": "address"},
+            {"name": "amounts", "type": "uint256[]"},
+            {"name": "allowed", "type": "bool"},
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable",
+    },
+    # Deposit counter
+    {
+        "type": "function",
+        "name": "depositCount",
+        "inputs": [
+            {"name": "asset", "type": "address"},
+            {"name": "amount", "type": "uint256"},
+        ],
+        "outputs": [{"name": "", "type": "uint256"}],
+        "stateMutability": "view",
+    },
+    # DenominationUpdated event
+    {
+        "type": "event",
+        "name": "DenominationUpdated",
+        "inputs": [
+            {"name": "asset", "type": "address", "indexed": True},
+            {"name": "amount", "type": "uint256", "indexed": True},
+            {"name": "allowed", "type": "bool", "indexed": False},
+        ],
+    },
     # Errors
     {"type": "error", "name": "InvalidProof", "inputs": []},
     {"type": "error", "name": "NullifierAlreadyUsed", "inputs": []},
     {"type": "error", "name": "MerkleRootNotRecent", "inputs": []},
     {"type": "error", "name": "UnsupportedProtocol", "inputs": []},
     {"type": "error", "name": "InvalidDenomination", "inputs": []},
+    {"type": "error", "name": "ZeroDenomination", "inputs": []},
 ]
 
 LIQUIDATION_KEY_REGISTRY_ABI = [
@@ -454,9 +488,10 @@ ERC20_ABI = [
 class VaultClient:
     """Typed wrapper around PrivacyVault contract."""
 
-    def __init__(self, w3: Web3, address: str) -> None:
+    def __init__(self, w3: Web3, address: str, gas_limit: int = 5_000_000) -> None:
         self.w3 = w3
         self.address = Web3.to_checksum_address(address)
+        self.gas_limit = gas_limit
         try:
             abi = _load_abi("PrivacyVault")
         except FileNotFoundError:
@@ -480,13 +515,13 @@ class VaultClient:
             {
                 "from": sender,
                 "nonce": self.w3.eth.get_transaction_count(sender),
-                "gas": 1_000_000,
+                "gas": self.gas_limit,
                 "gasPrice": self.w3.eth.gas_price,
             }
         )
         signed = self.w3.eth.account.sign_transaction(tx, sender_key)
         tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
-        return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
+        return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=120)
 
     def borrow(
         self,
@@ -499,13 +534,13 @@ class VaultClient:
             {
                 "from": sender,
                 "nonce": self.w3.eth.get_transaction_count(sender),
-                "gas": 1_000_000,
+                "gas": self.gas_limit,
                 "gasPrice": self.w3.eth.gas_price,
             }
         )
         signed = self.w3.eth.account.sign_transaction(tx, sender_key)
         tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
-        return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
+        return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=120)
 
     def repay(
         self,
@@ -522,13 +557,13 @@ class VaultClient:
             {
                 "from": sender,
                 "nonce": self.w3.eth.get_transaction_count(sender),
-                "gas": 1_000_000,
+                "gas": self.gas_limit,
                 "gasPrice": self.w3.eth.gas_price,
             }
         )
         signed = self.w3.eth.account.sign_transaction(tx, sender_key)
         tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
-        return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
+        return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=120)
 
     def withdraw(
         self,
@@ -541,13 +576,32 @@ class VaultClient:
             {
                 "from": sender,
                 "nonce": self.w3.eth.get_transaction_count(sender),
-                "gas": 1_000_000,
+                "gas": self.gas_limit,
                 "gasPrice": self.w3.eth.gas_price,
             }
         )
         signed = self.w3.eth.account.sign_transaction(tx, sender_key)
         tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
-        return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
+        return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=120)
+
+    def liquidate(
+        self,
+        proof: bytes,
+        public_inputs: list[bytes],
+        sender: str,
+        sender_key: str,
+    ) -> dict:
+        tx = self.contract.functions.liquidate(proof, public_inputs).build_transaction(
+            {
+                "from": sender,
+                "nonce": self.w3.eth.get_transaction_count(sender),
+                "gas": self.gas_limit,
+                "gasPrice": self.w3.eth.gas_price,
+            }
+        )
+        signed = self.w3.eth.account.sign_transaction(tx, sender_key)
+        tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
+        return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=120)
 
     def set_denomination(
         self, asset: str, amount: int, allowed: bool, sender: str, sender_key: str
@@ -565,6 +619,26 @@ class VaultClient:
         signed = self.w3.eth.account.sign_transaction(tx, sender_key)
         tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
         return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
+
+    def set_denominations_batch(
+        self, asset: str, amounts: list[int], allowed: bool, sender: str, sender_key: str
+    ) -> dict:
+        tx = self.contract.functions.setAllowedDenominations(
+            asset, amounts, allowed
+        ).build_transaction(
+            {
+                "from": sender,
+                "nonce": self.w3.eth.get_transaction_count(sender),
+                "gas": 500_000,
+                "gasPrice": self.w3.eth.gas_price,
+            }
+        )
+        signed = self.w3.eth.account.sign_transaction(tx, sender_key)
+        tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
+        return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
+
+    def get_deposit_count(self, asset: str, amount: int) -> int:
+        return self.contract.functions.depositCount(asset, amount).call()
 
     def deposit_with_encrypted_data(
         self,
@@ -589,13 +663,13 @@ class VaultClient:
             {
                 "from": sender,
                 "nonce": self.w3.eth.get_transaction_count(sender),
-                "gas": 1_000_000,
+                "gas": self.gas_limit,
                 "gasPrice": self.w3.eth.gas_price,
             }
         )
         signed = self.w3.eth.account.sign_transaction(tx, sender_key)
         tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
-        return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
+        return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=120)
 
     def get_events(self, event_name: str, from_block: int = 0) -> list:
         return self.contract.events[event_name]().get_logs(fromBlock=from_block)
@@ -659,7 +733,7 @@ class RelayerClient:
             {
                 "from": sender,
                 "nonce": self.w3.eth.get_transaction_count(sender),
-                "gas": 1_000_000,
+                "gas": 5_000_000,
                 "gasPrice": self.w3.eth.gas_price,
             }
         )
@@ -758,3 +832,226 @@ class LiquidationKeyRegistryClient:
 
     def key_version(self) -> int:
         return self.contract.functions.keyVersion().call()
+
+
+# Minimal ABI for ViewKeyRegistry
+VIEW_KEY_REGISTRY_ABI = [
+    {
+        "type": "function",
+        "name": "registerDepositor",
+        "inputs": [{"name": "commitment", "type": "bytes32"}],
+        "outputs": [],
+        "stateMutability": "nonpayable",
+    },
+    {
+        "type": "function",
+        "name": "registerViewKey",
+        "inputs": [
+            {"name": "viewKeyPublicKey", "type": "bytes32"},
+            {"name": "keyType", "type": "uint8"},
+            {"name": "validFrom", "type": "uint256"},
+            {"name": "validUntil", "type": "uint256"},
+            {"name": "scopeHash", "type": "bytes32"},
+        ],
+        "outputs": [{"name": "keyIndex", "type": "uint256"}],
+        "stateMutability": "nonpayable",
+    },
+    {
+        "type": "function",
+        "name": "revokeViewKey",
+        "inputs": [{"name": "keyIndex", "type": "uint256"}],
+        "outputs": [],
+        "stateMutability": "nonpayable",
+    },
+    {
+        "type": "function",
+        "name": "delegateViewKey",
+        "inputs": [
+            {"name": "auditor", "type": "address"},
+            {"name": "viewKeyPublicKey", "type": "bytes32"},
+            {"name": "expiresAt", "type": "uint256"},
+        ],
+        "outputs": [{"name": "delegationIndex", "type": "uint256"}],
+        "stateMutability": "nonpayable",
+    },
+    {
+        "type": "function",
+        "name": "noteDepositor",
+        "inputs": [{"name": "", "type": "bytes32"}],
+        "outputs": [{"name": "", "type": "address"}],
+        "stateMutability": "view",
+    },
+    {
+        "type": "function",
+        "name": "getViewKeys",
+        "inputs": [{"name": "depositor", "type": "address"}],
+        "outputs": [
+            {
+                "name": "",
+                "type": "tuple[]",
+                "components": [
+                    {"name": "viewKeyPublicKey", "type": "bytes32"},
+                    {"name": "keyType", "type": "uint8"},
+                    {"name": "validFrom", "type": "uint256"},
+                    {"name": "validUntil", "type": "uint256"},
+                    {"name": "scopeHash", "type": "bytes32"},
+                    {"name": "active", "type": "bool"},
+                    {"name": "registeredAt", "type": "uint256"},
+                ],
+            }
+        ],
+        "stateMutability": "view",
+    },
+    {
+        "type": "function",
+        "name": "getActiveViewKeys",
+        "inputs": [{"name": "depositor", "type": "address"}],
+        "outputs": [
+            {
+                "name": "result",
+                "type": "tuple[]",
+                "components": [
+                    {"name": "viewKeyPublicKey", "type": "bytes32"},
+                    {"name": "keyType", "type": "uint8"},
+                    {"name": "validFrom", "type": "uint256"},
+                    {"name": "validUntil", "type": "uint256"},
+                    {"name": "scopeHash", "type": "bytes32"},
+                    {"name": "active", "type": "bool"},
+                    {"name": "registeredAt", "type": "uint256"},
+                ],
+            }
+        ],
+        "stateMutability": "view",
+    },
+    {
+        "type": "function",
+        "name": "getAuditorDelegations",
+        "inputs": [{"name": "auditor", "type": "address"}],
+        "outputs": [
+            {
+                "name": "",
+                "type": "tuple[]",
+                "components": [
+                    {"name": "depositor", "type": "address"},
+                    {"name": "auditor", "type": "address"},
+                    {"name": "viewKeyPublicKey", "type": "bytes32"},
+                    {"name": "delegatedAt", "type": "uint256"},
+                    {"name": "expiresAt", "type": "uint256"},
+                    {"name": "active", "type": "bool"},
+                ],
+            }
+        ],
+        "stateMutability": "view",
+    },
+    {
+        "type": "function",
+        "name": "getViewKeyCount",
+        "inputs": [{"name": "depositor", "type": "address"}],
+        "outputs": [{"name": "", "type": "uint256"}],
+        "stateMutability": "view",
+    },
+]
+
+
+class ViewKeyRegistryClient:
+    """Typed wrapper around ViewKeyRegistry contract."""
+
+    def __init__(self, w3: Web3, address: str) -> None:
+        self.w3 = w3
+        self.address = Web3.to_checksum_address(address)
+        try:
+            abi = _load_abi("ViewKeyRegistry")
+        except FileNotFoundError:
+            abi = VIEW_KEY_REGISTRY_ABI
+        self.contract: Contract = w3.eth.contract(address=self.address, abi=abi)
+
+    def register_depositor(
+        self, commitment: bytes, sender: str, sender_key: str
+    ) -> dict:
+        tx = self.contract.functions.registerDepositor(commitment).build_transaction(
+            {
+                "from": sender,
+                "nonce": self.w3.eth.get_transaction_count(sender),
+                "gas": 200_000,
+                "gasPrice": self.w3.eth.gas_price,
+            }
+        )
+        signed = self.w3.eth.account.sign_transaction(tx, sender_key)
+        tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
+        return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
+
+    def register_view_key(
+        self,
+        view_key_public_key: bytes,
+        key_type: int,
+        valid_from: int,
+        valid_until: int,
+        scope_hash: bytes,
+        sender: str,
+        sender_key: str,
+    ) -> dict:
+        tx = self.contract.functions.registerViewKey(
+            view_key_public_key, key_type, valid_from, valid_until, scope_hash
+        ).build_transaction(
+            {
+                "from": sender,
+                "nonce": self.w3.eth.get_transaction_count(sender),
+                "gas": 300_000,
+                "gasPrice": self.w3.eth.gas_price,
+            }
+        )
+        signed = self.w3.eth.account.sign_transaction(tx, sender_key)
+        tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
+        return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
+
+    def revoke_view_key(
+        self, key_index: int, sender: str, sender_key: str
+    ) -> dict:
+        tx = self.contract.functions.revokeViewKey(key_index).build_transaction(
+            {
+                "from": sender,
+                "nonce": self.w3.eth.get_transaction_count(sender),
+                "gas": 200_000,
+                "gasPrice": self.w3.eth.gas_price,
+            }
+        )
+        signed = self.w3.eth.account.sign_transaction(tx, sender_key)
+        tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
+        return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
+
+    def delegate_view_key(
+        self,
+        auditor: str,
+        view_key_public_key: bytes,
+        expires_at: int,
+        sender: str,
+        sender_key: str,
+    ) -> dict:
+        tx = self.contract.functions.delegateViewKey(
+            auditor, view_key_public_key, expires_at
+        ).build_transaction(
+            {
+                "from": sender,
+                "nonce": self.w3.eth.get_transaction_count(sender),
+                "gas": 300_000,
+                "gasPrice": self.w3.eth.gas_price,
+            }
+        )
+        signed = self.w3.eth.account.sign_transaction(tx, sender_key)
+        tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
+        return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
+
+    def note_depositor(self, commitment: bytes) -> str:
+        return self.contract.functions.noteDepositor(commitment).call()
+
+    def get_view_keys(self, depositor: str) -> list:
+        return self.contract.functions.getViewKeys(depositor).call()
+
+    def get_active_view_keys(self, depositor: str) -> list:
+        return self.contract.functions.getActiveViewKeys(depositor).call()
+
+    def get_auditor_delegations(self, auditor: str) -> list:
+        return self.contract.functions.getAuditorDelegations(auditor).call()
+
+    def get_view_key_count(self, depositor: str) -> int:
+        return self.contract.functions.getViewKeyCount(depositor).call()

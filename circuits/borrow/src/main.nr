@@ -18,8 +18,7 @@ use privacy_lib::{
 ///   9. Protocol ID in private note matches the public protocol ID
 ///
 /// Private inputs (note fields + Merkle proof data):
-///   - secret_key: User's secret key (proves ownership)
-///   - owner: Derived owner = hash(secret_key)
+///   - secret_key: User's secret key (proves ownership; owner derived inline)
 ///   - asset: Collateral token address as field
 ///   - amount: Current collateral amount in the note
 ///   - debt: Current debt amount in the note
@@ -45,7 +44,6 @@ use privacy_lib::{
 fn main(
     // Private inputs
     secret_key: Field,
-    owner: Field,
     asset: Field,
     amount: Field,
     debt: Field,
@@ -71,9 +69,8 @@ fn main(
     // Suppress unused variable warning — recipient is a public input validated on-chain
     let _ = recipient;
 
-    // ── Constraint 1: Ownership ──────────────────────────────────────────
-    let derived_owner = compute_owner(secret_key);
-    assert(derived_owner == owner, "Invalid owner: secret key does not match");
+    // ── Constraint 1: Ownership (derive owner from secret key) ───────────
+    let owner = compute_owner(secret_key);
 
     // ── Constraint 2: Old commitment reconstruction ──────────────────────
     let old_commitment = compute_commitment(owner, asset, amount, debt, debt_asset, protocol, nonce);
@@ -161,7 +158,7 @@ fn test_borrow_valid() {
     let new_commitment = compute_commitment(owner, asset, new_amount, new_debt, debt_asset, protocol, new_nonce);
 
     main(
-        secret_key, owner, asset, amount, debt, debt_asset, protocol, nonce,
+        secret_key, asset, amount, debt, debt_asset, protocol, nonce,
         test_merkle_path(), 0, new_nonce,
         merkle_root, nullifier, new_commitment, borrow_amount,
         0x7777, // recipient
@@ -171,8 +168,8 @@ fn test_borrow_valid() {
     );
 }
 
-#[test(should_fail_with = "Invalid owner: secret key does not match")]
-fn test_borrow_wrong_owner_fails() {
+#[test(should_fail_with = "Invalid Merkle proof: root mismatch")]
+fn test_borrow_wrong_secret_key_fails() {
     use privacy_lib::{compute_commitment, compute_owner, compute_nullifier, ACTION_BORROW};
 
     let secret_key = 0x1234;
@@ -192,6 +189,8 @@ fn test_borrow_wrong_owner_fails() {
     let oracle_price_debt = 1000000000000000000;
     let liquidation_threshold = 825000000000000000;
 
+    // Build commitment with the real owner — but pass wrong_secret_key to main()
+    // which will derive a different owner, producing a different commitment → root mismatch
     let old_commitment = compute_commitment(owner, asset, amount, debt, debt_asset, protocol, nonce);
     let merkle_root = test_merkle_root(old_commitment);
     let nullifier = compute_nullifier(wrong_secret_key, old_commitment, ACTION_BORROW);
@@ -201,7 +200,7 @@ fn test_borrow_wrong_owner_fails() {
     let new_commitment = compute_commitment(owner, asset, new_amount, new_debt, debt_asset, protocol, new_nonce);
 
     main(
-        wrong_secret_key, owner, asset, amount, debt, debt_asset, protocol, nonce,
+        wrong_secret_key, asset, amount, debt, debt_asset, protocol, nonce,
         test_merkle_path(), 0, new_nonce,
         merkle_root, nullifier, new_commitment, borrow_amount,
         0x7777, protocol,
@@ -239,7 +238,7 @@ fn test_borrow_bad_merkle_root_fails() {
     let new_commitment = compute_commitment(owner, asset, new_amount, new_debt, debt_asset, protocol, new_nonce);
 
     main(
-        secret_key, owner, asset, amount, debt, debt_asset, protocol, nonce,
+        secret_key, asset, amount, debt, debt_asset, protocol, nonce,
         test_merkle_path(), 0, new_nonce,
         wrong_root, nullifier, new_commitment, borrow_amount,
         0x7777, protocol,
@@ -277,7 +276,7 @@ fn test_borrow_wrong_nullifier_fails() {
     let new_commitment = compute_commitment(owner, asset, new_amount, new_debt, debt_asset, protocol, new_nonce);
 
     main(
-        secret_key, owner, asset, amount, debt, debt_asset, protocol, nonce,
+        secret_key, asset, amount, debt, debt_asset, protocol, nonce,
         test_merkle_path(), 0, new_nonce,
         merkle_root, wrong_nullifier, new_commitment, borrow_amount,
         0x7777, protocol,
@@ -312,7 +311,7 @@ fn test_borrow_wrong_new_commitment_fails() {
     let wrong_new_commitment = 0xBAD;
 
     main(
-        secret_key, owner, asset, amount, debt, debt_asset, protocol, nonce,
+        secret_key, asset, amount, debt, debt_asset, protocol, nonce,
         test_merkle_path(), 0, new_nonce,
         merkle_root, nullifier, wrong_new_commitment, borrow_amount,
         0x7777, protocol,
@@ -350,7 +349,7 @@ fn test_borrow_health_factor_too_low_fails() {
     let new_commitment = compute_commitment(owner, asset, new_amount, new_debt, debt_asset, protocol, new_nonce);
 
     main(
-        secret_key, owner, asset, amount, debt, debt_asset, protocol, nonce,
+        secret_key, asset, amount, debt, debt_asset, protocol, nonce,
         test_merkle_path(), 0, new_nonce,
         merkle_root, nullifier, new_commitment, borrow_amount,
         0x7777, protocol,
@@ -388,7 +387,7 @@ fn test_borrow_fee_exceeds_max_fails() {
     let new_commitment = compute_commitment(owner, asset, new_amount, new_debt, debt_asset, protocol, new_nonce);
 
     main(
-        secret_key, owner, asset, amount, debt, debt_asset, protocol, nonce,
+        secret_key, asset, amount, debt, debt_asset, protocol, nonce,
         test_merkle_path(), 0, new_nonce,
         merkle_root, nullifier, new_commitment, borrow_amount,
         0x7777, protocol,
@@ -426,7 +425,7 @@ fn test_borrow_zero_amount_fails() {
     let new_commitment = compute_commitment(owner, asset, new_amount, new_debt, debt_asset, protocol, new_nonce);
 
     main(
-        secret_key, owner, asset, amount, debt, debt_asset, protocol, nonce,
+        secret_key, asset, amount, debt, debt_asset, protocol, nonce,
         test_merkle_path(), 0, new_nonce,
         merkle_root, nullifier, new_commitment, borrow_amount,
         0x7777, protocol,

@@ -1,0 +1,8 @@
+GasBenchmark:test_gasBench_borrow() (gas: 5468332)
+GasBenchmark:test_gasBench_deposit_cold() (gas: 3054775)
+GasBenchmark:test_gasBench_deposit_warm() (gas: 5376580)
+GasBenchmark:test_gasBench_insertLeaf_isolated() (gas: 5376572)
+GasBenchmark:test_gasBench_liquidate() (gas: 5473154)
+GasBenchmark:test_gasBench_repay() (gas: 7894649)
+GasBenchmark:test_gasBench_withdraw_full() (gas: 3165090)
+GasBenchmark:test_gasBench_withdraw_partial() (gas: 5468427)

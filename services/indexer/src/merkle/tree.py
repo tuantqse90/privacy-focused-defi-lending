@@ -1,26 +1,28 @@
 """Incremental Merkle tree mirroring PositionManager.sol.
 
-Exactly replicates the on-chain keccak256 incremental Merkle tree with depth 20.
-Hash function: keccak256(abi.encodePacked(left, right)) = keccak256(left || right)
-where left and right are 32-byte values concatenated to 64 bytes.
+Exactly replicates the on-chain Poseidon incremental Merkle tree with depth 20.
+Hash function: Poseidon(left, right) over the BN254 scalar field,
+where left and right are 32-byte big-endian field elements.
 """
 
-from web3 import Web3
+from .poseidon import poseidon_hash
 
 TREE_DEPTH = 20
 MAX_LEAVES = 2**20
 
 
 def _hash_left_right(left: bytes, right: bytes) -> bytes:
-    """Hash two 32-byte children to produce their parent node."""
-    return Web3.keccak(left + right)
+    """Hash two 32-byte children using Poseidon over BN254."""
+    l = int.from_bytes(left, "big")
+    r = int.from_bytes(right, "big")
+    return poseidon_hash(l, r).to_bytes(32, "big")
 
 
 def _compute_zero_hashes() -> list[bytes]:
     """Precompute zero hashes matching PositionManager constructor.
 
-    zeroHashes[0] = keccak256(bytes32(0) || bytes32(0))
-    zeroHashes[i] = keccak256(zeroHashes[i-1] || zeroHashes[i-1])
+    zeroHashes[0] = Poseidon(bytes32(0), bytes32(0))
+    zeroHashes[i] = Poseidon(zeroHashes[i-1], zeroHashes[i-1])
     """
     zero = b"\x00" * 32
     zero_hashes = [_hash_left_right(zero, zero)]
@@ -46,7 +48,7 @@ class IncrementalMerkleTree:
         self.filled_subtrees: list[bytes] = [b"\x00" * 32] * TREE_DEPTH
         # Stored leaves for path reconstruction
         self.leaves: list[bytes] = []
-        # Initial root: keccak256(zeroHashes[19] || zeroHashes[19])
+        # Initial root: Poseidon(zeroHashes[19], zeroHashes[19])
         self.current_root: bytes = _hash_left_right(
             ZERO_HASHES[TREE_DEPTH - 1], ZERO_HASHES[TREE_DEPTH - 1]
         )

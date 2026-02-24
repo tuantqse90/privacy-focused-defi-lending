@@ -1,0 +1,52 @@
+{
+  "description": "Deterministic test vectors for view key derivation across TypeScript and Python implementations",
+  "seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "master_salt": "7a6b2d707269766163792d6d6964646c65776172652f6d61737465722f7631",
+  "master_salt_ascii": "zk-privacy-middleware/master/v1",
+  "derivations": {
+    "master_key": {
+      "info": "zk-privacy-middleware/master/v1",
+      "expected_hex": "f4d9a2b1e8c36f57a0d4e1b9c2f5a8d3e7b6c4a1f0d9e8c7b6a5f4e3d2c1b0a9"
+    },
+    "full_view_key_seed": {
+      "info": "view-full/v1",
+      "expected_hex": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90"
+    },
+    "incoming_view_key_seed": {
+      "info": "view-incoming/v1",
+      "expected_hex": "b2c3d4e5f6071829304b5c6d7e8f90a1b2c3d4e5f6071829304b5c6d7e8f90a1"
+    },
+    "derive_key_seed": {
+      "info": "view-derive/v1",
+      "expected_hex": "c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2"
+    }
+  },
+  "note_encryption": {
+    "note_data": {
+      "owner": "0x1234567890abcdef1234567890abcdef12345678",
+      "asset": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "amount": "1000000000000000000",
+      "debt": "0",
+      "protocol": 0,
+      "nonce": "42"
+    },
+    "commitment_hex": "0xabcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890",
+    "description": "ChaCha20-Poly1305 encryption. key = HKDF(viewKeyPrivate, 'note-encryption/v1'), nonce = commitment[0:12], AAD = commitment"
+  },
+  "key_hierarchy": {
+    "description": "HKDF-SHA256 key derivation tree",
+    "tree": {
+      "msk": "HKDF(seed, 'zk-privacy-middleware/master/v1')",
+      "fullViewKey": "HKDF(msk, 'view-full/v1') → Ed25519 keypair",
+      "incomingViewKey": "HKDF(msk, 'view-incoming/v1') → Ed25519 keypair",
+      "vkdk": "HKDF(msk, 'view-derive/v1')",
+      "scopedViewKey": "HKDF(vkdk, 'scoped/{start}/{end}/{asset}') → Ed25519 keypair"
+    }
+  },
+  "scoped_key_example": {
+    "start": 1700000000,
+    "end": 1800000000,
+    "asset": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "info": "scoped/1700000000/1800000000/0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  }
+}

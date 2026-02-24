@@ -1,4 +1,5 @@
 import type { Note } from './note.js';
+import type { AssetClass } from '../denominations.js';
 
 /** Parameters for a deposit operation. */
 export interface DepositParams {
@@ -10,6 +11,8 @@ export interface DepositParams {
   protocolId: number;
   /** User's secret key for note ownership. */
   secretKey: `0x${string}`;
+  /** Asset class for denomination validation (optional, defaults to ERC20). */
+  assetClass?: AssetClass;
 }
 
 /** Parameters for a borrow operation. */
@@ -62,4 +65,6 @@ export interface OperationResult {
   nullifiedCommitment?: `0x${string}`;
   /** ECIES-encrypted position metadata (hex-encoded, if liquidation public key was configured). */
   encryptedData?: `0x${string}`;
+  /** View-key-encrypted position metadata (hex-encoded, if view key seed was configured). */
+  viewKeyEncryptedData?: `0x${string}`;
 }

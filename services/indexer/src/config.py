@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     api_port: int = 8001
     privacy_vault_address: str = ""
     position_manager_address: str = ""
+    view_key_registry_address: str = ""
     poll_interval_seconds: float = 2.0
     batch_size: int = 1000
 

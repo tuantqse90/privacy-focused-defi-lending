@@ -4,13 +4,9 @@ from web3 import Web3
 
 from fixtures.notes import MOCK_PROOF, deposit_public_inputs, random_commitment
 from fixtures.oracle_prices import DEPOSIT_AMOUNT, MORPHO_PROTOCOL_ID
+from fixtures.poseidon import hash_left_right as _hash_left_right
 from fixtures.wallets import ALICE, ANVIL_ACCOUNTS, BOB, CHARLIE, DEPLOYER
 from helpers.contract_client import ERC20Client, PMClient, VaultClient
-
-
-def _hash_left_right(left: bytes, right: bytes) -> bytes:
-    """Replicate PositionManager._hashLeftRight: keccak256(left || right)."""
-    return Web3.keccak(left + right)
 
 
 class TestFiveUsersDeposit:

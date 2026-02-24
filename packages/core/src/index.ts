@@ -60,13 +60,14 @@ export {
   ConfigError,
   StorageError,
   CryptoError,
+  InvalidDenominationError,
   ValidationError,
   TimeoutError,
 } from './errors.js';
 
 // Crypto
 export {
-  pedersenHash,
+  poseidonHash,
   hashLeftRight,
   keccak256Raw,
   hexToBytes,
@@ -82,7 +83,41 @@ export {
   ECIESEncryptor,
 } from './crypto/index.js';
 
-export type { HealthFactorResult, PositionMetadata } from './crypto/index.js';
+export type {
+  HealthFactorResult,
+  PositionMetadata,
+  ViewKeyPair,
+  ViewKeySet,
+  ScopedViewKeyParams,
+  ViewKeyEncryptedNote,
+  AuditReportEntry,
+  ViewKeyBundle,
+} from './crypto/index.js';
+export {
+  ViewKeyType,
+  deriveViewKeySet,
+  deriveScopedViewKey,
+  deriveMasterKey,
+  deriveEd25519KeyPair,
+  computeScopeHash,
+  encryptNoteData,
+  decryptNoteData,
+  exportViewKeyBundle,
+  importViewKeyBundle,
+  generateViewKeySeed,
+} from './crypto/index.js';
+
+// Denominations
+export {
+  AssetClass,
+  ETH_DENOMINATIONS,
+  STABLECOIN_DENOMINATIONS,
+  ERC20_DENOMINATIONS,
+  DENOMINATION_SETS,
+  isValidDenomination,
+  closestDenomination,
+  decomposeDenominations,
+} from './denominations.js';
 
 // Storage
 export { MemoryStorageAdapter, LocalStorageAdapter } from './storage.js';

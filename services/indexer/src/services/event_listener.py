@@ -91,14 +91,59 @@ PRIVACY_VAULT_EVENTS_ABI = [
 ]
 
 
+VIEW_KEY_REGISTRY_EVENTS_ABI = [
+    {
+        "anonymous": False,
+        "inputs": [
+            {"indexed": True, "name": "depositor", "type": "address"},
+            {"indexed": True, "name": "viewKeyPublicKey", "type": "bytes32"},
+            {"indexed": False, "name": "keyType", "type": "uint8"},
+            {"indexed": False, "name": "keyIndex", "type": "uint256"},
+        ],
+        "name": "ViewKeyRegistered",
+        "type": "event",
+    },
+    {
+        "anonymous": False,
+        "inputs": [
+            {"indexed": True, "name": "depositor", "type": "address"},
+            {"indexed": True, "name": "keyIndex", "type": "uint256"},
+        ],
+        "name": "ViewKeyRevoked",
+        "type": "event",
+    },
+    {
+        "anonymous": False,
+        "inputs": [
+            {"indexed": True, "name": "depositor", "type": "address"},
+            {"indexed": True, "name": "auditor", "type": "address"},
+            {"indexed": False, "name": "viewKeyPublicKey", "type": "bytes32"},
+            {"indexed": False, "name": "delegationIndex", "type": "uint256"},
+        ],
+        "name": "ViewKeyDelegated",
+        "type": "event",
+    },
+    {
+        "anonymous": False,
+        "inputs": [
+            {"indexed": True, "name": "commitment", "type": "bytes32"},
+            {"indexed": True, "name": "depositor", "type": "address"},
+        ],
+        "name": "DepositorRegistered",
+        "type": "event",
+    },
+]
+
+
 class EventListener:
-    """Polls on-chain events from PrivacyVault and PositionManager."""
+    """Polls on-chain events from PrivacyVault, PositionManager, and ViewKeyRegistry."""
 
     def __init__(
         self,
         w3: Web3,
         vault_address: str,
         position_manager_address: str,
+        view_key_registry_address: str | None = None,
     ) -> None:
         self.w3 = w3
         self.vault_contract: Contract = w3.eth.contract(
@@ -109,6 +154,12 @@ class EventListener:
             address=Web3.to_checksum_address(position_manager_address),
             abi=POSITION_MANAGER_EVENTS_ABI,
         )
+        self.vkr_contract: Contract | None = None
+        if view_key_registry_address:
+            self.vkr_contract = w3.eth.contract(
+                address=Web3.to_checksum_address(view_key_registry_address),
+                abi=VIEW_KEY_REGISTRY_EVENTS_ABI,
+            )
 
     def get_latest_block(self) -> int:
         """Return the latest block number."""
@@ -196,4 +247,65 @@ class EventListener:
 
         # Sort by block then log_index for deterministic ordering
         results.sort(key=lambda e: (e["block_number"], e["log_index"]))
+        return results
+
+    def fetch_view_key_registered_events(
+        self, from_block: int, to_block: int
+    ) -> list[dict]:
+        """Fetch ViewKeyRegistered events from ViewKeyRegistry."""
+        if not self.vkr_contract:
+            return []
+        logs = self.vkr_contract.events.ViewKeyRegistered().get_logs(
+            fromBlock=from_block, toBlock=to_block
+        )
+        results = []
+        for log in logs:
+            results.append({
+                "depositor": log.args.depositor,
+                "view_key_public_key": "0x" + log.args.viewKeyPublicKey.hex(),
+                "key_type": log.args.keyType,
+                "key_index": log.args.keyIndex,
+                "block_number": log.blockNumber,
+                "tx_hash": "0x" + log.transactionHash.hex(),
+            })
+        return results
+
+    def fetch_view_key_revoked_events(
+        self, from_block: int, to_block: int
+    ) -> list[dict]:
+        """Fetch ViewKeyRevoked events from ViewKeyRegistry."""
+        if not self.vkr_contract:
+            return []
+        logs = self.vkr_contract.events.ViewKeyRevoked().get_logs(
+            fromBlock=from_block, toBlock=to_block
+        )
+        results = []
+        for log in logs:
+            results.append({
+                "depositor": log.args.depositor,
+                "key_index": log.args.keyIndex,
+                "block_number": log.blockNumber,
+                "tx_hash": "0x" + log.transactionHash.hex(),
+            })
+        return results
+
+    def fetch_view_key_delegated_events(
+        self, from_block: int, to_block: int
+    ) -> list[dict]:
+        """Fetch ViewKeyDelegated events from ViewKeyRegistry."""
+        if not self.vkr_contract:
+            return []
+        logs = self.vkr_contract.events.ViewKeyDelegated().get_logs(
+            fromBlock=from_block, toBlock=to_block
+        )
+        results = []
+        for log in logs:
+            results.append({
+                "depositor": log.args.depositor,
+                "auditor": log.args.auditor,
+                "view_key_public_key": "0x" + log.args.viewKeyPublicKey.hex(),
+                "delegation_index": log.args.delegationIndex,
+                "block_number": log.blockNumber,
+                "tx_hash": "0x" + log.transactionHash.hex(),
+            })
         return results

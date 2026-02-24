@@ -93,7 +93,7 @@ describe('ProofGenerator', () => {
 
   it('should return estimated proving times', () => {
     expect(pg.getEstimatedProvingTime(CIRCUIT_IDS.DEPOSIT)).toBe(2000);
-    expect(pg.getEstimatedProvingTime(CIRCUIT_IDS.BORROW)).toBe(8000);
+    expect(pg.getEstimatedProvingTime(CIRCUIT_IDS.BORROW)).toBe(5000);
   });
 
   it('should throw for unknown circuit proving time', () => {

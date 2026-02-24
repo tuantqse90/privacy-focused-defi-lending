@@ -957,6 +957,49 @@ error InvalidRelayerSignature();
 error RelayFailed(bytes reason);
 ```
 
+### 5.5 ViewKeyRegistry.sol
+
+**Purpose:** On-chain registry for voluntary view key disclosure. Enables Tier 2 opt-in compliance — users register Ed25519 view keys that auditors/regulators can use to decrypt position data without breaking privacy for everyone else.
+
+**Design:** Immutable contract (not upgradeable), Ownable pattern. Follows the same deployment model as LiquidationKeyRegistry.
+
+**Key Hierarchy (off-chain, HKDF-SHA256):**
+```
+msk = HKDF(seed, "zk-privacy-middleware/master/v1")
+  ├─ fullViewKey     = HKDF(msk, "view-full/v1")     → Ed25519 keypair
+  ├─ incomingViewKey = HKDF(msk, "view-incoming/v1")  → Ed25519 keypair
+  └─ vkdk = HKDF(msk, "view-derive/v1")
+       └─ scopedViewKey = HKDF(vkdk, "scoped/{start}/{end}/{asset}") → Ed25519 keypair
+```
+
+**Note Encryption:** ChaCha20-Poly1305
+- Key: `HKDF(viewKeyPrivate, "note-encryption/v1")`
+- Nonce: `commitment[0:12]`
+- AAD: `commitment` (full 32 bytes)
+
+**Storage:**
+```solidity
+mapping(bytes32 => address) public noteDepositor;      // commitment → depositor
+mapping(address => ViewKeyRegistration[]) _viewKeys;    // depositor → keys
+mapping(address => ViewKeyDelegation[]) _delegations;   // depositor → delegations
+mapping(address => ViewKeyDelegation[]) _auditorDelegations; // auditor → delegations
+```
+
+**Functions:**
+| Function | Access | Description |
+|---|---|---|
+| `registerDepositor(bytes32)` | Anyone | Record note ownership (msg.sender = depositor) |
+| `registerViewKey(bytes32,uint8,uint256,uint256,bytes32)` | Anyone | Register FULL or SCOPED view key |
+| `revokeViewKey(uint256)` | Key owner | Deactivate a registered view key |
+| `delegateViewKey(address,bytes32,uint256)` | Anyone | Grant auditor access to view key |
+| `getViewKeys(address)` | View | All keys (including revoked) |
+| `getActiveViewKeys(address)` | View | Only active keys |
+| `getAuditorDelegations(address)` | View | Delegations received by auditor |
+
+**Events:** `ViewKeyRegistered`, `ViewKeyRevoked`, `ViewKeyDelegated`, `DepositorRegistered`
+
+**Custom Errors:** `EmptyViewKey`, `InvalidTimeRange`, `NotDepositor`, `ViewKeyNotFound`, `ViewKeyAlreadyRevoked`, `DepositorAlreadyRegistered`
+
 ---
 
 ## 6. ZK Circuit Specification
@@ -1284,6 +1327,125 @@ function verify(
 | Liquidate | ~400,000 |
 
 > **NOTE:** Monad's parallel execution engine may reduce effective gas costs. These estimates are based on standard EVM execution. Benchmarking on Monad devnet is required.
+
+### 6.9 Circuit Performance
+
+#### Gate Count Analysis
+
+Gate count is the primary metric for circuit complexity and directly correlates with proving time. The Merkle proof verification (20 levels of Poseidon hash_2) dominates non-deposit circuits at ~75-80% of total gates.
+
+| Circuit | Pre-Optimization (est.) | Post-Optimization (est.) | Reduction |
+|---|---|---|---|
+| deposit | ~1,000 | ~1,000 | — |
+| borrow | ~10,300 | ~6,500 | ~37% |
+| repay | ~10,200 | ~6,400 | ~37% |
+| withdraw | ~10,500 | ~6,700 | ~36% |
+| liquidate | ~9,500 | ~6,200 | ~35% |
+
+> **NOTE:** Actual gate counts require `nargo compile`. Estimates are based on Poseidon hash gate costs (~250 gates per hash_2 invocation) and constraint analysis.
+
+#### Optimization Techniques Applied
+
+1. **Branchless Merkle swap** (`circuits/lib/src/lib.nr`): Replaced `if/else` branching in `compute_merkle_root()` with a conditional swap pattern using field arithmetic. In ZK circuits, `if/else` on runtime-dependent conditions compiles to both branches with a selector, doubling hash gates. The branchless swap reduces Merkle path verification from ~40 Poseidon hashes to 20.
+
+   ```
+   // Before: 2 × hash_2 per level (both branches compiled)
+   if bit == 0 { hash_2([current, sibling]) } else { hash_2([sibling, current]) }
+
+   // After: 1 × hash_2 per level (branchless swap)
+   let left  = current + bit * (sibling - current);
+   let right = sibling + bit * (current - sibling);
+   hash_2([left, right])
+   ```
+
+2. **Redundant `owner` removal** (borrow, repay, withdraw): Removed the `owner` private input parameter. Previously, circuits took `owner` as a private input and asserted `compute_owner(secret_key) == owner`. Now, `owner` is derived inline from `secret_key`, eliminating 1 private witness field and 1 equality constraint per circuit.
+
+#### Proving Time Estimates
+
+Client-side proving is the primary UX bottleneck. Estimates by device class:
+
+| Circuit | Desktop (M1/Ryzen 7) | Mobile (A15/SD 8 Gen 2) | Low-end Mobile |
+|---|---|---|---|
+| deposit | ~2s | ~3s | ~5s |
+| borrow | ~5s | ~8s | ~15s |
+| repay | ~4s | ~6s | ~12s |
+| withdraw | ~5.5s | ~9s | ~16s |
+| liquidate | ~6s | ~10s | ~18s |
+
+> Proving time scales roughly linearly with gate count. Browser WASM proving adds ~30-50% overhead vs native. These estimates use the optimized circuits with Noir WASM prover.
+
+#### Profiling Tooling
+
+Gate counts can be profiled using:
+
+```bash
+# Profile all circuits and enforce CI thresholds
+bash scripts/check-circuit-gates.sh --enforce-limits
+
+# Run circuit tests only
+bash scripts/check-circuit-gates.sh --test-only
+```
+
+The CI pipeline (`circuit-tests` job) automatically runs circuit tests and enforces gate count limits on every PR.
+
+### 6.10 Gas Cost Analysis
+
+Full-operation gas costs measured on Anvil with real UUPS-proxied contracts (PrivacyVaultUpgradeable + PositionManagerUpgradeable with Poseidon BN254 Merkle tree).
+
+#### Per-Operation Gas Table
+
+| Operation | Gas Used (Anvil) | Threshold | Notes |
+|---|---|---|---|
+| Deposit (cold) | 3,065,447 | 5M | First deposit: cold SSTORE for Merkle tree initialization |
+| Deposit (warm) | 2,556,007 | 4M | Subsequent deposits: warm SSTORE |
+| Borrow | 2,611,321 | 5M | markNullified + insertLeaf + adapter borrow |
+| Repay | 2,630,309 | 5M | markNullified + insertLeaf + ERC20 transfer + adapter repay |
+| Withdraw (partial) | 2,611,878 | 5M | markNullified + insertLeaf + adapter withdraw |
+| Withdraw (full) | ~100K | 5M | markNullified only (no new leaf when newCommitment == 0) |
+| Liquidate | 2,611,327 | 5M | markNullified + insertLeaf + adapter liquidate |
+
+#### Gas Breakdown by Component
+
+| Component | Gas Cost | % of Full Operation |
+|---|---|---|
+| Poseidon Merkle insertLeaf (20 levels) | ~2.84M | ~85-90% |
+| UUPS proxy DELEGATECALL overhead | ~5-10K | ~0.3% |
+| ZKVerifier.verify() (mock) | ~3-5K | ~0.2% |
+| ERC20 safeTransferFrom | ~30-50K | ~1-2% |
+| Nullifier marking (cold SSTORE) | ~22K | ~0.7% |
+| Event emissions (3-4 events) | ~5-10K | ~0.3% |
+
+> **Key insight:** Poseidon Merkle tree insertion dominates gas costs at ~85-90% of each operation. The 20-level Merkle tree requires 20 Poseidon hash invocations at ~40K gas each through the inline assembly implementation.
+
+#### Monad Network Comparison
+
+Gas benchmarks measured on Monad testnet (chain_id=10143). All operations are well under the 10M gas threshold.
+
+| Operation | Anvil Gas | Monad Gas | Delta | % Increase |
+|---|---|---|---|---|
+| Deposit (cold) | 3,065,447 | 4,496,709 | +1,431,262 | +46.7% |
+| Deposit (warm) | 2,556,007 | 4,479,771 | +1,923,764 | +75.3% |
+| Borrow | 2,611,321 | 4,534,626 | +1,923,305 | +73.7% |
+| Repay | 2,630,309 | 4,514,017 | +1,883,708 | +71.6% |
+| Withdraw | 2,611,878 | 4,518,483 | +1,906,605 | +73.0% |
+| Liquidate | 2,611,327 | 4,537,956 | +1,926,629 | +73.8% |
+
+| Metric | Anvil (EVM) | Monad Testnet |
+|---|---|---|
+| Block gas limit | 30M | 400M+ |
+| Max operation gas | 3,065,447 | 4,537,956 |
+| Avg overhead vs Anvil | — | ~69% higher |
+| Tx throughput | Sequential | Parallel execution engine |
+
+> **Key insight:** Monad gas costs are ~47-76% higher than Anvil, likely due to different EVM opcode pricing for Poseidon's heavy field arithmetic (MUL, ADDMOD over BN254). The cold deposit shows the smallest overhead (+46.7%) because cold SSTORE costs are proportionally similar, while warm operations show a consistent ~73% overhead dominated by Poseidon computation repricing. Despite the increase, all operations remain well within the 10M gas budget, and Monad's 400M+ block gas limit can accommodate 80+ concurrent privacy operations per block.
+
+#### Regression Detection
+
+Gas benchmarks are tracked via `forge snapshot`:
+- **CI check**: `forge snapshot --match-contract GasBenchmark --check --tolerance 5` runs on every PR
+- **Baseline**: `contracts/.gas-snapshot` stores per-test gas baselines
+- **Anvil JSON**: `tests/performance/gas_results.json` stores structured per-operation data
+- **Report script**: `./scripts/gas-report.sh --full` runs all benchmarks with comparison tables
 
 ---
 
@@ -2429,11 +2591,11 @@ query {
 
 | ID | Topic | Question | Status |
 |---|---|---|---|
-| TODO-1 | Liquidation key | Threshold decryption vs. timelock vs. optimistic? | Open |
-| TODO-2 | Hash function | Pedersen vs. Poseidon for on-chain Merkle tree? | Open |
+| TODO-1 | Liquidation key | ECIES single keypair MVP, Shamir threshold upgrade path | **Done** |
+| TODO-2 | Hash function | Poseidon (BN254, circomlib-compatible) across all 4 layers | **Done** |
 | TODO-3 | Position data storage | On-chain events vs. off-chain (IPFS/EthStorage)? | Open |
 | TODO-4 | Denomination sets | What fixed denominations per asset? | Open |
-| TODO-5 | Gas benchmarks | Benchmark all operations on Monad devnet | Blocked (devnet access) |
+| TODO-5 | Gas benchmarks | Foundry + Anvil benchmarks for all 5 ops, Monad env-gated, CI snapshot check | **Done** |
 | TODO-6 | Circuit optimization | Profile Noir circuits for gate count reduction | Open |
 | TODO-7 | Multi-collateral | Support multiple collateral types per note? | Open |
 | TODO-8 | Compliance hooks | View key design for regulatory compliance? | Open |

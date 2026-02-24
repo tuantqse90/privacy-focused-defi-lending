@@ -7,6 +7,8 @@ from src.models.merkle_root import MerkleRoot
 from src.models.nullifier import Nullifier
 from src.models.protocol_event import ProtocolEvent
 from src.models.sync_state import SyncState
+from src.models.view_key_registration import ViewKeyRegistration
+from src.models.view_key_delegation import ViewKeyDelegation
 
 __all__ = [
     "Base",
@@ -16,4 +18,6 @@ __all__ = [
     "Nullifier",
     "ProtocolEvent",
     "SyncState",
+    "ViewKeyRegistration",
+    "ViewKeyDelegation",
 ]

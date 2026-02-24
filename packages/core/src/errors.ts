@@ -100,6 +100,23 @@ export class CryptoError extends PrivacySDKError {
   }
 }
 
+/** Deposit amount is not an allowed denomination for the asset class. */
+export class InvalidDenominationError extends PrivacySDKError {
+  public readonly amount: bigint;
+  public readonly allowedDenominations: readonly bigint[];
+
+  constructor(amount: bigint, allowedDenominations: readonly bigint[]) {
+    const denomStrs = allowedDenominations.map((d) => d.toString()).join(', ');
+    super(
+      `Invalid denomination: ${amount.toString()}. Allowed: [${denomStrs}]`,
+      'INVALID_DENOMINATION',
+    );
+    this.name = 'InvalidDenominationError';
+    this.amount = amount;
+    this.allowedDenominations = allowedDenominations;
+  }
+}
+
 /** Invalid input parameters. */
 export class ValidationError extends PrivacySDKError {
   constructor(message: string) {

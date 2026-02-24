@@ -78,6 +78,9 @@ contract PrivacyVault is ReentrancyGuard, Pausable, Ownable {
     /// @notice Thrown when the deposit amount is not an allowed denomination for the asset.
     error InvalidDenomination();
 
+    /// @notice Thrown when a zero denomination amount is provided to setAllowedDenomination(s).
+    error ZeroDenomination();
+
     /// @notice Thrown when the relayer fee encoded in the proof is insufficient.
     error InsufficientRelayerFee();
 
@@ -140,6 +143,12 @@ contract PrivacyVault is ReentrancyGuard, Pausable, Ownable {
     /// @param encryptedData The ECIES-encrypted position metadata blob.
     event EncryptedNoteData(bytes32 indexed commitment, bytes encryptedData);
 
+    /// @notice Emitted when a denomination is allowed or disallowed for an asset.
+    /// @param asset The ERC-20 token address.
+    /// @param amount The denomination amount.
+    /// @param allowed Whether the denomination is now allowed or disallowed.
+    event DenominationUpdated(address indexed asset, uint256 indexed amount, bool allowed);
+
     // ──────────────────────────────────────────────────────────────────────────
     // Immutables
     // ──────────────────────────────────────────────────────────────────────────
@@ -166,6 +175,9 @@ contract PrivacyVault is ReentrancyGuard, Pausable, Ownable {
     /// @notice Mapping of allowed deposit denominations per asset.
     /// @dev allowedDenominations[asset][amount] == true means the denomination is valid.
     mapping(address => mapping(uint256 => bool)) public allowedDenominations;
+
+    /// @notice Count of deposits per asset per denomination, for anonymity set metrics.
+    mapping(address => mapping(uint256 => uint256)) public depositCount;
 
     /// @notice Protocol fee in basis points (1 bp = 0.01%).
     uint256 public protocolFeeBps;
@@ -340,7 +352,22 @@ contract PrivacyVault is ReentrancyGuard, Pausable, Ownable {
     /// @param amount The deposit denomination amount.
     /// @param allowed Whether this denomination is allowed (true) or disallowed (false).
     function setAllowedDenomination(address asset, uint256 amount, bool allowed) external onlyOwner {
+        if (amount == 0) revert ZeroDenomination();
         allowedDenominations[asset][amount] = allowed;
+        emit DenominationUpdated(asset, amount, allowed);
+    }
+
+    /// @notice Batch-sets whether multiple denominations are allowed for deposits of an asset.
+    /// @dev Only callable by the contract owner.
+    /// @param asset The ERC-20 token address.
+    /// @param amounts Array of deposit denomination amounts.
+    /// @param allowed Whether these denominations are allowed (true) or disallowed (false).
+    function setAllowedDenominations(address asset, uint256[] calldata amounts, bool allowed) external onlyOwner {
+        for (uint256 i = 0; i < amounts.length; i++) {
+            if (amounts[i] == 0) revert ZeroDenomination();
+            allowedDenominations[asset][amounts[i]] = allowed;
+            emit DenominationUpdated(asset, amounts[i], allowed);
+        }
     }
 
     /// @notice Configures the protocol fee and fee recipient.
@@ -383,6 +410,7 @@ contract PrivacyVault is ReentrancyGuard, Pausable, Ownable {
         if (!_verifyProof(CIRCUIT_DEPOSIT, proof, publicInputs)) revert InvalidProof();
 
         // Effects
+        unchecked { depositCount[asset][amount]++; }
         uint256 leafIndex = positionManager.insertLeaf(commitment);
 
         // Interactions

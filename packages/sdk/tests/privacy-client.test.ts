@@ -4,6 +4,8 @@ import {
   NoteStatus,
   OperationType,
   ConfigError,
+  InvalidDenominationError,
+  AssetClass,
   MemoryStorageAdapter,
 } from '@privacy-defi/core';
 import type { Note, PrivacyClientConfig } from '@privacy-defi/core';
@@ -296,6 +298,119 @@ describe('PrivacyClient', () => {
       );
       expect(hf.isHealthy).toBe(true);
       expect(hf.healthFactor).toBeGreaterThan(1);
+    });
+  });
+
+  describe('view key integration', () => {
+    const viewKeySeed = new Uint8Array(32);
+    for (let i = 0; i < 32; i++) viewKeySeed[i] = i + 1;
+
+    it('should initialize ViewKeyManager when seed is provided', async () => {
+      const vkClient = new PrivacyClient({ ...BASE_CONFIG, viewKeySeed });
+      await vkClient.connect();
+      expect(vkClient.viewKeyManager).not.toBeNull();
+      expect(vkClient.viewKeyManager!.isInitialized).toBe(true);
+    });
+
+    it('should not initialize ViewKeyManager without seed', async () => {
+      expect(client.viewKeyManager).toBeNull();
+    });
+
+    it('should produce viewKeyEncryptedData on deposit', async () => {
+      const vkClient = new PrivacyClient({ ...BASE_CONFIG, viewKeySeed });
+      await vkClient.connect();
+
+      const result = await vkClient.deposit({
+        asset: ASSET,
+        amount: 1000n,
+        protocolId: 0,
+        secretKey: SECRET_KEY,
+      });
+
+      expect(result.viewKeyEncryptedData).toBeDefined();
+      expect(result.viewKeyEncryptedData).toMatch(/^0x[0-9a-f]+$/);
+    });
+
+    it('should decrypt viewKeyEncryptedData with ViewKeyManager', async () => {
+      const vkClient = new PrivacyClient({ ...BASE_CONFIG, viewKeySeed });
+      await vkClient.connect();
+
+      const result = await vkClient.deposit({
+        asset: ASSET,
+        amount: 1000n,
+        protocolId: 0,
+        secretKey: SECRET_KEY,
+      });
+
+      const decrypted = vkClient.viewKeyManager!.decryptWithViewKey(
+        result.newNote!.commitment,
+        result.viewKeyEncryptedData!,
+      );
+      expect(decrypted.amount).toBe('1000');
+      expect(decrypted.debt).toBe('0');
+    });
+
+    it('should not produce viewKeyEncryptedData without seed', async () => {
+      const result = await client.deposit({
+        asset: ASSET,
+        amount: 1000n,
+        protocolId: 0,
+        secretKey: SECRET_KEY,
+      });
+
+      expect(result.viewKeyEncryptedData).toBeUndefined();
+    });
+  });
+
+  describe('denomination validation', () => {
+    it('should reject invalid denomination when validateDenominations is enabled', async () => {
+      const validatingClient = new PrivacyClient({
+        ...BASE_CONFIG,
+        validateDenominations: true,
+      });
+      await validatingClient.connect();
+
+      await expect(
+        validatingClient.deposit({
+          asset: ASSET,
+          amount: 1337000000000000000n, // 1.337 ETH — not a valid denomination
+          protocolId: 0,
+          secretKey: SECRET_KEY,
+          assetClass: AssetClass.ETH,
+        }),
+      ).rejects.toThrow(InvalidDenominationError);
+    });
+
+    it('should accept valid denomination when validateDenominations is enabled', async () => {
+      const validatingClient = new PrivacyClient({
+        ...BASE_CONFIG,
+        validateDenominations: true,
+      });
+      await validatingClient.connect();
+
+      const result = await validatingClient.deposit({
+        asset: ASSET,
+        amount: 1000000000000000000n, // 1 ETH — valid
+        protocolId: 0,
+        secretKey: SECRET_KEY,
+        assetClass: AssetClass.ETH,
+      });
+
+      expect(result.newNote).toBeDefined();
+      expect(result.newNote!.amount).toBe(1000000000000000000n);
+    });
+
+    it('should skip validation when validateDenominations is false (default)', async () => {
+      // Default client has no validateDenominations flag
+      const result = await client.deposit({
+        asset: ASSET,
+        amount: 1337n, // Arbitrary amount — no validation
+        protocolId: 0,
+        secretKey: SECRET_KEY,
+      });
+
+      expect(result.newNote).toBeDefined();
+      expect(result.newNote!.amount).toBe(1337n);
     });
   });
 });

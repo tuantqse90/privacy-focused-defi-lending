@@ -53,3 +53,6 @@ services/redis_data/
 lcov.info
 coverage/
 htmlcov/
+
+# Gas benchmark results
+tests/performance/gas_results*.json

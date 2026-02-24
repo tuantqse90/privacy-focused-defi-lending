@@ -8,6 +8,7 @@
     "lint": "turbo run lint"
   },
   "devDependencies": {
+    "circomlibjs": "^0.1.7",
     "turbo": "^2.3.0"
   },
   "packageManager": "pnpm@9.15.0"

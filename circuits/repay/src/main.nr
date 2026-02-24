@@ -25,7 +25,6 @@ use privacy_lib::{
 fn main(
     // Private inputs
     secret_key: Field,
-    owner: Field,
     asset: Field,
     amount: Field,
     debt: Field,
@@ -44,9 +43,8 @@ fn main(
     relayer_fee: pub Field,
     max_relayer_fee: pub Field,
 ) {
-    // ── Constraint 1: Ownership ──────────────────────────────────────────
-    let derived_owner = compute_owner(secret_key);
-    assert(derived_owner == owner, "Invalid owner: secret key does not match");
+    // ── Constraint 1: Ownership (derive owner from secret key) ───────────
+    let owner = compute_owner(secret_key);
 
     // ── Constraint 2: Old commitment reconstruction ──────────────────────
     let old_commitment = compute_commitment(owner, asset, amount, debt, debt_asset, protocol, nonce);
@@ -123,7 +121,7 @@ fn test_repay_valid() {
     let new_commitment = compute_commitment(owner, asset, new_amount, new_debt, debt_asset, protocol, new_nonce);
 
     main(
-        secret_key, owner, asset, amount, debt, debt_asset, protocol, nonce,
+        secret_key, asset, amount, debt, debt_asset, protocol, nonce,
         test_merkle_path(), 0, new_nonce,
         merkle_root, nullifier, new_commitment, protocol, repay_amount,
         relayer_fee, max_relayer_fee,
@@ -155,15 +153,15 @@ fn test_repay_overpay_fails() {
     let new_commitment = 0x1111; // dummy — won't reach this check
 
     main(
-        secret_key, owner, asset, amount, debt, debt_asset, protocol, nonce,
+        secret_key, asset, amount, debt, debt_asset, protocol, nonce,
         test_merkle_path(), 0, new_nonce,
         merkle_root, nullifier, new_commitment, protocol, repay_amount,
         relayer_fee, max_relayer_fee,
     );
 }
 
-#[test(should_fail_with = "Invalid owner: secret key does not match")]
-fn test_repay_wrong_owner_fails() {
+#[test(should_fail_with = "Invalid Merkle proof: root mismatch")]
+fn test_repay_wrong_secret_key_fails() {
     use privacy_lib::{compute_commitment, compute_owner, compute_nullifier, ACTION_REPAY};
 
     let secret_key = 0x1234;
@@ -180,6 +178,8 @@ fn test_repay_wrong_owner_fails() {
     let relayer_fee = 10000000000000000;
     let max_relayer_fee = 50000000000000000;
 
+    // Build commitment with the real owner — but pass wrong_secret_key to main()
+    // which will derive a different owner, producing a different commitment → root mismatch
     let old_commitment = compute_commitment(owner, asset, amount, debt, debt_asset, protocol, nonce);
     let merkle_root = test_merkle_root(old_commitment);
     let nullifier = compute_nullifier(wrong_secret_key, old_commitment, ACTION_REPAY);
@@ -189,7 +189,7 @@ fn test_repay_wrong_owner_fails() {
     let new_commitment = compute_commitment(owner, asset, new_amount, new_debt, debt_asset, protocol, new_nonce);
 
     main(
-        wrong_secret_key, owner, asset, amount, debt, debt_asset, protocol, nonce,
+        wrong_secret_key, asset, amount, debt, debt_asset, protocol, nonce,
         test_merkle_path(), 0, new_nonce,
         merkle_root, nullifier, new_commitment, protocol, repay_amount,
         relayer_fee, max_relayer_fee,
@@ -222,7 +222,7 @@ fn test_repay_bad_merkle_root_fails() {
     let new_commitment = compute_commitment(owner, asset, new_amount, new_debt, debt_asset, protocol, new_nonce);
 
     main(
-        secret_key, owner, asset, amount, debt, debt_asset, protocol, nonce,
+        secret_key, asset, amount, debt, debt_asset, protocol, nonce,
         test_merkle_path(), 0, new_nonce,
         wrong_root, nullifier, new_commitment, protocol, repay_amount,
         relayer_fee, max_relayer_fee,
@@ -255,7 +255,7 @@ fn test_repay_wrong_nullifier_fails() {
     let new_commitment = compute_commitment(owner, asset, new_amount, new_debt, debt_asset, protocol, new_nonce);
 
     main(
-        secret_key, owner, asset, amount, debt, debt_asset, protocol, nonce,
+        secret_key, asset, amount, debt, debt_asset, protocol, nonce,
         test_merkle_path(), 0, new_nonce,
         merkle_root, wrong_nullifier, new_commitment, protocol, repay_amount,
         relayer_fee, max_relayer_fee,
@@ -286,7 +286,7 @@ fn test_repay_zero_amount_fails() {
     let new_commitment = compute_commitment(owner, asset, amount - relayer_fee, debt, debt_asset, protocol, new_nonce);
 
     main(
-        secret_key, owner, asset, amount, debt, debt_asset, protocol, nonce,
+        secret_key, asset, amount, debt, debt_asset, protocol, nonce,
         test_merkle_path(), 0, new_nonce,
         merkle_root, nullifier, new_commitment, protocol, repay_amount,
         relayer_fee, max_relayer_fee,
@@ -319,7 +319,7 @@ fn test_repay_fee_exceeds_max_fails() {
     let new_commitment = compute_commitment(owner, asset, new_amount, new_debt, debt_asset, protocol, new_nonce);
 
     main(
-        secret_key, owner, asset, amount, debt, debt_asset, protocol, nonce,
+        secret_key, asset, amount, debt, debt_asset, protocol, nonce,
         test_merkle_path(), 0, new_nonce,
         merkle_root, nullifier, new_commitment, protocol, repay_amount,
         relayer_fee, max_relayer_fee,

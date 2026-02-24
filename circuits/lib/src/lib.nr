@@ -1,4 +1,4 @@
-use std::hash::pedersen_hash;
+use std::hash::poseidon::bn254::{hash_1, hash_2, hash_3, hash_7};
 
 // ──────────────────────────────────────────────────────────────────────────
 // Constants
@@ -22,7 +22,9 @@ pub global ACTION_LIQUIDATE: Field = 4;
 
 /// Compute a note commitment from its constituent fields.
 ///
-/// commitment = pedersen_hash([owner, asset, amount, debt, debt_asset, protocol, nonce])
+/// commitment = poseidon([owner, asset, amount, debt, debt_asset, protocol, nonce])
+///
+/// Uses Poseidon over BN254 (t=8, circomlib-compatible).
 pub fn compute_commitment(
     owner: Field,
     asset: Field,
@@ -32,7 +34,7 @@ pub fn compute_commitment(
     protocol: Field,
     nonce: Field,
 ) -> Field {
-    pedersen_hash([owner, asset, amount, debt, debt_asset, protocol, nonce])
+    hash_7([owner, asset, amount, debt, debt_asset, protocol, nonce])
 }
 
 // ──────────────────────────────────────────────────────────────────────────
@@ -41,9 +43,11 @@ pub fn compute_commitment(
 
 /// Derive a public owner identifier from a secret key.
 ///
-/// owner = pedersen_hash([secret_key])
+/// owner = poseidon([secret_key])
+///
+/// Uses Poseidon over BN254 (t=2, circomlib-compatible).
 pub fn compute_owner(secret_key: Field) -> Field {
-    pedersen_hash([secret_key])
+    hash_1([secret_key])
 }
 
 // ──────────────────────────────────────────────────────────────────────────
@@ -52,12 +56,13 @@ pub fn compute_owner(secret_key: Field) -> Field {
 
 /// Compute a nullifier that binds a key, commitment, and action together.
 ///
-/// nullifier = pedersen_hash([key, commitment, action_nonce])
+/// nullifier = poseidon([key, commitment, action_nonce])
 ///
+/// Uses Poseidon over BN254 (t=4, circomlib-compatible).
 /// The action_nonce differentiates nullifiers across operations (borrow, repay, etc.)
 /// so the same note can have distinct nullifiers per action type.
 pub fn compute_nullifier(key: Field, commitment: Field, action_nonce: Field) -> Field {
-    pedersen_hash([key, commitment, action_nonce])
+    hash_3([key, commitment, action_nonce])
 }
 
 // ──────────────────────────────────────────────────────────────────────────
@@ -69,19 +74,23 @@ pub fn compute_nullifier(key: Field, commitment: Field, action_nonce: Field) -> 
 /// Starting from `leaf`, walks up the tree using `path` siblings.
 /// Bit `i` of `index` determines whether the current node is the left (0) or right (1)
 /// child at level `i`.
+///
+/// Uses a branchless conditional swap to avoid duplicating hash constraints:
+///   bit=0 → (current, sibling), bit=1 → (sibling, current)
+/// This halves the Poseidon hash gates vs an if/else branch (1 hash per level, not 2).
+///
+/// Uses Poseidon over BN254 (t=3, circomlib-compatible) for each tree level.
 pub fn compute_merkle_root(leaf: Field, index: Field, path: [Field; 20]) -> Field {
     let index_bits = index.to_le_bits(TREE_DEPTH);
     let mut current = leaf;
 
     for i in 0..TREE_DEPTH {
         let sibling = path[i];
-        if index_bits[i] == 0 {
-            // Current node is the left child
-            current = pedersen_hash([current, sibling]);
-        } else {
-            // Current node is the right child
-            current = pedersen_hash([sibling, current]);
-        }
+        // Branchless swap: bit=0 → (current, sibling), bit=1 → (sibling, current)
+        let bit = index_bits[i] as Field;
+        let left = current + bit * (sibling - current);
+        let right = sibling + bit * (current - sibling);
+        current = hash_2([left, right]);
     }
 
     current

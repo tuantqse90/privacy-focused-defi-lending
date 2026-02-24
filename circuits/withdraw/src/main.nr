@@ -33,7 +33,6 @@ use privacy_lib::{
 fn main(
     // Private inputs
     secret_key: Field,
-    owner: Field,
     asset: Field,
     amount: Field,
     debt: Field,
@@ -60,9 +59,8 @@ fn main(
     // Suppress unused variable warning — recipient is validated on-chain
     let _ = recipient;
 
-    // ── Constraint 1: Ownership ──────────────────────────────────────────
-    let derived_owner = compute_owner(secret_key);
-    assert(derived_owner == owner, "Invalid owner: secret key does not match");
+    // ── Constraint 1: Ownership (derive owner from secret key) ───────────
+    let owner = compute_owner(secret_key);
 
     // ── Constraint 2: Old commitment reconstruction ──────────────────────
     let old_commitment = compute_commitment(owner, asset, amount, debt, debt_asset, protocol, nonce);
@@ -163,7 +161,7 @@ fn test_withdraw_partial_valid() {
     let new_commitment = compute_commitment(owner, asset, new_amount, debt, debt_asset, protocol, new_nonce);
 
     main(
-        secret_key, owner, asset, amount, debt, debt_asset, protocol, nonce,
+        secret_key, asset, amount, debt, debt_asset, protocol, nonce,
         test_merkle_path(), 0, new_nonce,
         merkle_root, nullifier, new_commitment, withdraw_amount,
         0x7777, protocol,
@@ -197,7 +195,7 @@ fn test_withdraw_full_valid() {
     let nullifier = compute_nullifier(secret_key, old_commitment, ACTION_WITHDRAW);
 
     main(
-        secret_key, owner, asset, amount, debt, debt_asset, protocol, nonce,
+        secret_key, asset, amount, debt, debt_asset, protocol, nonce,
         test_merkle_path(), 0, new_nonce,
         merkle_root, nullifier, 0, withdraw_amount, // new_commitment = 0 for full
         0x7777, protocol,
@@ -231,7 +229,7 @@ fn test_withdraw_full_with_debt_fails() {
     let nullifier = compute_nullifier(secret_key, old_commitment, ACTION_WITHDRAW);
 
     main(
-        secret_key, owner, asset, amount, debt, debt_asset, protocol, nonce,
+        secret_key, asset, amount, debt, debt_asset, protocol, nonce,
         test_merkle_path(), 0, new_nonce,
         merkle_root, nullifier, 0, withdraw_amount,
         0x7777, protocol,
@@ -265,7 +263,7 @@ fn test_withdraw_full_wrong_amount_fails() {
     let nullifier = compute_nullifier(secret_key, old_commitment, ACTION_WITHDRAW);
 
     main(
-        secret_key, owner, asset, amount, debt, debt_asset, protocol, nonce,
+        secret_key, asset, amount, debt, debt_asset, protocol, nonce,
         test_merkle_path(), 0, new_nonce,
         merkle_root, nullifier, 0, withdraw_amount,
         0x7777, protocol,
@@ -301,7 +299,7 @@ fn test_withdraw_full_nonzero_commitment_fails() {
     let nonzero_commitment = 0xBEEF; // should be 0 for full withdrawal
 
     main(
-        secret_key, owner, asset, amount, debt, debt_asset, protocol, nonce,
+        secret_key, asset, amount, debt, debt_asset, protocol, nonce,
         test_merkle_path(), 0, new_nonce,
         merkle_root, nullifier, nonzero_commitment, withdraw_amount,
         0x7777, protocol,
@@ -338,7 +336,7 @@ fn test_withdraw_partial_unhealthy_fails() {
     let new_commitment = compute_commitment(owner, asset, new_amount, debt, debt_asset, protocol, new_nonce);
 
     main(
-        secret_key, owner, asset, amount, debt, debt_asset, protocol, nonce,
+        secret_key, asset, amount, debt, debt_asset, protocol, nonce,
         test_merkle_path(), 0, new_nonce,
         merkle_root, nullifier, new_commitment, withdraw_amount,
         0x7777, protocol,
@@ -347,8 +345,8 @@ fn test_withdraw_partial_unhealthy_fails() {
     );
 }
 
-#[test(should_fail_with = "Invalid owner: secret key does not match")]
-fn test_withdraw_wrong_owner_fails() {
+#[test(should_fail_with = "Invalid Merkle proof: root mismatch")]
+fn test_withdraw_wrong_secret_key_fails() {
     use privacy_lib::{compute_commitment, compute_owner, compute_nullifier, ACTION_WITHDRAW};
 
     let secret_key = 0x1234;
@@ -368,6 +366,8 @@ fn test_withdraw_wrong_owner_fails() {
     let oracle_price_debt = 1000000000000000000;
     let liquidation_threshold = 825000000000000000;
 
+    // Build commitment with the real owner — but pass wrong_secret_key to main()
+    // which will derive a different owner, producing a different commitment → root mismatch
     let old_commitment = compute_commitment(owner, asset, amount, debt, debt_asset, protocol, nonce);
     let merkle_root = test_merkle_root(old_commitment);
     let nullifier = compute_nullifier(wrong_secret_key, old_commitment, ACTION_WITHDRAW);
@@ -376,7 +376,7 @@ fn test_withdraw_wrong_owner_fails() {
     let new_commitment = compute_commitment(owner, asset, new_amount, debt, debt_asset, protocol, new_nonce);
 
     main(
-        wrong_secret_key, owner, asset, amount, debt, debt_asset, protocol, nonce,
+        wrong_secret_key, asset, amount, debt, debt_asset, protocol, nonce,
         test_merkle_path(), 0, new_nonce,
         merkle_root, nullifier, new_commitment, withdraw_amount,
         0x7777, protocol,
@@ -413,7 +413,7 @@ fn test_withdraw_zero_amount_fails() {
     let new_commitment = compute_commitment(owner, asset, new_amount, debt, debt_asset, protocol, new_nonce);
 
     main(
-        secret_key, owner, asset, amount, debt, debt_asset, protocol, nonce,
+        secret_key, asset, amount, debt, debt_asset, protocol, nonce,
         test_merkle_path(), 0, new_nonce,
         merkle_root, nullifier, new_commitment, withdraw_amount,
         0x7777, protocol,
@@ -450,7 +450,7 @@ fn test_withdraw_fee_exceeds_max_fails() {
     let new_commitment = compute_commitment(owner, asset, new_amount, debt, debt_asset, protocol, new_nonce);
 
     main(
-        secret_key, owner, asset, amount, debt, debt_asset, protocol, nonce,
+        secret_key, asset, amount, debt, debt_asset, protocol, nonce,
         test_merkle_path(), 0, new_nonce,
         merkle_root, nullifier, new_commitment, withdraw_amount,
         0x7777, protocol,

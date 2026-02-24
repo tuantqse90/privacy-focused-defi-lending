@@ -18,6 +18,13 @@ export interface PrivacyClientConfig {
   storage?: StorageAdapter;
   /** Liquidation public key for encrypting position metadata (hex, 33 bytes compressed secp256k1). */
   liquidationPublicKey?: `0x${string}`;
+  /** If true, deposit amounts are validated against the denomination set before proof generation.
+   *  Defaults to false to preserve backward compatibility. */
+  validateDenominations?: boolean;
+  /** 32-byte seed for view key derivation. Enables voluntary compliance disclosure. */
+  viewKeySeed?: Uint8Array;
+  /** ViewKeyRegistry contract address (for on-chain key registration). */
+  viewKeyRegistryAddress?: `0x${string}`;
 }
 
 /** Configuration for the relayer client. */

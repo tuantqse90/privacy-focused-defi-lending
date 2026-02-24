@@ -18,7 +18,7 @@ from web3 import Web3
 
 from fixtures.wallets import ALICE, BOB, CHARLIE, DEPLOYER, RELAYER_OPERATOR
 from helpers.anvil import AnvilProcess
-from helpers.contract_client import ERC20Client, LiquidationKeyRegistryClient, PMClient, RelayerClient, VaultClient
+from helpers.contract_client import ERC20Client, LiquidationKeyRegistryClient, PMClient, RelayerClient, VaultClient, ViewKeyRegistryClient
 from helpers.deployer import DeployedAddresses, deploy_contracts, deploy_mock_adapter, deploy_mock_erc20
 
 ANVIL_PORT = 8546
@@ -65,6 +65,28 @@ def token_address(w3: Web3) -> str:
     return deploy_mock_erc20(w3, DEPLOYER.address, DEPLOYER.private_key)
 
 
+def _send_impersonated_tx(w3: Web3, impersonated: str, to: str, data: bytes, gas: int = 500_000) -> dict:
+    """Send a transaction from an impersonated account (Anvil-only).
+
+    Funds the impersonated account with ETH if needed and impersonates it.
+    """
+    # Ensure the impersonated account has ETH for gas
+    balance = w3.eth.get_balance(impersonated)
+    if balance < 10 * 10**18:
+        w3.provider.make_request("anvil_setBalance", [impersonated, hex(100 * 10**18)])
+    w3.provider.make_request("anvil_impersonateAccount", [impersonated])
+    tx_hash = w3.eth.send_transaction({
+        "from": impersonated,
+        "to": to,
+        "data": data,
+        "gas": gas,
+        "gasPrice": w3.eth.gas_price,
+    })
+    receipt = w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
+    w3.provider.make_request("anvil_stopImpersonatingAccount", [impersonated])
+    return receipt
+
+
 @pytest.fixture(scope="session")
 def setup_env(
     w3: Web3,
@@ -76,31 +98,29 @@ def setup_env(
     The deploy script registers MorphoAdapter with a placeholder Morpho address (deployer EOA).
     MorphoAdapter.supply() would call morpho.supply() on an EOA and revert. We replace it
     with MockLendingAdapter (no-op) for E2E testing.
+
+    After DeployUpgradeable.s.sol, the vault is owned by the TimelockController. Admin calls
+    use Anvil impersonation to bypass the timelock for testing.
     """
     vault = VaultClient(w3, addresses.privacy_vault)
     relayer = RelayerClient(w3, addresses.relayer)
     token = ERC20Client(w3, token_address)
 
+    # Determine the vault owner (TimelockController after upgradeable deploy)
+    vault_owner = addresses.timelock_controller or DEPLOYER.address
+
     # Deploy MockLendingAdapter and re-register as protocolId 0
     mock_adapter_addr = deploy_mock_adapter(w3, DEPLOYER.address, DEPLOYER.private_key)
-    tx = vault.contract.functions.registerAdapter(
-        0, Web3.to_checksum_address(mock_adapter_addr)
-    ).build_transaction(
-        {
-            "from": DEPLOYER.address,
-            "nonce": w3.eth.get_transaction_count(DEPLOYER.address),
-            "gas": 200_000,
-            "gasPrice": w3.eth.gas_price,
-        }
+    register_data = vault.contract.encode_abi(
+        "registerAdapter", [0, Web3.to_checksum_address(mock_adapter_addr)]
     )
-    signed = w3.eth.account.sign_transaction(tx, DEPLOYER.private_key)
-    tx_hash = w3.eth.send_raw_transaction(signed.rawTransaction)
-    w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
+    _send_impersonated_tx(w3, vault_owner, addresses.privacy_vault, register_data)
 
-    # Set allowed denomination
-    vault.set_denomination(
-        token_address, DEPOSIT_AMOUNT, True, DEPLOYER.address, DEPLOYER.private_key
+    # Set allowed denomination via impersonation
+    denom_data = vault.contract.encode_abi(
+        "setAllowedDenomination", [Web3.to_checksum_address(token_address), DEPOSIT_AMOUNT, True]
     )
+    _send_impersonated_tx(w3, vault_owner, addresses.privacy_vault, denom_data)
 
     # Authorize relayer operator
     relayer.add_relayer(
@@ -139,6 +159,17 @@ def anvil_snapshot(anvil: AnvilProcess, w3: Web3, setup_env: None):
 
 
 # ---------------------------------------------------------------------------
+# Vault owner fixture — for admin calls via impersonation
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def vault_owner(w3: Web3, addresses: DeployedAddresses) -> str:
+    """The address that owns the vault (timelock or deployer)."""
+    return addresses.timelock_controller or DEPLOYER.address
+
+
+# ---------------------------------------------------------------------------
 # Convenience fixtures — pre-built clients
 # ---------------------------------------------------------------------------
 
@@ -168,3 +199,10 @@ def lkr(w3: Web3, addresses: DeployedAddresses) -> LiquidationKeyRegistryClient:
     if not addresses.liquidation_key_registry:
         pytest.skip("LiquidationKeyRegistry not deployed")
     return LiquidationKeyRegistryClient(w3, addresses.liquidation_key_registry)
+
+
+@pytest.fixture
+def vkr(w3: Web3, addresses: DeployedAddresses) -> ViewKeyRegistryClient:
+    if not addresses.view_key_registry:
+        pytest.skip("ViewKeyRegistry not deployed")
+    return ViewKeyRegistryClient(w3, addresses.view_key_registry)
