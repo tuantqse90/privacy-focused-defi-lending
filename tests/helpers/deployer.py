@@ -5,16 +5,18 @@ parses the console.log output for contract addresses, and returns
 a dict mapping contract name → checksummed address.
 """
 
+import json as _json_mod
 import os
 import re
 import subprocess
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from web3 import Web3
 
 # Project root → contracts directory
 CONTRACTS_DIR = Path(__file__).resolve().parent.parent.parent / "contracts"
+DEPLOYMENTS_DIR = Path(__file__).resolve().parent.parent.parent / "deployments"
 
 
 @dataclass(frozen=True)
@@ -27,6 +29,92 @@ class DeployedAddresses:
     liquidation_key_registry: str = ""
     timelock_controller: str = ""
     view_key_registry: str = ""
+
+
+@dataclass(frozen=True)
+class DeploymentArtifact:
+    """Parsed deployment artifact from deployments/<network>-latest.json."""
+    network: str
+    chain_id: int
+    timestamp: str
+    deployer: str
+    contracts: dict[str, str] = field(default_factory=dict)
+
+    @classmethod
+    def from_json(cls, path: str | Path) -> "DeploymentArtifact":
+        """Load a deployment artifact from a JSON file."""
+        with open(path) as f:
+            data = _json_mod.load(f)
+        contracts = {
+            k: Web3.to_checksum_address(v)
+            for k, v in data.get("contracts", {}).items()
+            if v
+        }
+        return cls(
+            network=data["network"],
+            chain_id=data["chain_id"],
+            timestamp=data["timestamp"],
+            deployer=Web3.to_checksum_address(data["deployer"]),
+            contracts=contracts,
+        )
+
+    def to_deployed_addresses(self) -> "DeployedAddresses":
+        """Convert to DeployedAddresses for compatibility."""
+        return DeployedAddresses(
+            zk_verifier=self.contracts.get("ZKVerifier", ""),
+            position_manager=self.contracts.get("PositionManager", ""),
+            privacy_vault=self.contracts.get("PrivacyVault", ""),
+            relayer=self.contracts.get("Relayer", ""),
+            morpho_adapter=self.contracts.get("MorphoAdapter", ""),
+            liquidation_key_registry=self.contracts.get("LiquidationKeyRegistry", ""),
+            timelock_controller=self.contracts.get("TimelockController", ""),
+            view_key_registry=self.contracts.get("ViewKeyRegistry", ""),
+        )
+
+
+def load_testnet_deployment(network: str = "monad-testnet") -> DeploymentArtifact:
+    """Load the latest deployment artifact for a network.
+
+    Looks for deployments/<network>-latest.json first, then falls back to
+    environment variables (PRIVACY_VAULT_ADDRESS, etc.).
+
+    Raises:
+        FileNotFoundError: If no artifact file and no env vars are set.
+    """
+    artifact_path = DEPLOYMENTS_DIR / f"{network}-latest.json"
+    if artifact_path.exists():
+        return DeploymentArtifact.from_json(artifact_path)
+
+    # Fallback: construct from env vars
+    env_contracts = {}
+    env_map = {
+        "ZKVerifier": "ZK_VERIFIER_ADDRESS",
+        "PrivacyVault": "PRIVACY_VAULT_ADDRESS",
+        "PositionManager": "POSITION_MANAGER_ADDRESS",
+        "Relayer": "RELAYER_ADDRESS",
+        "MorphoAdapter": "MORPHO_ADAPTER_ADDRESS",
+        "TimelockController": "TIMELOCK_CONTROLLER_ADDRESS",
+        "LiquidationKeyRegistry": "LIQUIDATION_KEY_REGISTRY_ADDRESS",
+        "ViewKeyRegistry": "VIEW_KEY_REGISTRY_ADDRESS",
+    }
+    for name, env_var in env_map.items():
+        addr = os.environ.get(env_var, "")
+        if addr:
+            env_contracts[name] = Web3.to_checksum_address(addr)
+
+    if not env_contracts:
+        raise FileNotFoundError(
+            f"No deployment artifact at {artifact_path} and no env vars set. "
+            f"Run scripts/deploy-testnet.sh first."
+        )
+
+    return DeploymentArtifact(
+        network=network,
+        chain_id=int(os.environ.get("MONAD_CHAIN_ID", "10143")),
+        timestamp="",
+        deployer=os.environ.get("DEPLOYER_ADDRESS", ""),
+        contracts=env_contracts,
+    )
 
 
 def deploy_contracts(rpc_url: str, deployer_private_key: str) -> DeployedAddresses:
@@ -500,3 +588,56 @@ def deploy_mock_adapter(w3: Web3, deployer_address: str, deployer_key: str) -> s
         raise RuntimeError("MockLendingAdapter deployment failed")
 
     return Web3.to_checksum_address(receipt["contractAddress"])
+
+
+def deploy_v2_implementation(
+    w3: Web3,
+    contract_name: str,
+    deployer_address: str,
+    deployer_key: str,
+    gas: int = 8_000_000,
+    timeout: int = 120,
+) -> str:
+    """Deploy a V2 implementation contract (e.g., PrivacyVaultUpgradeable).
+
+    Used for UUPS upgrade testing — deploys a fresh implementation without proxy.
+    Returns the checksummed address of the new implementation.
+    """
+    return _deploy_contract(
+        w3, contract_name, deployer_address, deployer_key,
+        gas=gas, timeout=timeout,
+    )
+
+
+def upgrade_proxy(
+    w3: Web3,
+    proxy_address: str,
+    new_impl_address: str,
+    owner_address: str,
+    owner_key: str,
+    timeout: int = 120,
+) -> dict:
+    """Upgrade a UUPS proxy to a new implementation.
+
+    Calls upgradeToAndCall(newImpl, "") on the proxy. The caller must be the
+    proxy's owner (or authorized upgrader). For testnet testing, the deployer
+    is typically the direct owner (no timelock).
+
+    Returns the transaction receipt.
+    """
+    # upgradeToAndCall(address newImplementation, bytes memory data)
+    selector = Web3.keccak(text="upgradeToAndCall(address,bytes)")[:4]
+    from eth_abi import encode
+    calldata = selector + encode(
+        ["address", "bytes"],
+        [Web3.to_checksum_address(new_impl_address), b""],
+    )
+    return _send_tx(
+        w3,
+        to=proxy_address,
+        data=calldata,
+        deployer_address=owner_address,
+        deployer_key=owner_key,
+        gas=1_000_000,
+        timeout=timeout,
+    )

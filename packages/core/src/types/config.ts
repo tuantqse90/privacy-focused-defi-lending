@@ -25,6 +25,9 @@ export interface PrivacyClientConfig {
   viewKeySeed?: Uint8Array;
   /** ViewKeyRegistry contract address (for on-chain key registration). */
   viewKeyRegistryAddress?: `0x${string}`;
+  /** Encrypted data storage mode: 'onchain' (default) stores full blob in calldata,
+   *  'offchain' stores only keccak256 hash on-chain and submits blob to indexer. */
+  encryptedDataMode?: 'onchain' | 'offchain';
 }
 
 /** Configuration for the relayer client. */

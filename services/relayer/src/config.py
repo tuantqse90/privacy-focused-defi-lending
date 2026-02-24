@@ -18,6 +18,16 @@ class Settings(BaseSettings):
     rate_limit_requests: int = 60
     rate_limit_window: int = 60
 
+    # Sanctions screening
+    sanctions_mode: str = "disabled"  # "disabled" | "blocklist" | "api"
+    sanctions_blocklist: str = ""  # Comma-separated addresses
+
+    # Circuit breaker
+    circuit_breaker_enabled: bool = False
+    cb_max_relays_per_minute: int = 100
+    cb_max_large_withdrawals_per_hour: int = 10
+    cb_large_withdrawal_threshold: int = 100_000_000_000_000_000_000  # 100 ETH
+
     model_config = {"env_prefix": "RELAYER_"}
 
 

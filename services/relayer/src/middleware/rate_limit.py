@@ -29,7 +29,13 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         self.max_requests = max_requests
         self.window_seconds = window_seconds
 
+    EXCLUDED_PATHS = {"/health", "/metrics"}
+
     async def dispatch(self, request: Request, call_next):
+        # Skip rate limiting for health/metrics endpoints
+        if request.url.path in self.EXCLUDED_PATHS:
+            return await call_next(request)
+
         # Hash client identifier for privacy (never store raw IP)
         client_host = request.client.host if request.client else "unknown"
         key = "ratelimit:" + hashlib.sha256(client_host.encode()).hexdigest()[:16]

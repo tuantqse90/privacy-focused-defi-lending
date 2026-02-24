@@ -5,10 +5,15 @@ from contextlib import asynccontextmanager
 import redis
 import structlog
 from fastapi import FastAPI
+from prometheus_client import make_asgi_app
 
 from src.config import settings
 from src.middleware.logging_middleware import LoggingMiddleware
+from src.middleware.metrics import MetricsMiddleware
+from src.middleware.rate_limit import RateLimitMiddleware
 from src.routes import fee, relay, status
+from src.services.circuit_breaker import CircuitBreaker
+from src.services.sanctions import SanctionsScreener
 
 logger = structlog.get_logger()
 
@@ -16,6 +21,31 @@ logger = structlog.get_logger()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Initialize services on startup, clean up on shutdown."""
+    # Initialize Redis client (shared by rate limiter, nonce manager, circuit breaker)
+    redis_client = redis.from_url(settings.redis_url)
+
+    # Initialize sanctions screener
+    blocklist = set()
+    if settings.sanctions_blocklist:
+        blocklist = {
+            addr.strip().lower()
+            for addr in settings.sanctions_blocklist.split(",")
+            if addr.strip()
+        }
+    app.state.sanctions = SanctionsScreener(
+        mode=settings.sanctions_mode,
+        blocklist=blocklist,
+    )
+
+    # Initialize circuit breaker
+    app.state.circuit_breaker = CircuitBreaker(
+        redis_client=redis_client,
+        enabled=settings.circuit_breaker_enabled,
+        max_relays_per_minute=settings.cb_max_relays_per_minute,
+        max_large_withdrawals_per_hour=settings.cb_max_large_withdrawals_per_hour,
+        large_withdrawal_threshold=settings.cb_large_withdrawal_threshold,
+    )
+
     # Initialize Web3Service if private key is configured
     if settings.relayer_private_key:
         from src.services.fee_service import FeeService
@@ -29,8 +59,7 @@ async def lifespan(app: FastAPI):
             chain_id=settings.chain_id,
         )
 
-        # Initialize Redis client and nonce manager
-        redis_client = redis.from_url(settings.redis_url)
+        # Initialize nonce manager
         nonce_manager = NonceManager(redis_client, web3_service)
         nonce = nonce_manager.sync_from_chain()
 
@@ -72,8 +101,19 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Middleware
+# Middleware (order: last added = outermost = runs first)
 app.add_middleware(LoggingMiddleware)
+app.add_middleware(MetricsMiddleware)
+app.add_middleware(
+    RateLimitMiddleware,
+    redis_client=redis.from_url(settings.redis_url),
+    max_requests=settings.rate_limit_requests,
+    window_seconds=settings.rate_limit_window,
+)
+
+# Mount Prometheus metrics endpoint
+metrics_app = make_asgi_app()
+app.mount("/metrics", metrics_app)
 
 # Routers
 app.include_router(relay.router)

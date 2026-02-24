@@ -5,6 +5,16 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      deploy_testnet:
+        description: "Run Monad testnet deployment + E2E tests"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
 
 env:
   FOUNDRY_PROFILE: default
@@ -202,4 +212,66 @@ jobs:
           name: gas-results
           path: tests/performance/gas_results.json
           retention-days: 30
+          if-no-files-found: ignore
+
+  # ───────────────────────────────────────────────────────────────────
+  # Monad Testnet Deployment (manual trigger only)
+  # ───────────────────────────────────────────────────────────────────
+  testnet-deploy:
+    name: Monad Testnet Deploy & E2E
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.deploy_testnet == 'true'
+    environment: monad-testnet
+    needs: [solidity-tests, service-tests, sdk-tests]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: nightly
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Poetry
+        run: pip install poetry
+
+      - name: Build contracts
+        working-directory: contracts
+        run: forge build --sizes
+
+      - name: Deploy to Monad testnet
+        env:
+          MONAD_RPC_URL: ${{ secrets.MONAD_RPC_URL }}
+          DEPLOYER_PRIVATE_KEY: ${{ secrets.DEPLOYER_PRIVATE_KEY }}
+        run: bash scripts/deploy-testnet.sh
+
+      - name: Run health check
+        env:
+          MONAD_RPC_URL: ${{ secrets.MONAD_RPC_URL }}
+        run: bash scripts/healthcheck-testnet.sh
+
+      - name: Install test dependencies
+        working-directory: tests
+        run: poetry install
+
+      - name: Run testnet E2E tests
+        working-directory: tests
+        env:
+          MONAD_RPC_URL: ${{ secrets.MONAD_RPC_URL }}
+          DEPLOYER_PRIVATE_KEY: ${{ secrets.DEPLOYER_PRIVATE_KEY }}
+        run: poetry run pytest testnet/ -v --timeout=600
+
+      - name: Upload deployment artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: monad-testnet-deployment
+          path: deployments/monad-testnet-*.json
+          retention-days: 90
           if-no-files-found: ignore

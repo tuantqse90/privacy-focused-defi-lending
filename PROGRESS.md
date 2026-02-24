@@ -1,5 +1,213 @@
 # Project Progress
 
+## Next Steps Roadmap (Post-TODO Completion)
+
+All 9/10 TODOs complete. TODO-7 (multi-collateral) deferred — feature extension, not blocking launch.
+
+### Phase D — Audit Preparation (P5) — COMPLETE (2026-02-25 01:30)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| D1 | Slither static analysis | **Done** | 0 high/medium findings. 47 low/informational (all accepted: assembly, low-level calls, naming conventions, upgrade gaps) |
+| D2 | Fuzz & invariant tests | **Done** | 12 fuzz tests (4 suites) + 12 invariant tests (3 suites with handlers). 256 runs each |
+| D3 | Storage layout verification | **Done** | 5 tests: vm.load slot verification, gap sizes, no collision after upgrade |
+| D4 | Reentrancy hardening | **Done** | ReentrancyGuard added to Relayer. 3 reentrancy tests (malicious ERC20, nonReentrant, unauthorized) |
+| D5 | Access control audit | **Done** | 11 tests: fee cap (3), removeAdapter (3), pause guardian asymmetry (3), PM onlyVault (2) |
+| D6 | Bug fixes & hardening | **Done** | Fixed address(0) asset in borrow/withdraw/liquidate, added MAX_PROTOCOL_FEE_BPS=1000, removeAdapter(), NatSpec, pragma ^0.8.22 |
+
+### Phase E — Monad Testnet Full Deployment (P6) — TOOLING COMPLETE (2026-02-25 04:45)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| E1 | Foundry config + testnet env template | **Done** | rpc_endpoints, etherscan config in foundry.toml; .env.testnet template with all service vars |
+| E2 | Deployment orchestration | **Done** | scripts/deploy-testnet.sh (--dry-run, --verify), artifact JSON in deployments/, broadcast JSON fallback parsing |
+| E3 | Docker Compose testnet override | **Done** | docker-compose.testnet.yml (Anvil replicas:0), scripts/start-testnet-services.sh (loads addresses from artifact) |
+| E4 | UUPS upgrade automation | **Done** | UpgradeProxy.s.sol (2-phase timelock: schedule/execute), scripts/upgrade-testnet.sh wrapper |
+| E5 | Post-deployment health check | **Done** | scripts/healthcheck-testnet.sh — 8 checks (RPC, bytecode, vault/PM/relayer config, adapters, VKs, denoms), color-coded PASS/FAIL |
+| E6 | Testnet E2E lifecycle tests | **Done** | 5 env-gated tests: deposit, borrow, full cycle, multi-deposit, encrypted data |
+| E7 | Testnet upgrade validation tests | **Done** | 3 env-gated tests: vault upgrade preserves state, PM upgrade preserves Merkle, operations after upgrade |
+| E8 | CI workflow update | **Done** | workflow_dispatch trigger, testnet-deploy job (manual, environment: monad-testnet) |
+| E9 | Deploy + validate on live testnet | **Open** | Requires funded deployer account — run scripts/deploy-testnet.sh |
+
+### Phase F — Security Hardening (P7) — COMPLETE (2026-02-24 22:00)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| F1 | Relayer API rate limiting | **Done** | Redis sliding-window RateLimitMiddleware wired into main.py, /health and /metrics excluded, 4 tests |
+| F2 | Sanctions screening stub | **Done** | SanctionsScreener (disabled/blocklist/api modes), config settings, relay route integration, 5 tests |
+| F3 | Circuit breaker / auto-pause | **Done** | Redis-backed CircuitBreaker (relay rate + large withdrawal tracking), auto-trip, manual reset, 5 tests |
+| F4 | Prometheus metrics + alerting | **Done** | MetricsMiddleware + /metrics endpoint for all 3 services (relayer, indexer, liq bot), 3 tests |
+| F5 | Log sanitization audit | **Done** | Grep audit: 0 sensitive data in log/print statements across all services |
+| F6 | Docker image hardening | **Done** | python:3.11-slim, non-root appuser, poetry --only main, HEALTHCHECK, docker-compose healthchecks |
+
+### Backlog (Nice-to-have)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| B1 | TODO-7: Multi-collateral | Open | Multiple collateral types per note. Feature extension |
+| B2 | Batch operations | Open | Batch deposits/withdrawals in single tx for gas savings |
+| B3 | Merkle tree caching | Open | Cache intermediate nodes to reduce on-chain reads |
+| B4 | Web Worker proof generation | Open | Parallelize browser-side ZK proving |
+
+---
+
+## Phase F: Security Hardening — COMPLETE
+
+**Completed:** 2026-02-24 22:00
+
+### Summary
+
+Production hardening for all 3 backend services (relayer, indexer, liquidation bot). Wired existing Redis rate limiter into relayer with /health and /metrics exclusions. Added sanctions screening stub (disabled/blocklist/api modes) with relay route integration. Implemented Redis-backed circuit breaker with sliding window counters for relay rate and large withdrawal detection, auto-trip and manual reset. Added Prometheus metrics middleware and /metrics endpoint to all 3 services. Log sanitization audit found 0 issues. Hardened all 3 Dockerfiles with python:3.11-slim, non-root user, poetry --only main, HEALTHCHECK directives. Updated docker-compose.yml with service healthchecks.
+
+### Deliverables
+
+| # | File | Action | Step |
+|---|------|--------|------|
+| 1 | `services/relayer/src/main.py` | Modified | F1,F2,F3,F4 — rate limit middleware, sanctions+CB init, metrics middleware+endpoint |
+| 2 | `services/relayer/src/config.py` | Modified | F2,F3 — sanctions_mode, sanctions_blocklist, circuit_breaker_enabled, cb_* thresholds |
+| 3 | `services/relayer/src/routes/relay.py` | Modified | F2,F3 — sanctions check, circuit breaker check+record |
+| 4 | `services/relayer/src/middleware/rate_limit.py` | Modified | F1 — EXCLUDED_PATHS for /health, /metrics |
+| 5 | `services/relayer/src/middleware/metrics.py` | New | F4 — relayer_requests_total, relayer_request_duration_seconds, relayer_relay_ops_total |
+| 6 | `services/relayer/src/services/sanctions.py` | New | F2 — SanctionsScreener (disabled/blocklist/api modes) |
+| 7 | `services/relayer/src/services/circuit_breaker.py` | New | F3 — CircuitBreaker (Redis sliding windows, auto-trip, reset) |
+| 8 | `services/relayer/tests/test_rate_limit.py` | New | F1 — 4 tests |
+| 9 | `services/relayer/tests/test_sanctions.py` | New | F2 — 5 tests |
+| 10 | `services/relayer/tests/test_circuit_breaker.py` | New | F3 — 5 tests |
+| 11 | `services/relayer/tests/test_metrics.py` | New | F4 — 1 test |
+| 12 | `services/relayer/pyproject.toml` | Modified | F4 — prometheus-client, redis |
+| 13 | `services/indexer/src/main.py` | Modified | F4 — MetricsMiddleware + /metrics endpoint |
+| 14 | `services/indexer/src/middleware/__init__.py` | New | F4 — package init |
+| 15 | `services/indexer/src/middleware/metrics.py` | New | F4 — indexer_requests_total, indexer_request_duration_seconds, indexer_events_processed_total |
+| 16 | `services/indexer/tests/test_metrics.py` | New | F4 — 1 test |
+| 17 | `services/indexer/pyproject.toml` | Modified | F4 — prometheus-client |
+| 18 | `services/liquidation_bot/src/main.py` | Modified | F4 — MetricsMiddleware + /metrics endpoint |
+| 19 | `services/liquidation_bot/src/middleware/__init__.py` | New | F4 — package init |
+| 20 | `services/liquidation_bot/src/middleware/metrics.py` | New | F4 — liquidation_requests_total, liquidation_request_duration_seconds, liquidation_attempts_total |
+| 21 | `services/liquidation_bot/tests/test_metrics.py` | New | F4 — 1 test |
+| 22 | `services/liquidation_bot/pyproject.toml` | Modified | F4 — prometheus-client |
+| 23 | `services/relayer/Dockerfile` | Modified | F6 — non-root, slim, HEALTHCHECK |
+| 24 | `services/indexer/Dockerfile` | Modified | F6 — non-root, slim, HEALTHCHECK |
+| 25 | `services/liquidation_bot/Dockerfile` | Modified | F6 — non-root, slim, HEALTHCHECK |
+| 26 | `services/docker-compose.yml` | Modified | F6 — service healthchecks, new env vars |
+
+### Test Results
+
+| Service | Before | After | New |
+|---------|--------|-------|-----|
+| Relayer | 20 | 35 | +15 (4 rate limit, 5 sanctions, 5 circuit breaker, 1 metrics) |
+| Indexer | 42 | 43 | +1 (metrics) |
+| Liquidation Bot | 40 | 41 | +1 (metrics) |
+| **Total** | **102** | **119** | **+17** |
+
+---
+
+## Phase D: Audit Preparation — COMPLETE
+
+**Completed:** 2026-02-25 01:30
+
+### Summary
+
+Comprehensive security hardening before Monad testnet deployment. Fixed critical bugs (address(0) assets in borrow/withdraw/liquidate), added protocol fee cap (10% max), reentrancy guard on Relayer, removeAdapter function, and unified all pragmas to ^0.8.22. Ran Slither with 0 high/medium findings. Added 40 new Foundry tests: 12 fuzz, 12 invariant, 11 access control, 3 reentrancy, 5 storage layout verification.
+
+### Deliverables
+
+| # | Item | Status | Notes |
+|---|------|--------|-------|
+| 1 | D6: Bug fixes | Done | Fixed address(0) asset in borrow/withdraw/liquidate (new PI constants). Added MAX_PROTOCOL_FEE_BPS=1000, FeeTooHigh error. Added removeAdapter(). NatSpec for pause guardian + liquidation TODO |
+| 2 | D4: Reentrancy | Done | ReentrancyGuard on Relayer.relay(). ReentrancyAttacker.sol mock. 3 tests |
+| 3 | D5: Access control | Done | 11 tests: fee cap bounds (3), removeAdapter lifecycle (3), pause guardian asymmetry (3), PM onlyVault (2) |
+| 4 | D1: Slither | Done | 0 high/medium findings. 47 low/informational accepted (assembly, low-level calls, naming, gaps). Report in contracts/slither-report.txt |
+| 5 | D2: Fuzz tests | Done | 12 fuzz tests across 4 suites: VaultFuzz (5), PositionManagerFuzz (3), PoseidonFuzz (2), RelayerFuzz (2). 256 runs each |
+| 6 | D2: Invariant tests | Done | 12 invariant tests across 3 suites with handler contracts: PrivacyVaultInvariant (5), PositionManagerUpgradeableInvariant (3), RelayerInvariant (2). 256 runs, depth 15 |
+| 7 | D3: Storage layout | Done | 5 tests verifying exact storage slots via vm.load, gap sizes, no collision after UUPS upgrade |
+| 8 | Pragma unification | Done | All 24 Solidity files unified to ^0.8.22 |
+
+### New Files
+
+| File | Type | Tests |
+|------|------|-------|
+| test/mocks/ReentrancyAttacker.sol | Mock | — |
+| test/unit/Reentrancy.t.sol | Unit | 3 |
+| test/unit/AccessControl.t.sol | Unit | 11 |
+| test/unit/StorageLayout.t.sol | Unit | 5 |
+| test/fuzz/VaultFuzz.t.sol | Fuzz | 5 |
+| test/fuzz/PositionManagerFuzz.t.sol | Fuzz | 3 |
+| test/fuzz/PoseidonFuzz.t.sol | Fuzz | 2 |
+| test/fuzz/RelayerFuzz.t.sol | Fuzz | 2 |
+| test/invariant/PrivacyVaultInvariant.t.sol | Invariant | 5 |
+| test/invariant/PositionManagerUpgradeableInvariant.t.sol | Invariant | 3 |
+| test/invariant/RelayerInvariant.t.sol | Invariant | 2 |
+
+### Modified Files
+
+| File | Changes |
+|------|---------|
+| PrivacyVaultUpgradeable.sol | PI_BORROW_ASSET/PI_WITHDRAW_ASSET/PI_LIQ_COLLATERAL_ASSET/PI_LIQ_DEBT_ASSET constants, MAX_PROTOCOL_FEE_BPS, FeeTooHigh, removeAdapter(), asset reads in borrow/withdraw/liquidate, NatSpec |
+| PrivacyVault.sol | Same bug fixes, fee cap, removeAdapter |
+| Relayer.sol | +ReentrancyGuard, +nonReentrant on relay() |
+| ZKVerifier.sol | @custom:audit PLACEHOLDER NatSpec |
+| 4 test files | Updated publicInputs arrays (borrow 6→7, withdraw 6→7, liquidate 7→9) |
+| 24 files | Pragma ^0.8.20 → ^0.8.22 |
+
+### Test Summary
+
+| Suite | New Tests | Total (post) |
+|-------|-----------|--------------|
+| Foundry | 40 | 189 |
+| **Total Foundry** | | **189 passed, 0 failed** |
+
+### Slither Findings (accepted)
+
+- Assembly usage in PoseidonT3 — required for gas-efficient field arithmetic
+- Low-level calls in PrivacyVault/Relayer — design pattern for ZKVerifier and lending adapters
+- Naming conventions (underscore params) — Solidity convention for unused/internal params
+- Unused __gap state variables — required for UUPS upgrade storage safety
+- Missing zero-checks on init params — acceptable for deploy-time configuration
+- Benign reentrancy on depositCount — protected by nonReentrant modifier
+
+---
+
+## TODO-3: Position Data Storage — COMPLETE
+
+**Completed:** 2026-02-24 19:45
+
+### Summary
+
+Hybrid on-chain/off-chain encrypted data storage. Default behavior unchanged (full blob on-chain). Opt-in hash-only mode stores only `keccak256(encryptedData)` on-chain, with full blob submitted to indexer off-chain. Calldata is <0.2% of per-tx gas (Poseidon Merkle dominates at ~2.84M), so on-chain is fine for most deployments. Hash-only mode is a cost optimization for high-volume production.
+
+### Deliverables
+
+| # | Item | Status | Notes |
+|---|------|--------|-------|
+| 1 | PrivacyVaultUpgradeable.sol | Done | `EncryptedNoteDataHash` event, `encryptedDataMode` storage, `setEncryptedDataMode()` admin, `_emitEncryptedData()` DRY helper. `__gap[45]→[44]` |
+| 2 | PrivacyVault.sol | Done | Same changes for non-upgradeable variant |
+| 3 | EncryptedDataMode.t.sol | Done | 8 Foundry tests: default mode, only-owner, invalid mode, full/hash events, hash correctness, borrow hash, no-event-either-mode |
+| 4 | Indexer model | Done | `encrypted_data` nullable, `data_hash` (String(66)), `storage_mode` ("onchain"/"offchain") |
+| 5 | Indexer event listener | Done | `EncryptedNoteDataHash` ABI + `fetch_encrypted_note_hash_events()` method |
+| 6 | Indexer service | Done | Dual-event ingestion: `EncryptedNoteData` → onchain, `EncryptedNoteDataHash` → offchain. Computes `data_hash` for on-chain blobs |
+| 7 | Indexer REST endpoint | Done | `POST /api/v1/encrypted-notes` — accepts `{commitment, encrypted_data}`, verifies `keccak256(blob) == hash`, stores blob |
+| 8 | Indexer GraphQL | Done | `storage_mode: str` and `has_data: bool` added to `EncryptedNoteInfo` |
+| 9 | Indexer tests | Done | 6 tests: fetch hash events, process hash-only, submit endpoint, hash mismatch, GraphQL storage_mode, backward-compat |
+| 10 | SDK config | Done | `encryptedDataMode?: 'onchain' \| 'offchain'` in `PrivacyClientConfig` |
+| 11 | SDK operations | Done | `encryptedDataHash?: \`0x\${string}\`` in `OperationResult` |
+| 12 | SDK privacy-client | Done | `submitEncryptedDataToIndexer()`, `computeDataHash()`, offchain mode in deposit/borrow/repay/withdraw |
+| 13 | SDK tests | Done | 4 tests: offchain submits to indexer, returns hash, onchain unchanged, offchain requires indexerUrl |
+| 14 | E2E contract_client | Done | `set_encrypted_data_mode()`, `get_encrypted_data_mode()`, ABI entries for new event/function/error |
+| 15 | E2E tests | Done | 3 tests: hash-only deposit, mixed mode events, hash verification |
+| 16 | TECHNICAL_SPEC.md | Done | Replaced TODO placeholder with formal design decision (dual-mode, gas analysis, verification) |
+
+### Test Summary
+
+| Suite | New Tests | Total (post) |
+|-------|-----------|--------------|
+| Foundry | 8 | 149 |
+| Indexer (Python) | 6 | 42 |
+| SDK (TypeScript) | 4 | 52 |
+| E2E (Python) | 3 | TBD (requires Anvil) |
+| **Total new** | **21** | |
+
+---
+
 ## TODO-5: Gas Benchmarks — COMPLETE
 
 **Completed:** 2026-02-24 23:45

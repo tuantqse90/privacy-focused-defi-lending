@@ -248,6 +248,7 @@ pnpm test                              # Run all tests
 | ~~TODO-8~~ | ~~Compliance hooks~~ | View keys (Ed25519 + ChaCha20-Poly1305), HKDF-SHA256 hierarchy, ViewKeyRegistry (immutable), ViewKeyManager SDK, 4-layer implementation |
 | ~~TODO-6~~ | ~~Circuit optimization~~ | Branchless Merkle swap (~35-37% gate reduction), redundant owner removal, gate profiling script, CI circuit-tests job |
 | ~~TODO-5~~ | ~~Gas benchmarks~~ | Monad testnet verified (chain_id=10143): Anvil 2.6-3.1M, Monad 4.5M (~47-76% higher). All ops under 10M. forge snapshot CI, gas-report.sh |
+| ~~TODO-3~~ | ~~Position data storage~~ | Hybrid on-chain/off-chain: dual-mode (full default, hash-only opt-in), `_emitEncryptedData()` DRY helper, indexer REST + dual-event ingestion, SDK offchain submission, 21 new tests |
 
 ### Deployment Flow: Local (Anvil) → Monad Testnet → Monad Mainnet
 
@@ -270,5 +271,40 @@ pnpm test                              # Run all tests
 
 | Priority | ID | Topic | Status | Notes |
 |---|---|---|---|---|
-| **P4** | TODO-3 | Position data storage | Open | On-chain events vs off-chain (IPFS/EthStorage). Events work fine, this is cost optimization |
+| ~~**P4**~~ | ~~TODO-3~~ | ~~Position data storage~~ | **Done** | Hybrid on-chain/off-chain: `encryptedDataMode` (0=full, 1=hash-only), `_emitEncryptedData()` helper, indexer REST endpoint, SDK offchain submission |
 | **P4** | TODO-7 | Multi-collateral | Open | Support multiple collateral types per note. Feature extension, not blocking launch |
+
+#### Phase D — Audit Preparation — COMPLETE (2026-02-25 01:30)
+
+| Priority | Task | Status | Notes |
+|---|---|---|---|
+| ~~**P5**~~ | ~~Slither static analysis~~ | **Done** | 0 high/medium. 47 low/informational accepted. Report in contracts/slither-report.txt |
+| ~~**P5**~~ | ~~Fuzz & invariant tests~~ | **Done** | 12 fuzz (4 suites) + 12 invariant (3 suites with handlers), 256 runs each |
+| ~~**P5**~~ | ~~Storage layout verification~~ | **Done** | 5 tests: vm.load slot checks, gap sizes, upgrade collision safety |
+| ~~**P5**~~ | ~~Reentrancy + access control~~ | **Done** | ReentrancyGuard on Relayer, 3 reentrancy + 11 access control tests |
+| ~~**P5**~~ | ~~Bug fixes & hardening~~ | **Done** | Fixed address(0) in borrow/withdraw/liquidate, fee cap 10%, removeAdapter(), pragma ^0.8.22 |
+
+#### Phase E — Monad Testnet Full Deployment — TOOLING COMPLETE (2026-02-25 04:45)
+
+| Priority | Task | Status | Notes |
+|---|---|---|---|
+| ~~**P6**~~ | ~~Foundry config + env template~~ | **Done** | rpc_endpoints/etherscan in foundry.toml, .env.testnet template |
+| ~~**P6**~~ | ~~Deploy script + artifact tracking~~ | **Done** | deploy-testnet.sh (--dry-run/--verify), deployments/ JSON artifacts |
+| ~~**P6**~~ | ~~Docker Compose testnet override~~ | **Done** | docker-compose.testnet.yml, start-testnet-services.sh |
+| ~~**P6**~~ | ~~UUPS upgrade automation~~ | **Done** | UpgradeProxy.s.sol (2-phase timelock), upgrade-testnet.sh |
+| ~~**P6**~~ | ~~Health check script~~ | **Done** | healthcheck-testnet.sh (8 checks, color-coded PASS/FAIL) |
+| ~~**P6**~~ | ~~Testnet E2E lifecycle tests~~ | **Done** | 5 env-gated tests (deposit, borrow, full cycle, multi-deposit, encrypted) |
+| ~~**P6**~~ | ~~Testnet upgrade validation~~ | **Done** | 3 env-gated tests (vault upgrade, PM upgrade, post-upgrade ops) |
+| ~~**P6**~~ | ~~CI workflow update~~ | **Done** | workflow_dispatch + testnet-deploy job (manual, environment: monad-testnet) |
+| **P6** | Deploy + validate on live testnet | Open | Requires funded deployer — run scripts/deploy-testnet.sh |
+
+#### Phase F — Security Hardening — COMPLETE (2026-02-24 22:00)
+
+| Priority | Task | Status | Notes |
+|---|---|---|---|
+| ~~**P7**~~ | ~~Relayer rate limiting~~ | **Done** | Redis sliding-window RateLimitMiddleware, /health+/metrics excluded, 4 tests |
+| ~~**P7**~~ | ~~Sanctions screening stub~~ | **Done** | SanctionsScreener (disabled/blocklist/api modes), relay route integration, 5 tests |
+| ~~**P7**~~ | ~~Circuit breaker / auto-pause~~ | **Done** | Redis-backed CircuitBreaker (relay rate + large withdrawals), auto-trip, 5 tests |
+| ~~**P7**~~ | ~~Prometheus metrics + alerting~~ | **Done** | MetricsMiddleware + /metrics on all 3 services, 3 tests |
+| ~~**P7**~~ | ~~Log sanitization audit~~ | **Done** | 0 sensitive data in log/print statements |
+| ~~**P7**~~ | ~~Docker image hardening~~ | **Done** | python:3.11-slim, non-root appuser, HEALTHCHECK, docker-compose healthchecks |

@@ -6,9 +6,11 @@ from contextlib import asynccontextmanager
 
 import structlog
 from fastapi import FastAPI
+from prometheus_client import make_asgi_app
 from web3 import Web3
 
 from src.config import settings
+from src.middleware.metrics import MetricsMiddleware
 from src.monitor import PositionMonitor
 from src.prover import LiquidationProver
 from src.routes.admin import router as admin_router, set_services
@@ -96,6 +98,13 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+
+# Middleware
+app.add_middleware(MetricsMiddleware)
+
+# Mount Prometheus metrics endpoint
+metrics_app = make_asgi_app()
+app.mount("/metrics", metrics_app)
 
 app.include_router(admin_router)
 

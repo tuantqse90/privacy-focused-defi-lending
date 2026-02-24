@@ -47,6 +47,8 @@ class EncryptedNoteInfo:
     block_number: int
     tx_hash: str
     is_nullified: bool
+    storage_mode: str
+    has_data: bool
 
 
 @strawberry.type
@@ -170,11 +172,13 @@ def create_schema(
                 return [
                     EncryptedNoteInfo(
                         commitment=r.commitment,
-                        encrypted_data="0x" + r.encrypted_data.hex(),
+                        encrypted_data="0x" + r.encrypted_data.hex() if r.encrypted_data else "",
                         key_version=r.key_version,
                         block_number=r.block_number,
                         tx_hash=r.tx_hash,
                         is_nullified=r.is_nullified,
+                        storage_mode=r.storage_mode,
+                        has_data=r.encrypted_data is not None,
                     )
                     for r in rows
                 ]
@@ -195,11 +199,13 @@ def create_schema(
                     return None
                 return EncryptedNoteInfo(
                     commitment=r.commitment,
-                    encrypted_data="0x" + r.encrypted_data.hex(),
+                    encrypted_data="0x" + r.encrypted_data.hex() if r.encrypted_data else "",
                     key_version=r.key_version,
                     block_number=r.block_number,
                     tx_hash=r.tx_hash,
                     is_nullified=r.is_nullified,
+                    storage_mode=r.storage_mode,
+                    has_data=r.encrypted_data is not None,
                 )
 
         @strawberry.field

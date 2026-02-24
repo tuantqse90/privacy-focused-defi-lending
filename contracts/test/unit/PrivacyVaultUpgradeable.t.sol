@@ -171,16 +171,18 @@ contract PrivacyVaultUpgradeableTest is Test {
         _doDeposit();
 
         bytes memory proof = hex"1234";
-        bytes32[] memory publicInputs = new bytes32[](6);
+        bytes32[] memory publicInputs = new bytes32[](7);
         publicInputs[0] = bytes32(uint256(1));
         publicInputs[1] = bytes32(uint256(0xDEAD));
         publicInputs[2] = bytes32(uint256(0xBEEF));
         publicInputs[3] = bytes32(uint256(1e18));
         publicInputs[4] = bytes32(uint256(uint160(address(0x1234))));
         publicInputs[5] = bytes32(uint256(PROTOCOL_ID));
+        publicInputs[6] = bytes32(uint256(uint160(address(token))));
 
         vault.borrow(proof, publicInputs);
         assertEq(mockAdapter.borrowCallCount(), 1);
+        assertEq(mockAdapter.lastBorrowAsset(), address(token));
         assertTrue(mockPM.nullifiers(bytes32(uint256(0xDEAD))));
         assertEq(mockPM.nextIndex(), 2);
     }

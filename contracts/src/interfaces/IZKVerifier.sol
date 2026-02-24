@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity ^0.8.22;
 
 /// @title IZKVerifier
 /// @notice Interface for Zero-Knowledge proof verification used by the privacy middleware.

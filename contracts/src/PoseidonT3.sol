@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity ^0.8.22;
 
 /// @title PoseidonT3
 /// @notice Poseidon hash function for 2 inputs (state width t=3) over the BN254 scalar field.

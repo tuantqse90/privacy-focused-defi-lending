@@ -1,0 +1,298 @@
+#!/usr/bin/env bash
+# =============================================================================
+# deploy-testnet.sh — Deploy ZK Privacy Middleware to Monad testnet
+# =============================================================================
+# Usage:
+#   ./scripts/deploy-testnet.sh              # Full broadcast deployment
+#   ./scripts/deploy-testnet.sh --dry-run    # Simulate without broadcasting
+#   ./scripts/deploy-testnet.sh --verify     # Deploy + verify on explorer
+#
+# Required env vars:
+#   MONAD_RPC_URL          — Monad testnet RPC endpoint
+#   DEPLOYER_PRIVATE_KEY   — Funded deployer private key (with 0x prefix)
+#
+# Optional env vars:
+#   TOKEN_ADDRESS          — ERC20 token for denominations (skip if unset)
+#   MORPHO_POOL_ADDRESS    — Morpho pool address (deployer used if unset)
+# =============================================================================
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+CONTRACTS_DIR="$PROJECT_ROOT/contracts"
+DEPLOYMENTS_DIR="$PROJECT_ROOT/deployments"
+
+# Colors
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
+
+DRY_RUN=false
+VERIFY=false
+
+# Parse flags
+for arg in "$@"; do
+    case $arg in
+        --dry-run) DRY_RUN=true ;;
+        --verify) VERIFY=true ;;
+        --help|-h)
+            echo "Usage: $0 [--dry-run] [--verify]"
+            echo "  --dry-run   Simulate deployment without broadcasting"
+            echo "  --verify    Verify contracts on explorer after deployment"
+            exit 0
+            ;;
+        *) echo -e "${RED}Unknown argument: $arg${NC}"; exit 1 ;;
+    esac
+done
+
+echo -e "${BLUE}=== ZK Privacy Middleware — Monad Testnet Deployment ===${NC}"
+echo ""
+
+# ---------------------------------------------------------------------------
+# Pre-flight checks
+# ---------------------------------------------------------------------------
+echo -e "${YELLOW}[1/5] Pre-flight checks...${NC}"
+
+# Required env vars
+if [[ -z "${MONAD_RPC_URL:-}" ]]; then
+    echo -e "${RED}ERROR: MONAD_RPC_URL not set${NC}"
+    exit 1
+fi
+
+if [[ -z "${DEPLOYER_PRIVATE_KEY:-}" ]]; then
+    echo -e "${RED}ERROR: DEPLOYER_PRIVATE_KEY not set${NC}"
+    exit 1
+fi
+
+# Ensure DEPLOYER_PRIVATE_KEY has 0x prefix
+if [[ ! "$DEPLOYER_PRIVATE_KEY" == 0x* ]]; then
+    export DEPLOYER_PRIVATE_KEY="0x${DEPLOYER_PRIVATE_KEY}"
+fi
+
+# Check forge is installed
+if ! command -v forge &> /dev/null; then
+    echo -e "${RED}ERROR: forge not found. Install Foundry: https://book.getfoundry.sh${NC}"
+    exit 1
+fi
+
+if ! command -v cast &> /dev/null; then
+    echo -e "${RED}ERROR: cast not found. Install Foundry: https://book.getfoundry.sh${NC}"
+    exit 1
+fi
+
+if ! command -v jq &> /dev/null; then
+    echo -e "${RED}ERROR: jq not found. Install: brew install jq${NC}"
+    exit 1
+fi
+
+echo "  Forge: $(forge --version | head -1)"
+echo "  RPC:   $MONAD_RPC_URL"
+
+# Check deployer balance
+DEPLOYER_ADDRESS=$(cast wallet address "$DEPLOYER_PRIVATE_KEY" 2>/dev/null || echo "")
+if [[ -z "$DEPLOYER_ADDRESS" ]]; then
+    echo -e "${RED}ERROR: Invalid DEPLOYER_PRIVATE_KEY${NC}"
+    exit 1
+fi
+
+BALANCE_WEI=$(cast balance "$DEPLOYER_ADDRESS" --rpc-url "$MONAD_RPC_URL" 2>/dev/null || echo "0")
+BALANCE_ETH=$(cast from-wei "$BALANCE_WEI" 2>/dev/null || echo "0")
+echo "  Deployer: $DEPLOYER_ADDRESS"
+echo "  Balance:  $BALANCE_ETH MON"
+
+# Check minimum balance (0.5 MON)
+MIN_BALANCE="500000000000000000"
+if [[ "$BALANCE_WEI" -lt "$MIN_BALANCE" ]] && [[ "$DRY_RUN" == false ]]; then
+    echo -e "${RED}ERROR: Insufficient balance. Need at least 0.5 MON for deployment.${NC}"
+    exit 1
+fi
+
+# Check chain ID
+CHAIN_ID=$(cast chain-id --rpc-url "$MONAD_RPC_URL" 2>/dev/null || echo "0")
+echo "  Chain ID: $CHAIN_ID"
+if [[ "$CHAIN_ID" != "10143" ]] && [[ "$CHAIN_ID" != "0" ]]; then
+    echo -e "${YELLOW}WARNING: Expected chain_id=10143 (Monad testnet), got $CHAIN_ID${NC}"
+fi
+
+echo -e "${GREEN}  Pre-flight checks passed.${NC}"
+echo ""
+
+# ---------------------------------------------------------------------------
+# Build contracts
+# ---------------------------------------------------------------------------
+echo -e "${YELLOW}[2/5] Building contracts...${NC}"
+cd "$CONTRACTS_DIR"
+forge build --sizes 2>&1 | tail -5
+echo -e "${GREEN}  Build complete.${NC}"
+echo ""
+
+# ---------------------------------------------------------------------------
+# Deploy
+# ---------------------------------------------------------------------------
+echo -e "${YELLOW}[3/5] Deploying contracts...${NC}"
+
+FORGE_ARGS=(
+    "script" "script/DeployUpgradeable.s.sol"
+    "--rpc-url" "$MONAD_RPC_URL"
+    "--slow"
+    "-vvv"
+)
+
+if [[ "$DRY_RUN" == false ]]; then
+    FORGE_ARGS+=("--broadcast")
+else
+    echo -e "${YELLOW}  DRY RUN — no transactions will be broadcast${NC}"
+fi
+
+if [[ "$VERIFY" == true ]]; then
+    FORGE_ARGS+=("--verify")
+fi
+
+# Run forge script and capture output
+DEPLOY_OUTPUT=$(forge "${FORGE_ARGS[@]}" 2>&1) || {
+    echo -e "${RED}ERROR: Deployment failed${NC}"
+    echo "$DEPLOY_OUTPUT" | tail -30
+    exit 1
+}
+
+echo "$DEPLOY_OUTPUT" | tail -20
+echo -e "${GREEN}  Deployment transaction(s) sent.${NC}"
+echo ""
+
+# ---------------------------------------------------------------------------
+# Parse addresses from output
+# ---------------------------------------------------------------------------
+echo -e "${YELLOW}[4/5] Parsing deployed addresses...${NC}"
+
+# Parse addresses from console.log output (macOS-compatible, no grep -P)
+parse_address() {
+    local name=$1
+    echo "$DEPLOY_OUTPUT" | grep -oE "${name}:[[:space:]]+0x[0-9a-fA-F]{40}" | head -1 | grep -oE '0x[0-9a-fA-F]{40}'
+}
+
+ZK_VERIFIER=$(parse_address "ZKVerifier")
+VAULT_IMPL=$(parse_address "VaultImplementation")
+PM_IMPL=$(parse_address "PMImplementation")
+PRIVACY_VAULT=$(parse_address "PrivacyVault")
+POSITION_MANAGER=$(parse_address "PositionManager")
+RELAYER=$(parse_address "Relayer")
+MORPHO_ADAPTER=$(parse_address "MorphoAdapter")
+TIMELOCK=$(parse_address "TimelockController")
+LIQ_KEY_REG=$(parse_address "LiquidationKeyRegistry")
+VIEW_KEY_REG=$(parse_address "ViewKeyRegistry")
+
+# Verify we got the critical addresses
+MISSING=""
+[[ -z "$ZK_VERIFIER" ]] && MISSING="$MISSING ZKVerifier"
+[[ -z "$PRIVACY_VAULT" ]] && MISSING="$MISSING PrivacyVault"
+[[ -z "$POSITION_MANAGER" ]] && MISSING="$MISSING PositionManager"
+[[ -z "$RELAYER" ]] && MISSING="$MISSING Relayer"
+
+if [[ -n "$MISSING" ]]; then
+    # Try parsing from broadcast JSON as fallback
+    BROADCAST_FILE="$CONTRACTS_DIR/broadcast/DeployUpgradeable.s.sol/${CHAIN_ID}/run-latest.json"
+    # Dry-run uses a different path
+    if [[ ! -f "$BROADCAST_FILE" ]]; then
+        BROADCAST_FILE="$CONTRACTS_DIR/broadcast/DeployUpgradeable.s.sol/${CHAIN_ID}/dry-run/run-latest.json"
+    fi
+    if [[ -f "$BROADCAST_FILE" ]]; then
+        echo "  Parsing from broadcast JSON: $BROADCAST_FILE"
+        # Extract contract creation addresses from broadcast
+        # Each transaction has contractName and contractAddress
+        _jq_addr() {
+            jq -r "[.transactions[] | select(.contractName == \"$1\")] | last | .contractAddress // empty" "$BROADCAST_FILE" 2>/dev/null || echo ""
+        }
+        [[ -z "$ZK_VERIFIER" ]] && ZK_VERIFIER=$(_jq_addr "ZKVerifier")
+        [[ -z "$VAULT_IMPL" ]] && VAULT_IMPL=$(_jq_addr "PrivacyVaultUpgradeable")
+        [[ -z "$PM_IMPL" ]] && PM_IMPL=$(_jq_addr "PositionManagerUpgradeable")
+        # Proxies are ERC1967Proxy — use order (1st = vault, 2nd = PM)
+        if [[ -z "$PRIVACY_VAULT" ]] || [[ -z "$POSITION_MANAGER" ]]; then
+            PROXY_ADDRS=$(jq -r '[.transactions[] | select(.contractName == "ERC1967Proxy")] | .[0].contractAddress // empty, .[1].contractAddress // empty' "$BROADCAST_FILE" 2>/dev/null || echo "")
+            VAULT_PROXY=$(echo "$PROXY_ADDRS" | head -1)
+            PM_PROXY=$(echo "$PROXY_ADDRS" | tail -1)
+            [[ -z "$PRIVACY_VAULT" ]] && PRIVACY_VAULT="$VAULT_PROXY"
+            [[ -z "$POSITION_MANAGER" ]] && POSITION_MANAGER="$PM_PROXY"
+        fi
+        [[ -z "$RELAYER" ]] && RELAYER=$(_jq_addr "Relayer")
+        [[ -z "$MORPHO_ADAPTER" ]] && MORPHO_ADAPTER=$(_jq_addr "MorphoAdapter")
+        [[ -z "$TIMELOCK" ]] && TIMELOCK=$(_jq_addr "TimelockController")
+        [[ -z "$LIQ_KEY_REG" ]] && LIQ_KEY_REG=$(_jq_addr "LiquidationKeyRegistry")
+        [[ -z "$VIEW_KEY_REG" ]] && VIEW_KEY_REG=$(_jq_addr "ViewKeyRegistry")
+    fi
+fi
+
+# Final validation
+MISSING=""
+[[ -z "$PRIVACY_VAULT" ]] && MISSING="$MISSING PrivacyVault"
+[[ -z "$POSITION_MANAGER" ]] && MISSING="$MISSING PositionManager"
+
+if [[ -n "$MISSING" ]] && [[ "$DRY_RUN" == false ]]; then
+    echo -e "${RED}ERROR: Could not parse addresses for:$MISSING${NC}"
+    echo "  Check deployment output above for errors."
+    exit 1
+fi
+
+echo "  ZKVerifier:             ${ZK_VERIFIER:-N/A}"
+echo "  VaultImplementation:    ${VAULT_IMPL:-N/A}"
+echo "  PMImplementation:       ${PM_IMPL:-N/A}"
+echo "  PrivacyVault (proxy):   ${PRIVACY_VAULT:-N/A}"
+echo "  PositionManager (proxy):${POSITION_MANAGER:-N/A}"
+echo "  Relayer:                ${RELAYER:-N/A}"
+echo "  MorphoAdapter:          ${MORPHO_ADAPTER:-N/A}"
+echo "  TimelockController:     ${TIMELOCK:-N/A}"
+echo "  LiquidationKeyRegistry: ${LIQ_KEY_REG:-N/A}"
+echo "  ViewKeyRegistry:        ${VIEW_KEY_REG:-N/A}"
+echo ""
+
+# ---------------------------------------------------------------------------
+# Write deployment artifact
+# ---------------------------------------------------------------------------
+echo -e "${YELLOW}[5/5] Writing deployment artifact...${NC}"
+
+mkdir -p "$DEPLOYMENTS_DIR"
+TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+ARTIFACT_NAME="monad-testnet-$(date -u +"%Y%m%d-%H%M%S").json"
+ARTIFACT_PATH="$DEPLOYMENTS_DIR/$ARTIFACT_NAME"
+LATEST_LINK="$DEPLOYMENTS_DIR/monad-testnet-latest.json"
+
+if [[ "$DRY_RUN" == true ]]; then
+    echo -e "${YELLOW}  DRY RUN — skipping artifact write${NC}"
+else
+    cat > "$ARTIFACT_PATH" <<ARTIFACT_EOF
+{
+  "network": "monad-testnet",
+  "chain_id": $CHAIN_ID,
+  "timestamp": "$TIMESTAMP",
+  "deployer": "$DEPLOYER_ADDRESS",
+  "contracts": {
+    "ZKVerifier": "${ZK_VERIFIER:-}",
+    "VaultImplementation": "${VAULT_IMPL:-}",
+    "PMImplementation": "${PM_IMPL:-}",
+    "PrivacyVault": "${PRIVACY_VAULT:-}",
+    "PositionManager": "${POSITION_MANAGER:-}",
+    "Relayer": "${RELAYER:-}",
+    "MorphoAdapter": "${MORPHO_ADAPTER:-}",
+    "TimelockController": "${TIMELOCK:-}",
+    "LiquidationKeyRegistry": "${LIQ_KEY_REG:-}",
+    "ViewKeyRegistry": "${VIEW_KEY_REG:-}"
+  }
+}
+ARTIFACT_EOF
+
+    # Create/update symlink to latest
+    ln -sf "$ARTIFACT_NAME" "$LATEST_LINK"
+
+    echo -e "${GREEN}  Artifact written: $ARTIFACT_PATH${NC}"
+    echo "  Symlink: $LATEST_LINK -> $ARTIFACT_NAME"
+fi
+
+echo ""
+echo -e "${GREEN}=== Deployment complete ===${NC}"
+echo ""
+echo "Next steps:"
+echo "  1. Run health check:  ./scripts/healthcheck-testnet.sh"
+echo "  2. Start services:    ./scripts/start-testnet-services.sh"
+echo "  3. Run E2E tests:     cd tests && poetry run pytest testnet/ -v"

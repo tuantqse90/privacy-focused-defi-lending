@@ -4,6 +4,7 @@ import asyncio
 
 import structlog
 from sqlalchemy import select
+from web3 import Web3
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from src.merkle.tree import IncrementalMerkleTree
@@ -118,11 +119,26 @@ class IndexerService:
                     protocol_id=event.get("protocol_id"),
                 ))
 
-            # Process encrypted note data events
+            # Process encrypted note data events (full on-chain blobs)
             for event in encrypted_note_events:
+                data_hash = "0x" + Web3.keccak(event["encrypted_data"]).hex()
                 session.add(EncryptedNote(
                     commitment=event["commitment"],
                     encrypted_data=event["encrypted_data"],
+                    data_hash=data_hash,
+                    storage_mode="onchain",
+                    block_number=event["block_number"],
+                    tx_hash=event["tx_hash"],
+                ))
+
+            # Process encrypted note hash events (hash-only / off-chain mode)
+            encrypted_hash_events = self.event_listener.fetch_encrypted_note_hash_events(from_block, to_block)
+            for event in encrypted_hash_events:
+                session.add(EncryptedNote(
+                    commitment=event["commitment"],
+                    encrypted_data=None,
+                    data_hash=event["data_hash"],
+                    storage_mode="offchain",
                     block_number=event["block_number"],
                     tx_hash=event["tx_hash"],
                 ))
@@ -169,8 +185,8 @@ class IndexerService:
 
         total = (
             len(leaf_events) + len(nullifier_events) + len(protocol_events)
-            + len(encrypted_note_events) + len(vk_registered) + len(vk_revoked)
-            + len(vk_delegated)
+            + len(encrypted_note_events) + len(encrypted_hash_events)
+            + len(vk_registered) + len(vk_revoked) + len(vk_delegated)
         )
         if total > 0:
             logger.info(
@@ -181,6 +197,7 @@ class IndexerService:
                 nullifiers=len(nullifier_events),
                 protocol_events=len(protocol_events),
                 encrypted_notes=len(encrypted_note_events),
+                encrypted_note_hashes=len(encrypted_hash_events),
                 view_key_registrations=len(vk_registered),
                 view_key_revocations=len(vk_revoked),
                 view_key_delegations=len(vk_delegated),

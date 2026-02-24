@@ -101,6 +101,7 @@ contract GasBenchmark is Test {
         pis[3] = bytes32(DEPOSIT_AMOUNT / 4); // amount
         pis[4] = bytes32(uint256(uint160(recipient))); // recipient
         pis[5] = bytes32(PROTOCOL_ID); // protocol
+        pis[6] = bytes32(uint256(uint160(address(token)))); // borrow asset
         return pis;
     }
 
@@ -126,6 +127,7 @@ contract GasBenchmark is Test {
         pis[3] = bytes32(amount); // amount
         pis[4] = bytes32(uint256(uint160(recipient))); // recipient
         pis[5] = bytes32(PROTOCOL_ID); // protocol
+        pis[6] = bytes32(uint256(uint160(address(token)))); // withdraw asset
         return pis;
     }
 
@@ -142,6 +144,8 @@ contract GasBenchmark is Test {
         pis[4] = bytes32(DEPOSIT_AMOUNT / 2); // debt
         pis[5] = bytes32(PROTOCOL_ID); // protocol
         pis[6] = bytes32(uint256(uint160(recipient))); // liquidator
+        pis[7] = bytes32(uint256(uint160(address(token)))); // collateral asset
+        pis[8] = bytes32(uint256(uint160(address(token)))); // debt asset
         return pis;
     }
 

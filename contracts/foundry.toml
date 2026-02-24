@@ -17,6 +17,14 @@ depth = 15
 
 gas_reports = ["PrivacyVaultUpgradeable", "PositionManagerUpgradeable", "PoseidonT3"]
 
+[rpc_endpoints]
+monad_testnet = "${MONAD_RPC_URL}"
+monad_mainnet = "${MONAD_MAINNET_RPC_URL}"
+anvil = "http://127.0.0.1:8545"
+
+[etherscan]
+monad_testnet = { key = "${MONAD_EXPLORER_API_KEY}", url = "https://explorer.monad.xyz/api" }
+
 [fmt]
 line_length = 120
 tab_width = 4

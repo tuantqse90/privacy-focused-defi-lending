@@ -65,6 +65,8 @@ export interface OperationResult {
   nullifiedCommitment?: `0x${string}`;
   /** ECIES-encrypted position metadata (hex-encoded, if liquidation public key was configured). */
   encryptedData?: `0x${string}`;
+  /** keccak256 hash of encryptedData (set when encryptedDataMode is 'offchain'). */
+  encryptedDataHash?: `0x${string}`;
   /** View-key-encrypted position metadata (hex-encoded, if view key seed was configured). */
   viewKeyEncryptedData?: `0x${string}`;
 }

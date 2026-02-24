@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity ^0.8.22;
 
 import "forge-std/Test.sol";
 import "../../src/PrivacyVault.sol";
@@ -196,17 +196,19 @@ contract PrivacyVaultTest is Test {
         _doDeposit();
 
         bytes memory proof = hex"1234";
-        bytes32[] memory publicInputs = new bytes32[](6);
+        bytes32[] memory publicInputs = new bytes32[](7);
         publicInputs[0] = bytes32(uint256(1));                          // merkleRoot
         publicInputs[1] = bytes32(uint256(0xDEAD));                     // nullifier
         publicInputs[2] = bytes32(uint256(0xBEEF));                     // newCommitment
         publicInputs[3] = bytes32(uint256(1e18));                       // borrowAmount
         publicInputs[4] = bytes32(uint256(uint160(address(0x1234))));   // recipientAddress
         publicInputs[5] = bytes32(uint256(PROTOCOL_ID));                // protocolId
+        publicInputs[6] = bytes32(uint256(uint160(address(token))));    // borrowAsset
 
         vault.borrow(proof, publicInputs);
 
         assertEq(mockAdapter.borrowCallCount(), 1, "Adapter borrow should be called once");
+        assertEq(mockAdapter.lastBorrowAsset(), address(token), "Borrow asset should be token");
         assertTrue(mockPM.nullifiers(bytes32(uint256(0xDEAD))), "Nullifier should be marked as used");
         assertEq(mockPM.nextIndex(), 2, "PositionManager should have 2 leaves (deposit + borrow)");
     }
@@ -215,13 +217,14 @@ contract PrivacyVaultTest is Test {
         _doDeposit();
 
         bytes memory proof = hex"1234";
-        bytes32[] memory publicInputs = new bytes32[](6);
+        bytes32[] memory publicInputs = new bytes32[](7);
         publicInputs[0] = bytes32(uint256(1));                          // merkleRoot
         publicInputs[1] = bytes32(uint256(0xDEAD));                     // nullifier (same for both)
         publicInputs[2] = bytes32(uint256(0xBEEF));                     // newCommitment
         publicInputs[3] = bytes32(uint256(1e18));                       // borrowAmount
         publicInputs[4] = bytes32(uint256(uint160(address(0x1234))));   // recipientAddress
         publicInputs[5] = bytes32(uint256(PROTOCOL_ID));                // protocolId
+        publicInputs[6] = bytes32(uint256(uint160(address(token))));    // borrowAsset
 
         // First borrow succeeds
         vault.borrow(proof, publicInputs);
@@ -372,17 +375,19 @@ contract PrivacyVaultTest is Test {
         _doDeposit();
 
         bytes memory proof = hex"1234";
-        bytes32[] memory publicInputs = new bytes32[](6);
+        bytes32[] memory publicInputs = new bytes32[](7);
         publicInputs[0] = bytes32(uint256(1));                          // merkleRoot
         publicInputs[1] = bytes32(uint256(0xEE));                       // nullifier
         publicInputs[2] = bytes32(uint256(0xFF));                       // newCommitment (non-zero = partial)
         publicInputs[3] = bytes32(uint256(0.5 ether));                  // withdrawAmount
         publicInputs[4] = bytes32(uint256(uint160(address(0x1234))));   // recipient
         publicInputs[5] = bytes32(uint256(PROTOCOL_ID));                // protocolId
+        publicInputs[6] = bytes32(uint256(uint160(address(token))));    // withdrawAsset
 
         vault.withdraw(proof, publicInputs);
 
         assertEq(mockAdapter.withdrawCallCount(), 1, "Adapter withdraw should be called once");
+        assertEq(mockAdapter.lastWithdrawAsset(), address(token), "Withdraw asset should be token");
         assertTrue(mockPM.nullifiers(bytes32(uint256(0xEE))), "Nullifier should be marked as used");
         // Partial withdrawal: new commitment inserted
         assertEq(mockPM.nextIndex(), 2, "PositionManager should have 2 leaves (deposit + withdraw)");
@@ -392,13 +397,14 @@ contract PrivacyVaultTest is Test {
         _doDeposit();
 
         bytes memory proof = hex"1234";
-        bytes32[] memory publicInputs = new bytes32[](6);
+        bytes32[] memory publicInputs = new bytes32[](7);
         publicInputs[0] = bytes32(uint256(1));                          // merkleRoot
         publicInputs[1] = bytes32(uint256(0x1111));                     // nullifier
         publicInputs[2] = bytes32(uint256(0));                          // newCommitment = 0 (full withdrawal)
         publicInputs[3] = bytes32(uint256(1 ether));                    // withdrawAmount
         publicInputs[4] = bytes32(uint256(uint160(address(0x1234))));   // recipient
         publicInputs[5] = bytes32(uint256(PROTOCOL_ID));                // protocolId
+        publicInputs[6] = bytes32(uint256(uint160(address(token))));    // withdrawAsset
 
         vault.withdraw(proof, publicInputs);
 
@@ -413,13 +419,14 @@ contract PrivacyVaultTest is Test {
         vault.pause();
 
         bytes memory proof = hex"1234";
-        bytes32[] memory publicInputs = new bytes32[](6);
+        bytes32[] memory publicInputs = new bytes32[](7);
         publicInputs[0] = bytes32(uint256(1));
         publicInputs[1] = bytes32(uint256(0xEE));
         publicInputs[2] = bytes32(uint256(0xFF));
         publicInputs[3] = bytes32(uint256(0.5 ether));
         publicInputs[4] = bytes32(uint256(uint160(address(0x1234))));
         publicInputs[5] = bytes32(uint256(PROTOCOL_ID));
+        publicInputs[6] = bytes32(uint256(uint160(address(token))));
 
         vm.expectRevert(Pausable.EnforcedPause.selector);
         vault.withdraw(proof, publicInputs);
@@ -433,7 +440,7 @@ contract PrivacyVaultTest is Test {
         _doDeposit();
 
         bytes memory proof = hex"1234";
-        bytes32[] memory publicInputs = new bytes32[](7);
+        bytes32[] memory publicInputs = new bytes32[](9);
         publicInputs[0] = bytes32(uint256(1));                          // merkleRoot
         publicInputs[1] = bytes32(uint256(0x2222));                     // nullifier
         publicInputs[2] = bytes32(uint256(0x3333));                     // newCommitment (residual note)
@@ -441,10 +448,14 @@ contract PrivacyVaultTest is Test {
         publicInputs[4] = bytes32(uint256(0.3 ether));                  // liquidatedDebt
         publicInputs[5] = bytes32(uint256(PROTOCOL_ID));                // protocolId
         publicInputs[6] = bytes32(uint256(uint160(address(0x5678))));   // liquidatorAddress
+        publicInputs[7] = bytes32(uint256(uint160(address(token))));    // collateralAsset
+        publicInputs[8] = bytes32(uint256(uint160(address(token))));    // debtAsset
 
         vault.liquidate(proof, publicInputs);
 
         assertEq(mockAdapter.liquidateCallCount(), 1, "Adapter liquidate should be called once");
+        assertEq(mockAdapter.lastLiquidateCollateralAsset(), address(token), "Collateral asset should be token");
+        assertEq(mockAdapter.lastLiquidateDebtAsset(), address(token), "Debt asset should be token");
         assertTrue(mockPM.nullifiers(bytes32(uint256(0x2222))), "Nullifier should be marked as used");
         assertEq(mockPM.nextIndex(), 2, "PositionManager should have 2 leaves (deposit + residual)");
     }
@@ -455,7 +466,7 @@ contract PrivacyVaultTest is Test {
         bytes32 residualCommitment = bytes32(uint256(0x4444));
 
         bytes memory proof = hex"1234";
-        bytes32[] memory publicInputs = new bytes32[](7);
+        bytes32[] memory publicInputs = new bytes32[](9);
         publicInputs[0] = bytes32(uint256(1));
         publicInputs[1] = bytes32(uint256(0x5555));
         publicInputs[2] = residualCommitment;
@@ -463,6 +474,8 @@ contract PrivacyVaultTest is Test {
         publicInputs[4] = bytes32(uint256(0.3 ether));
         publicInputs[5] = bytes32(uint256(PROTOCOL_ID));
         publicInputs[6] = bytes32(uint256(uint160(address(0x5678))));
+        publicInputs[7] = bytes32(uint256(uint160(address(token))));
+        publicInputs[8] = bytes32(uint256(uint160(address(token))));
 
         vm.expectEmit(true, false, false, true, address(vault));
         emit NoteCreated(residualCommitment, 1);
@@ -481,7 +494,7 @@ contract PrivacyVaultTest is Test {
         vault.pause();
 
         bytes memory proof = hex"1234";
-        bytes32[] memory publicInputs = new bytes32[](7);
+        bytes32[] memory publicInputs = new bytes32[](9);
         publicInputs[0] = bytes32(uint256(1));
         publicInputs[1] = bytes32(uint256(0x2222));
         publicInputs[2] = bytes32(uint256(0x3333));
@@ -489,6 +502,8 @@ contract PrivacyVaultTest is Test {
         publicInputs[4] = bytes32(uint256(0.3 ether));
         publicInputs[5] = bytes32(uint256(PROTOCOL_ID));
         publicInputs[6] = bytes32(uint256(uint160(address(0x5678))));
+        publicInputs[7] = bytes32(uint256(uint160(address(token))));
+        publicInputs[8] = bytes32(uint256(uint160(address(token))));
 
         vm.expectRevert(Pausable.EnforcedPause.selector);
         vault.liquidate(proof, publicInputs);
@@ -555,13 +570,14 @@ contract PrivacyVaultTest is Test {
         _doDeposit();
 
         bytes memory proof = hex"1234";
-        bytes32[] memory publicInputs = new bytes32[](6);
+        bytes32[] memory publicInputs = new bytes32[](7);
         publicInputs[0] = bytes32(uint256(1));                          // merkleRoot
         publicInputs[1] = bytes32(uint256(0xAAAA));                     // nullifier
         publicInputs[2] = bytes32(uint256(0xBBBB));                     // newCommitment
         publicInputs[3] = bytes32(uint256(1e18));                       // borrowAmount
         publicInputs[4] = bytes32(uint256(uint160(address(0x1234))));   // recipientAddress
         publicInputs[5] = bytes32(uint256(PROTOCOL_ID));                // protocolId
+        publicInputs[6] = bytes32(uint256(uint160(address(token))));    // borrowAsset
 
         bytes memory encData = hex"cafebabe";
 

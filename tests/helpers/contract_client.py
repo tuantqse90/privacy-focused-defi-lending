@@ -236,6 +236,39 @@ VAULT_ABI = [
             {"name": "allowed", "type": "bool", "indexed": False},
         ],
     },
+    # EncryptedNoteDataHash event (hash-only mode)
+    {
+        "type": "event",
+        "name": "EncryptedNoteDataHash",
+        "inputs": [
+            {"name": "commitment", "type": "bytes32", "indexed": True},
+            {"name": "dataHash", "type": "bytes32", "indexed": False},
+        ],
+    },
+    # EncryptedDataModeUpdated event
+    {
+        "type": "event",
+        "name": "EncryptedDataModeUpdated",
+        "inputs": [
+            {"name": "mode", "type": "uint8", "indexed": False},
+        ],
+    },
+    # setEncryptedDataMode function
+    {
+        "type": "function",
+        "name": "setEncryptedDataMode",
+        "inputs": [{"name": "_mode", "type": "uint8"}],
+        "outputs": [],
+        "stateMutability": "nonpayable",
+    },
+    # encryptedDataMode getter
+    {
+        "type": "function",
+        "name": "encryptedDataMode",
+        "inputs": [],
+        "outputs": [{"name": "", "type": "uint8"}],
+        "stateMutability": "view",
+    },
     # Errors
     {"type": "error", "name": "InvalidProof", "inputs": []},
     {"type": "error", "name": "NullifierAlreadyUsed", "inputs": []},
@@ -243,6 +276,7 @@ VAULT_ABI = [
     {"type": "error", "name": "UnsupportedProtocol", "inputs": []},
     {"type": "error", "name": "InvalidDenomination", "inputs": []},
     {"type": "error", "name": "ZeroDenomination", "inputs": []},
+    {"type": "error", "name": "InvalidMode", "inputs": []},
 ]
 
 LIQUIDATION_KEY_REGISTRY_ABI = [
@@ -639,6 +673,24 @@ class VaultClient:
 
     def get_deposit_count(self, asset: str, amount: int) -> int:
         return self.contract.functions.depositCount(asset, amount).call()
+
+    def set_encrypted_data_mode(
+        self, mode: int, sender: str, sender_key: str
+    ) -> dict:
+        tx = self.contract.functions.setEncryptedDataMode(mode).build_transaction(
+            {
+                "from": sender,
+                "nonce": self.w3.eth.get_transaction_count(sender),
+                "gas": 200_000,
+                "gasPrice": self.w3.eth.gas_price,
+            }
+        )
+        signed = self.w3.eth.account.sign_transaction(tx, sender_key)
+        tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
+        return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
+
+    def get_encrypted_data_mode(self) -> int:
+        return self.contract.functions.encryptedDataMode().call()
 
     def deposit_with_encrypted_data(
         self,

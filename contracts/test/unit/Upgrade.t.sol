@@ -161,13 +161,14 @@ contract UpgradeTest is Test {
 
         // Mark a nullifier (via vault) — use actual Merkle root
         bytes memory proof = hex"1234";
-        bytes32[] memory publicInputs = new bytes32[](6);
+        bytes32[] memory publicInputs = new bytes32[](7);
         publicInputs[0] = merkleRoot; // Use the real root
         publicInputs[1] = bytes32(uint256(0xDEAD)); // nullifier
         publicInputs[2] = bytes32(uint256(0xBEEF)); // newCommitment
         publicInputs[3] = bytes32(uint256(1e18)); // borrowAmount
         publicInputs[4] = bytes32(uint256(uint160(address(0x1234)))); // recipient
         publicInputs[5] = bytes32(uint256(PROTOCOL_ID)); // protocolId
+        publicInputs[6] = bytes32(uint256(uint160(address(token)))); // borrowAsset
         vault.borrow(proof, publicInputs);
 
         bytes32 rootAfterBorrow = pm.currentRoot();
@@ -282,13 +283,14 @@ contract UpgradeTest is Test {
         _doDeposit(keccak256("deposit_for_nullifier_test"));
 
         bytes memory proof = hex"1234";
-        bytes32[] memory publicInputs = new bytes32[](6);
+        bytes32[] memory publicInputs = new bytes32[](7);
         publicInputs[0] = pm.currentRoot(); // Use real root
         publicInputs[1] = bytes32(uint256(0xAAAA)); // nullifier
         publicInputs[2] = bytes32(uint256(0xBBBB)); // newCommitment
         publicInputs[3] = bytes32(uint256(1e18));
         publicInputs[4] = bytes32(uint256(uint160(address(0x1234))));
         publicInputs[5] = bytes32(uint256(PROTOCOL_ID));
+        publicInputs[6] = bytes32(uint256(uint160(address(token)))); // borrowAsset
 
         vault.borrow(proof, publicInputs);
         assertTrue(pm.isNullified(bytes32(uint256(0xAAAA))));

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity ^0.8.22;
 
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
@@ -58,6 +58,13 @@ contract PrivacyVault is ReentrancyGuard, Pausable, Ownable {
     uint256 internal constant PI_LIQ_DEBT = 4;
     uint256 internal constant PI_LIQ_PROTOCOL = 5;
     uint256 internal constant PI_LIQ_LIQUIDATOR = 6;
+    uint256 internal constant PI_BORROW_ASSET = 6;
+    uint256 internal constant PI_WITHDRAW_ASSET = 6;
+    uint256 internal constant PI_LIQ_COLLATERAL_ASSET = 7;
+    uint256 internal constant PI_LIQ_DEBT_ASSET = 8;
+
+    /// @notice Maximum protocol fee in basis points (10%).
+    uint256 public constant MAX_PROTOCOL_FEE_BPS = 1000;
 
     // ──────────────────────────────────────────────────────────────────────────
     // Errors
@@ -80,6 +87,12 @@ contract PrivacyVault is ReentrancyGuard, Pausable, Ownable {
 
     /// @notice Thrown when a zero denomination amount is provided to setAllowedDenomination(s).
     error ZeroDenomination();
+
+    /// @notice Thrown when an invalid encrypted data mode is provided.
+    error InvalidMode();
+
+    /// @notice Thrown when the protocol fee exceeds the maximum allowed (10%).
+    error FeeTooHigh();
 
     /// @notice Thrown when the relayer fee encoded in the proof is insufficient.
     error InsufficientRelayerFee();
@@ -138,10 +151,23 @@ contract PrivacyVault is ReentrancyGuard, Pausable, Ownable {
     /// @param adapter The adapter contract address.
     event AdapterRegistered(uint256 indexed protocolId, address adapter);
 
+    /// @notice Emitted when a lending adapter is removed.
+    /// @param protocolId The protocol identifier that was removed.
+    event AdapterRemoved(uint256 indexed protocolId);
+
     /// @notice Emitted when encrypted note metadata is attached to a commitment.
     /// @param commitment The note commitment this encrypted data is associated with.
     /// @param encryptedData The ECIES-encrypted position metadata blob.
     event EncryptedNoteData(bytes32 indexed commitment, bytes encryptedData);
+
+    /// @notice Emitted when only the hash of encrypted note data is stored on-chain.
+    /// @param commitment The note commitment this hash is associated with.
+    /// @param dataHash The keccak256 hash of the encrypted data blob.
+    event EncryptedNoteDataHash(bytes32 indexed commitment, bytes32 dataHash);
+
+    /// @notice Emitted when the encrypted data storage mode is updated.
+    /// @param mode The new mode (0 = full on-chain, 1 = hash-only).
+    event EncryptedDataModeUpdated(uint8 mode);
 
     /// @notice Emitted when a denomination is allowed or disallowed for an asset.
     /// @param asset The ERC-20 token address.
@@ -178,6 +204,9 @@ contract PrivacyVault is ReentrancyGuard, Pausable, Ownable {
 
     /// @notice Count of deposits per asset per denomination, for anonymity set metrics.
     mapping(address => mapping(uint256 => uint256)) public depositCount;
+
+    /// @notice Encrypted data storage mode: 0 = full on-chain (default), 1 = hash-only.
+    uint8 public encryptedDataMode;
 
     /// @notice Protocol fee in basis points (1 bp = 0.01%).
     uint256 public protocolFeeBps;
@@ -346,6 +375,15 @@ contract PrivacyVault is ReentrancyGuard, Pausable, Ownable {
         emit AdapterRegistered(protocolId, adapter);
     }
 
+    /// @notice Removes a previously registered lending protocol adapter.
+    /// @param protocolId The unique identifier of the protocol adapter to remove.
+    function removeAdapter(uint256 protocolId) external onlyOwner {
+        if (address(adapters[protocolId]) == address(0)) revert UnsupportedProtocol();
+        delete adapters[protocolId];
+        adapterCount--;
+        emit AdapterRemoved(protocolId);
+    }
+
     /// @notice Sets whether a specific denomination is allowed for deposits of an asset.
     /// @dev Only callable by the contract owner. Fixed denominations enforce the anonymity set.
     /// @param asset The ERC-20 token address.
@@ -372,11 +410,20 @@ contract PrivacyVault is ReentrancyGuard, Pausable, Ownable {
 
     /// @notice Configures the protocol fee and fee recipient.
     /// @dev Only callable by the contract owner.
-    /// @param feeBps The fee in basis points (e.g., 30 = 0.30%).
+    /// @param feeBps The fee in basis points (max 1000 = 10%).
     /// @param _feeRecipient The address that receives collected fees.
     function setProtocolFee(uint256 feeBps, address _feeRecipient) external onlyOwner {
+        if (feeBps > MAX_PROTOCOL_FEE_BPS) revert FeeTooHigh();
         protocolFeeBps = feeBps;
         feeRecipient = _feeRecipient;
+    }
+
+    /// @notice Sets the encrypted data storage mode.
+    /// @param _mode 0 = full on-chain (default), 1 = hash-only (off-chain blob).
+    function setEncryptedDataMode(uint8 _mode) external onlyOwner {
+        if (_mode > 1) revert InvalidMode();
+        encryptedDataMode = _mode;
+        emit EncryptedDataModeUpdated(_mode);
     }
 
     /// @notice Pauses all deposit, borrow, repay, withdraw, and liquidate operations.
@@ -422,9 +469,7 @@ contract PrivacyVault is ReentrancyGuard, Pausable, Ownable {
 
         emit NoteCreated(commitment, leafIndex);
         emit Deposit(commitment, asset, protocolId);
-        if (encryptedData.length > 0) {
-            emit EncryptedNoteData(commitment, encryptedData);
-        }
+        _emitEncryptedData(commitment, encryptedData);
     }
 
     function _executeBorrow(
@@ -439,6 +484,7 @@ contract PrivacyVault is ReentrancyGuard, Pausable, Ownable {
         uint256 borrowAmount = uint256(publicInputs[PI_BORROW_AMOUNT]);
         address recipient = address(uint160(uint256(publicInputs[PI_BORROW_RECIPIENT])));
         uint256 protocolId = uint256(publicInputs[PI_BORROW_PROTOCOL]);
+        address borrowAsset = address(uint160(uint256(publicInputs[PI_BORROW_ASSET])));
 
         // Checks
         if (!positionManager.isKnownRoot(merkleRoot)) revert MerkleRootNotRecent();
@@ -450,14 +496,12 @@ contract PrivacyVault is ReentrancyGuard, Pausable, Ownable {
         uint256 leafIndex = positionManager.insertLeaf(newCommitment);
 
         // Interactions
-        adapters[protocolId].borrow(address(0), borrowAmount, recipient);
+        adapters[protocolId].borrow(borrowAsset, borrowAmount, recipient);
 
         emit NoteNullified(nullifier);
         emit NoteCreated(newCommitment, leafIndex);
         emit Borrow(nullifier, newCommitment, protocolId);
-        if (encryptedData.length > 0) {
-            emit EncryptedNoteData(newCommitment, encryptedData);
-        }
+        _emitEncryptedData(newCommitment, encryptedData);
     }
 
     function _executeRepay(
@@ -490,9 +534,7 @@ contract PrivacyVault is ReentrancyGuard, Pausable, Ownable {
         emit NoteNullified(nullifier);
         emit NoteCreated(newCommitment, leafIndex);
         emit Repay(nullifier, newCommitment, protocolId);
-        if (encryptedData.length > 0) {
-            emit EncryptedNoteData(newCommitment, encryptedData);
-        }
+        _emitEncryptedData(newCommitment, encryptedData);
     }
 
     function _executeWithdraw(
@@ -507,6 +549,7 @@ contract PrivacyVault is ReentrancyGuard, Pausable, Ownable {
         uint256 withdrawAmount = uint256(publicInputs[PI_WITHDRAW_AMOUNT]);
         address recipient = address(uint160(uint256(publicInputs[PI_WITHDRAW_RECIPIENT])));
         uint256 protocolId = uint256(publicInputs[PI_WITHDRAW_PROTOCOL]);
+        address withdrawAsset = address(uint160(uint256(publicInputs[PI_WITHDRAW_ASSET])));
 
         // Checks
         if (!positionManager.isKnownRoot(merkleRoot)) revert MerkleRootNotRecent();
@@ -523,15 +566,18 @@ contract PrivacyVault is ReentrancyGuard, Pausable, Ownable {
         }
 
         // Interactions
-        adapters[protocolId].withdraw(address(0), withdrawAmount, recipient);
+        adapters[protocolId].withdraw(withdrawAsset, withdrawAmount, recipient);
 
         emit NoteNullified(nullifier);
         emit Withdrawal(nullifier, newCommitment, protocolId);
-        if (encryptedData.length > 0 && newCommitment != bytes32(0)) {
-            emit EncryptedNoteData(newCommitment, encryptedData);
+        if (newCommitment != bytes32(0)) {
+            _emitEncryptedData(newCommitment, encryptedData);
         }
     }
 
+    /// @dev Liquidation bonus transfer to `liquidator` is a known TODO — collateralSeized and
+    ///      liquidatedCollateral are read but not yet routed. This will be implemented alongside
+    ///      the multi-collateral feature (TODO-7).
     function _executeLiquidate(
         bytes calldata proof,
         bytes32[] calldata publicInputs,
@@ -545,6 +591,8 @@ contract PrivacyVault is ReentrancyGuard, Pausable, Ownable {
         uint256 liquidatedDebt = uint256(publicInputs[PI_LIQ_DEBT]);
         uint256 protocolId = uint256(publicInputs[PI_LIQ_PROTOCOL]);
         address liquidator = address(uint160(uint256(publicInputs[PI_LIQ_LIQUIDATOR])));
+        address collateralAsset = address(uint160(uint256(publicInputs[PI_LIQ_COLLATERAL_ASSET])));
+        address debtAsset = address(uint160(uint256(publicInputs[PI_LIQ_DEBT_ASSET])));
 
         // Checks
         if (!positionManager.isKnownRoot(merkleRoot)) revert MerkleRootNotRecent();
@@ -557,8 +605,8 @@ contract PrivacyVault is ReentrancyGuard, Pausable, Ownable {
 
         // Interactions — execute liquidation on the lending protocol
         uint256 collateralSeized = adapters[protocolId].liquidate(
-            address(0),
-            address(0),
+            collateralAsset,
+            debtAsset,
             liquidatedDebt,
             address(this)
         );
@@ -571,8 +619,22 @@ contract PrivacyVault is ReentrancyGuard, Pausable, Ownable {
         emit NoteNullified(nullifier);
         emit NoteCreated(newCommitment, leafIndex);
         emit Liquidation(nullifier, newCommitment, protocolId);
+        _emitEncryptedData(newCommitment, encryptedData);
+    }
+
+    // ──────────────────────────────────────────────────────────────────────────
+    // Internal — Encrypted Data Emission
+    // ──────────────────────────────────────────────────────────────────────────
+
+    /// @notice Emits encrypted note data using the configured storage mode.
+    /// @dev In mode 0 (default), emits the full blob on-chain. In mode 1, emits only the keccak256 hash.
+    function _emitEncryptedData(bytes32 commitment, bytes memory encryptedData) internal {
         if (encryptedData.length > 0) {
-            emit EncryptedNoteData(newCommitment, encryptedData);
+            if (encryptedDataMode == 0) {
+                emit EncryptedNoteData(commitment, encryptedData);
+            } else {
+                emit EncryptedNoteDataHash(commitment, keccak256(encryptedData));
+            }
         }
     }
 

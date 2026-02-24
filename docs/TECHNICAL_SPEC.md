@@ -1773,7 +1773,29 @@ const encrypted = eciesEncrypt(liquidationPublicKey, JSON.stringify(positionData
 // Only the liquidation key holder can decrypt it
 ```
 
-> **TODO:** Define whether encrypted position data is stored on-chain (in event logs) or off-chain (posted to a shared data layer like EthStorage or IPFS). On-chain is simpler but more expensive; off-chain requires additional availability guarantees.
+#### Position Data Storage: Hybrid On-chain/Off-chain (TODO-3)
+
+**Decision: Dual-mode approach — full on-chain by default, hash-only opt-in.**
+
+Encrypted position data (~285 bytes ECIES blob) is emitted in events for the liquidation bot to discover positions. Two storage modes are supported:
+
+| Mode | Value | Event | On-chain Cost | Off-chain Requirement |
+|------|-------|-------|---------------|----------------------|
+| Full on-chain (default) | `encryptedDataMode = 0` | `EncryptedNoteData(commitment, encryptedData)` | ~1.2K gas per blob | None |
+| Hash-only | `encryptedDataMode = 1` | `EncryptedNoteDataHash(commitment, keccak256(encryptedData))` | ~200 gas (32-byte hash) | Blob submitted to indexer REST API |
+
+**Gas analysis:** Calldata cost for the ECIES blob (~285 bytes × 16 gas/nonzero byte ≈ 4,560 gas) is <0.2% of total per-transaction gas (dominated by Poseidon Merkle insertion at ~2.84M gas through UUPS proxy). Full on-chain storage is fine for most deployments.
+
+**When to switch to hash-only mode:**
+- High-volume production with millions of notes where calldata cost accumulates
+- Deployments optimizing for minimum gas per transaction
+- Systems with reliable off-chain data availability (indexer + redundant storage)
+
+**Hash verification:** The indexer REST endpoint (`POST /api/v1/encrypted-notes`) accepts off-chain blob submissions and verifies `keccak256(submitted_blob) == on_chain_hash` before storing. This ensures the off-chain data is authentic and hasn't been tampered with.
+
+**Admin control:** The mode is set by the vault owner via `setEncryptedDataMode(uint8 mode)`. Mode 0 is the default. Invalid modes (>1) revert with `InvalidMode()`.
+
+**Backward compatibility:** Mode 0 behavior is identical to the original implementation. The `_emitEncryptedData()` internal helper is used by all 5 operations (deposit, borrow, repay, withdraw, liquidate), ensuring consistent behavior across the protocol.
 
 ---
 

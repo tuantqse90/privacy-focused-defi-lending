@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity ^0.8.22;
 
 import {IPositionManager} from "./interfaces/IPositionManager.sol";
 import {PoseidonT3} from "./PoseidonT3.sol";

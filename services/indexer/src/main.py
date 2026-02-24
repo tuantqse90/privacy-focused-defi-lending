@@ -4,13 +4,18 @@ import asyncio
 from contextlib import asynccontextmanager
 
 import structlog
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+from prometheus_client import make_asgi_app
+from sqlalchemy import select
 from strawberry.fastapi import GraphQLRouter
 from web3 import Web3
 
 from src.config import settings
 from src.database import async_session, engine
+from src.middleware.metrics import MetricsMiddleware
 from src.models.base import Base
+from src.models.encrypted_note import EncryptedNote
 from src.resolvers.schema import create_schema
 from src.services.event_listener import EventListener
 from src.services.indexer_service import IndexerService
@@ -80,7 +85,61 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# Middleware
+app.add_middleware(MetricsMiddleware)
+
+# Mount Prometheus metrics endpoint
+metrics_app = make_asgi_app()
+app.mount("/metrics", metrics_app)
+
 
 @app.get("/health")
 async def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+class EncryptedNoteSubmission(BaseModel):
+    """Request body for submitting off-chain encrypted note data."""
+    commitment: str
+    encrypted_data: str  # hex-encoded bytes (0x-prefixed)
+
+
+@app.post("/api/v1/encrypted-notes")
+async def submit_encrypted_note(body: EncryptedNoteSubmission) -> dict[str, str]:
+    """Submit off-chain encrypted note data for a hash-only (mode 1) commitment.
+
+    Verifies keccak256(encrypted_data) == stored data_hash before storing.
+    """
+    # Decode hex-encoded encrypted data
+    try:
+        raw_data = bytes.fromhex(body.encrypted_data.removeprefix("0x"))
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid hex-encoded encrypted_data")
+
+    async with async_session() as session:
+        result = await session.execute(
+            select(EncryptedNote).where(EncryptedNote.commitment == body.commitment)
+        )
+        note = result.scalar_one_or_none()
+
+        if note is None:
+            raise HTTPException(status_code=404, detail="Commitment not found")
+
+        if note.encrypted_data is not None:
+            raise HTTPException(status_code=409, detail="Encrypted data already stored")
+
+        if note.data_hash is None:
+            raise HTTPException(status_code=400, detail="No data hash stored for this commitment")
+
+        # Verify hash
+        computed_hash = "0x" + Web3.keccak(raw_data).hex()
+        if computed_hash != note.data_hash:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Hash mismatch: computed {computed_hash}, expected {note.data_hash}",
+            )
+
+        note.encrypted_data = raw_data
+        await session.commit()
+
+    return {"status": "ok", "commitment": body.commitment}

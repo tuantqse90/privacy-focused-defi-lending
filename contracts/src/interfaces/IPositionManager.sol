@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity ^0.8.22;
 
 /// @title IPositionManager
 /// @notice Interface for the incremental Merkle tree that tracks note commitments and nullifiers.

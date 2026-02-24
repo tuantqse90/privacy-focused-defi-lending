@@ -54,6 +54,12 @@ services:
         condition: service_healthy
       anvil:
         condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 10s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
 
   relayer:
     build:
@@ -72,11 +78,19 @@ services:
       RELAYER_FEE_MULTIPLIER: "1.2"
       RELAYER_RATE_LIMIT_REQUESTS: "60"
       RELAYER_RATE_LIMIT_WINDOW: "60"
+      RELAYER_SANCTIONS_MODE: "disabled"
+      RELAYER_CIRCUIT_BREAKER_ENABLED: "false"
     depends_on:
       redis:
         condition: service_healthy
       anvil:
         condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
 
   relayer-worker:
     build:
@@ -117,6 +131,12 @@ services:
         condition: service_started
       indexer:
         condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8002/health"]
+      interval: 10s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
 
 volumes:
   postgres_data:

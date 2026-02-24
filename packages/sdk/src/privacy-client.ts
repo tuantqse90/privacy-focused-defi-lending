@@ -33,6 +33,8 @@ import {
   ACTION_WITHDRAW,
   ECIESEncryptor,
   bytesToHex,
+  hexToBytes,
+  keccak256Raw,
   AssetClass,
   isValidDenomination,
   DENOMINATION_SETS,
@@ -168,10 +170,18 @@ export class PrivacyClient {
       );
     }
 
+    // Off-chain mode: submit encrypted data to indexer and return hash
+    let encryptedDataHash: `0x${string}` | undefined;
+    if (encryptedData && this.config.encryptedDataMode === 'offchain') {
+      encryptedDataHash = this.computeDataHash(encryptedData);
+      await this.submitEncryptedDataToIndexer(note.commitment, encryptedData);
+    }
+
     return {
       txHash: proofResult.proof, // Placeholder — in production, call VaultClient.deposit()
       newNote: note,
       encryptedData,
+      encryptedDataHash,
       viewKeyEncryptedData,
     };
   }
@@ -262,11 +272,18 @@ export class PrivacyClient {
       );
     }
 
+    let encryptedDataHash: `0x${string}` | undefined;
+    if (encryptedData && this.config.encryptedDataMode === 'offchain') {
+      encryptedDataHash = this.computeDataHash(encryptedData);
+      await this.submitEncryptedDataToIndexer(newNote.commitment, encryptedData);
+    }
+
     return {
       txHash: response.txHash as `0x${string}`,
       newNote,
       nullifiedCommitment: params.note.commitment,
       encryptedData,
+      encryptedDataHash,
       viewKeyEncryptedData,
     };
   }
@@ -353,11 +370,18 @@ export class PrivacyClient {
       );
     }
 
+    let encryptedDataHash: `0x${string}` | undefined;
+    if (encryptedData && this.config.encryptedDataMode === 'offchain') {
+      encryptedDataHash = this.computeDataHash(encryptedData);
+      await this.submitEncryptedDataToIndexer(newNote.commitment, encryptedData);
+    }
+
     return {
       txHash: response.txHash as `0x${string}`,
       newNote,
       nullifiedCommitment: params.note.commitment,
       encryptedData,
+      encryptedDataHash,
       viewKeyEncryptedData,
     };
   }
@@ -451,11 +475,18 @@ export class PrivacyClient {
       );
     }
 
+    let encryptedDataHash: `0x${string}` | undefined;
+    if (encryptedData && newNote && this.config.encryptedDataMode === 'offchain') {
+      encryptedDataHash = this.computeDataHash(encryptedData);
+      await this.submitEncryptedDataToIndexer(newNote.commitment, encryptedData);
+    }
+
     return {
       txHash: response.txHash as `0x${string}`,
       newNote,
       nullifiedCommitment: params.note.commitment,
       encryptedData,
+      encryptedDataHash,
       viewKeyEncryptedData,
     };
   }
@@ -524,6 +555,33 @@ export class PrivacyClient {
         this.noteManager.spendNote(note.commitment);
       }
     }
+  }
+
+  /** Submit encrypted data to the indexer (off-chain mode). */
+  private async submitEncryptedDataToIndexer(
+    commitment: `0x${string}`,
+    encryptedData: `0x${string}`,
+  ): Promise<void> {
+    if (!this.config.indexerUrl) {
+      throw new ConfigError('indexerUrl is required for offchain encrypted data submission');
+    }
+    // Derive the base URL (strip /graphql suffix if present)
+    const baseUrl = this.config.indexerUrl.replace(/\/graphql\/?$/, '');
+    const response = await fetch(`${baseUrl}/api/v1/encrypted-notes`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ commitment, encrypted_data: encryptedData }),
+    });
+    if (!response.ok) {
+      const text = await response.text();
+      throw new Error(`Failed to submit encrypted data to indexer: ${response.status} ${text}`);
+    }
+  }
+
+  /** Compute keccak256 hash of hex-encoded data. */
+  private computeDataHash(encryptedData: `0x${string}`): `0x${string}` {
+    const bytes = hexToBytes(encryptedData as `0x${string}`);
+    return keccak256Raw(bytes);
   }
 
   /** Get a Merkle path from the indexer. */

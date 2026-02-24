@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity ^0.8.22;
 
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
+import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 
@@ -12,7 +13,7 @@ import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
 /// @dev Only whitelisted relayers can submit transactions. Each relay call is protected by a
 ///      unique nonce to prevent replay attacks. The relayer forwards the call to the vault
 ///      contract based on the operation type.
-contract Relayer is Ownable {
+contract Relayer is ReentrancyGuard, Ownable {
     using SafeERC20 for IERC20;
 
     // ──────────────────────────────────────────────────────────────────────────
@@ -125,7 +126,7 @@ contract Relayer is Ownable {
         bytes calldata proof,
         bytes32[] calldata publicInputs,
         bytes32 relayNonce
-    ) external {
+    ) external nonReentrant {
         // Checks
         if (!authorizedRelayers[msg.sender]) revert UnauthorizedRelayer();
         if (usedRelayNonces[relayNonce]) revert RelayNonceAlreadyUsed();

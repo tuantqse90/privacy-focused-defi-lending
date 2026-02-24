@@ -35,6 +35,9 @@ contract PrivacyVaultUpgradeable is
     uint256 public constant CIRCUIT_WITHDRAW = 3;
     uint256 public constant CIRCUIT_LIQUIDATE = 4;
 
+    /// @notice Maximum protocol fee in basis points (10%).
+    uint256 public constant MAX_PROTOCOL_FEE_BPS = 1000;
+
     // ──────────────────────────────────────────────────────────────────────────
     // Public Input Index Constants
     // ──────────────────────────────────────────────────────────────────────────
@@ -57,6 +60,10 @@ contract PrivacyVaultUpgradeable is
     uint256 internal constant PI_LIQ_DEBT = 4;
     uint256 internal constant PI_LIQ_PROTOCOL = 5;
     uint256 internal constant PI_LIQ_LIQUIDATOR = 6;
+    uint256 internal constant PI_BORROW_ASSET = 6;
+    uint256 internal constant PI_WITHDRAW_ASSET = 6;
+    uint256 internal constant PI_LIQ_COLLATERAL_ASSET = 7;
+    uint256 internal constant PI_LIQ_DEBT_ASSET = 8;
 
     // ──────────────────────────────────────────────────────────────────────────
     // Errors
@@ -68,6 +75,8 @@ contract PrivacyVaultUpgradeable is
     error UnsupportedProtocol();
     error InvalidDenomination();
     error ZeroDenomination();
+    error InvalidMode();
+    error FeeTooHigh();
     error InsufficientRelayerFee();
     error OraclePriceMismatch();
     error Unauthorized();
@@ -85,7 +94,10 @@ contract PrivacyVaultUpgradeable is
     event Withdrawal(bytes32 indexed nullifier, bytes32 indexed newCommitment, uint256 protocolId);
     event Liquidation(bytes32 indexed nullifier, bytes32 indexed newCommitment, uint256 protocolId);
     event AdapterRegistered(uint256 indexed protocolId, address adapter);
+    event AdapterRemoved(uint256 indexed protocolId);
     event EncryptedNoteData(bytes32 indexed commitment, bytes encryptedData);
+    event EncryptedNoteDataHash(bytes32 indexed commitment, bytes32 dataHash);
+    event EncryptedDataModeUpdated(uint8 mode);
     event DenominationUpdated(address indexed asset, uint256 indexed amount, bool allowed);
 
     // ──────────────────────────────────────────────────────────────────────────
@@ -122,8 +134,14 @@ contract PrivacyVaultUpgradeable is
     /// @notice Count of deposits per asset per denomination, for anonymity set metrics.
     mapping(address => mapping(uint256 => uint256)) public depositCount;
 
-    /// @dev Storage gap for future upgrades. 50 - 5 new storage vars = 45.
-    uint256[45] private __gap;
+    /// @notice Encrypted data storage mode: 0 = full on-chain (default), 1 = hash-only.
+    uint8 public encryptedDataMode;
+
+    /// @dev Storage gap for future upgrades. Slots 0-10 used (11 vars) + 44 gap = 55 total.
+    ///      Reserve: adapters(0), adapterCount(1), allowedDenominations(2), protocolFeeBps(3),
+    ///      feeRecipient(4), zkVerifier(5), positionManager(6), relayerContract(7),
+    ///      pauseGuardian(8), depositCount(9), encryptedDataMode(10).
+    uint256[44] private __gap;
 
     // ──────────────────────────────────────────────────────────────────────────
     // Constructor (disables initializers on implementation)
@@ -269,6 +287,15 @@ contract PrivacyVaultUpgradeable is
         emit AdapterRegistered(protocolId, adapter);
     }
 
+    /// @notice Removes a previously registered lending protocol adapter.
+    /// @param protocolId The unique identifier of the protocol adapter to remove.
+    function removeAdapter(uint256 protocolId) external onlyOwner {
+        if (address(adapters[protocolId]) == address(0)) revert UnsupportedProtocol();
+        delete adapters[protocolId];
+        adapterCount--;
+        emit AdapterRemoved(protocolId);
+    }
+
     /// @notice Sets whether a specific denomination is allowed for deposits of an asset.
     function setAllowedDenomination(address asset, uint256 amount, bool allowed) external onlyOwner {
         if (amount == 0) revert ZeroDenomination();
@@ -286,18 +313,24 @@ contract PrivacyVaultUpgradeable is
     }
 
     /// @notice Configures the protocol fee and fee recipient.
+    /// @param feeBps The fee in basis points (max 1000 = 10%).
+    /// @param _feeRecipient The address that receives collected fees.
     function setProtocolFee(uint256 feeBps, address _feeRecipient) external onlyOwner {
+        if (feeBps > MAX_PROTOCOL_FEE_BPS) revert FeeTooHigh();
         protocolFeeBps = feeBps;
         feeRecipient = _feeRecipient;
     }
 
     /// @notice Pauses all operations. Callable by pause guardian or owner.
+    /// @dev Intentional asymmetry: the guardian can pause quickly (emergency), but only the
+    ///      owner (timelock) can unpause — preventing a compromised guardian from toggling state.
     function pause() external {
         if (msg.sender != pauseGuardian && msg.sender != owner()) revert OnlyPauseGuardianOrOwner();
         _pause();
     }
 
     /// @notice Unpauses all operations. Only callable by owner (timelock).
+    /// @dev See `pause()` for the intentional guardian/owner asymmetry rationale.
     function unpause() external onlyOwner {
         _unpause();
     }
@@ -305,6 +338,14 @@ contract PrivacyVaultUpgradeable is
     /// @notice Sets the pause guardian address.
     function setPauseGuardian(address _guardian) external onlyOwner {
         pauseGuardian = _guardian;
+    }
+
+    /// @notice Sets the encrypted data storage mode.
+    /// @param _mode 0 = full on-chain (default), 1 = hash-only (off-chain blob).
+    function setEncryptedDataMode(uint8 _mode) external onlyOwner {
+        if (_mode > 1) revert InvalidMode();
+        encryptedDataMode = _mode;
+        emit EncryptedDataModeUpdated(_mode);
     }
 
     // ──────────────────────────────────────────────────────────────────────────
@@ -340,9 +381,7 @@ contract PrivacyVaultUpgradeable is
 
         emit NoteCreated(commitment, leafIndex);
         emit Deposit(commitment, asset, protocolId);
-        if (encryptedData.length > 0) {
-            emit EncryptedNoteData(commitment, encryptedData);
-        }
+        _emitEncryptedData(commitment, encryptedData);
     }
 
     function _executeBorrow(
@@ -356,6 +395,7 @@ contract PrivacyVaultUpgradeable is
         uint256 borrowAmount = uint256(publicInputs[PI_BORROW_AMOUNT]);
         address recipient = address(uint160(uint256(publicInputs[PI_BORROW_RECIPIENT])));
         uint256 protocolId = uint256(publicInputs[PI_BORROW_PROTOCOL]);
+        address borrowAsset = address(uint160(uint256(publicInputs[PI_BORROW_ASSET])));
 
         if (!positionManager.isKnownRoot(merkleRoot)) revert MerkleRootNotRecent();
         if (address(adapters[protocolId]) == address(0)) revert UnsupportedProtocol();
@@ -364,14 +404,12 @@ contract PrivacyVaultUpgradeable is
         positionManager.markNullified(nullifier);
         uint256 leafIndex = positionManager.insertLeaf(newCommitment);
 
-        adapters[protocolId].borrow(address(0), borrowAmount, recipient);
+        adapters[protocolId].borrow(borrowAsset, borrowAmount, recipient);
 
         emit NoteNullified(nullifier);
         emit NoteCreated(newCommitment, leafIndex);
         emit Borrow(nullifier, newCommitment, protocolId);
-        if (encryptedData.length > 0) {
-            emit EncryptedNoteData(newCommitment, encryptedData);
-        }
+        _emitEncryptedData(newCommitment, encryptedData);
     }
 
     function _executeRepay(
@@ -400,9 +438,7 @@ contract PrivacyVaultUpgradeable is
         emit NoteNullified(nullifier);
         emit NoteCreated(newCommitment, leafIndex);
         emit Repay(nullifier, newCommitment, protocolId);
-        if (encryptedData.length > 0) {
-            emit EncryptedNoteData(newCommitment, encryptedData);
-        }
+        _emitEncryptedData(newCommitment, encryptedData);
     }
 
     function _executeWithdraw(
@@ -416,6 +452,7 @@ contract PrivacyVaultUpgradeable is
         uint256 withdrawAmount = uint256(publicInputs[PI_WITHDRAW_AMOUNT]);
         address recipient = address(uint160(uint256(publicInputs[PI_WITHDRAW_RECIPIENT])));
         uint256 protocolId = uint256(publicInputs[PI_WITHDRAW_PROTOCOL]);
+        address withdrawAsset = address(uint160(uint256(publicInputs[PI_WITHDRAW_ASSET])));
 
         if (!positionManager.isKnownRoot(merkleRoot)) revert MerkleRootNotRecent();
         if (address(adapters[protocolId]) == address(0)) revert UnsupportedProtocol();
@@ -428,15 +465,18 @@ contract PrivacyVaultUpgradeable is
             emit NoteCreated(newCommitment, leafIndex);
         }
 
-        adapters[protocolId].withdraw(address(0), withdrawAmount, recipient);
+        adapters[protocolId].withdraw(withdrawAsset, withdrawAmount, recipient);
 
         emit NoteNullified(nullifier);
         emit Withdrawal(nullifier, newCommitment, protocolId);
-        if (encryptedData.length > 0 && newCommitment != bytes32(0)) {
-            emit EncryptedNoteData(newCommitment, encryptedData);
+        if (newCommitment != bytes32(0)) {
+            _emitEncryptedData(newCommitment, encryptedData);
         }
     }
 
+    /// @dev Liquidation bonus transfer to `liquidator` is a known TODO — collateralSeized and
+    ///      liquidatedCollateral are read but not yet routed. This will be implemented alongside
+    ///      the multi-collateral feature (TODO-7).
     function _executeLiquidate(
         bytes calldata proof,
         bytes32[] calldata publicInputs,
@@ -449,6 +489,8 @@ contract PrivacyVaultUpgradeable is
         uint256 liquidatedDebt = uint256(publicInputs[PI_LIQ_DEBT]);
         uint256 protocolId = uint256(publicInputs[PI_LIQ_PROTOCOL]);
         address liquidator = address(uint160(uint256(publicInputs[PI_LIQ_LIQUIDATOR])));
+        address collateralAsset = address(uint160(uint256(publicInputs[PI_LIQ_COLLATERAL_ASSET])));
+        address debtAsset = address(uint160(uint256(publicInputs[PI_LIQ_DEBT_ASSET])));
 
         if (!positionManager.isKnownRoot(merkleRoot)) revert MerkleRootNotRecent();
         if (address(adapters[protocolId]) == address(0)) revert UnsupportedProtocol();
@@ -458,8 +500,8 @@ contract PrivacyVaultUpgradeable is
         uint256 leafIndex = positionManager.insertLeaf(newCommitment);
 
         uint256 collateralSeized = adapters[protocolId].liquidate(
-            address(0),
-            address(0),
+            collateralAsset,
+            debtAsset,
             liquidatedDebt,
             address(this)
         );
@@ -472,8 +514,22 @@ contract PrivacyVaultUpgradeable is
         emit NoteNullified(nullifier);
         emit NoteCreated(newCommitment, leafIndex);
         emit Liquidation(nullifier, newCommitment, protocolId);
+        _emitEncryptedData(newCommitment, encryptedData);
+    }
+
+    // ──────────────────────────────────────────────────────────────────────────
+    // Internal — Encrypted Data Emission
+    // ──────────────────────────────────────────────────────────────────────────
+
+    /// @notice Emits encrypted note data using the configured storage mode.
+    /// @dev In mode 0 (default), emits the full blob on-chain. In mode 1, emits only the keccak256 hash.
+    function _emitEncryptedData(bytes32 commitment, bytes memory encryptedData) internal {
         if (encryptedData.length > 0) {
-            emit EncryptedNoteData(newCommitment, encryptedData);
+            if (encryptedDataMode == 0) {
+                emit EncryptedNoteData(commitment, encryptedData);
+            } else {
+                emit EncryptedNoteDataHash(commitment, keccak256(encryptedData));
+            }
         }
     }
 
