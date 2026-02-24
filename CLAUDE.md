@@ -284,7 +284,7 @@ pnpm test                              # Run all tests
 | ~~**P5**~~ | ~~Reentrancy + access control~~ | **Done** | ReentrancyGuard on Relayer, 3 reentrancy + 11 access control tests |
 | ~~**P5**~~ | ~~Bug fixes & hardening~~ | **Done** | Fixed address(0) in borrow/withdraw/liquidate, fee cap 10%, removeAdapter(), pragma ^0.8.22 |
 
-#### Phase E — Monad Testnet Full Deployment — TOOLING COMPLETE (2026-02-25 04:45)
+#### Phase E — Monad Testnet Full Deployment — COMPLETE (2026-02-24 22:30)
 
 | Priority | Task | Status | Notes |
 |---|---|---|---|
@@ -296,7 +296,7 @@ pnpm test                              # Run all tests
 | ~~**P6**~~ | ~~Testnet E2E lifecycle tests~~ | **Done** | 5 env-gated tests (deposit, borrow, full cycle, multi-deposit, encrypted) |
 | ~~**P6**~~ | ~~Testnet upgrade validation~~ | **Done** | 3 env-gated tests (vault upgrade, PM upgrade, post-upgrade ops) |
 | ~~**P6**~~ | ~~CI workflow update~~ | **Done** | workflow_dispatch + testnet-deploy job (manual, environment: monad-testnet) |
-| **P6** | Deploy + validate on live testnet | Open | Requires funded deployer — run scripts/deploy-testnet.sh |
+| ~~**P6**~~ | ~~Deploy + validate on live testnet~~ | **Done** | 10 contracts on chain 10143, 19/19 health checks, 15/15 E2E passed |
 
 #### Phase F — Security Hardening — COMPLETE (2026-02-24 22:00)
 

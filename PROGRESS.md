@@ -15,7 +15,7 @@ All 9/10 TODOs complete. TODO-7 (multi-collateral) deferred — feature extensio
 | D5 | Access control audit | **Done** | 11 tests: fee cap (3), removeAdapter (3), pause guardian asymmetry (3), PM onlyVault (2) |
 | D6 | Bug fixes & hardening | **Done** | Fixed address(0) asset in borrow/withdraw/liquidate, added MAX_PROTOCOL_FEE_BPS=1000, removeAdapter(), NatSpec, pragma ^0.8.22 |
 
-### Phase E — Monad Testnet Full Deployment (P6) — TOOLING COMPLETE (2026-02-25 04:45)
+### Phase E — Monad Testnet Full Deployment (P6) — COMPLETE (2026-02-24 22:30)
 
 | # | Task | Status | Notes |
 |---|------|--------|-------|
@@ -27,7 +27,7 @@ All 9/10 TODOs complete. TODO-7 (multi-collateral) deferred — feature extensio
 | E6 | Testnet E2E lifecycle tests | **Done** | 5 env-gated tests: deposit, borrow, full cycle, multi-deposit, encrypted data |
 | E7 | Testnet upgrade validation tests | **Done** | 3 env-gated tests: vault upgrade preserves state, PM upgrade preserves Merkle, operations after upgrade |
 | E8 | CI workflow update | **Done** | workflow_dispatch trigger, testnet-deploy job (manual, environment: monad-testnet) |
-| E9 | Deploy + validate on live testnet | **Open** | Requires funded deployer account — run scripts/deploy-testnet.sh |
+| E9 | Deploy + validate on live testnet | **Done** | 10 contracts deployed (chain 10143), 19/19 health checks, 15/15 E2E tests passed (7 gas bench + 5 lifecycle + 3 upgrade) |
 
 ### Phase F — Security Hardening (P7) — COMPLETE (2026-02-24 22:00)
 
