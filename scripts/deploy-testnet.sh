@@ -103,9 +103,9 @@ BALANCE_ETH=$(cast from-wei "$BALANCE_WEI" 2>/dev/null || echo "0")
 echo "  Deployer: $DEPLOYER_ADDRESS"
 echo "  Balance:  $BALANCE_ETH MON"
 
-# Check minimum balance (0.5 MON)
+# Check minimum balance (0.5 MON) — use awk for big number comparison (bash overflows >2^63)
 MIN_BALANCE="500000000000000000"
-if [[ "$BALANCE_WEI" -lt "$MIN_BALANCE" ]] && [[ "$DRY_RUN" == false ]]; then
+if awk "BEGIN { exit !($BALANCE_WEI < $MIN_BALANCE) }" && [[ "$DRY_RUN" == false ]]; then
     echo -e "${RED}ERROR: Insufficient balance. Need at least 0.5 MON for deployment.${NC}"
     exit 1
 fi
