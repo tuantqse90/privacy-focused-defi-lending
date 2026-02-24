@@ -2,7 +2,7 @@
 
 ## Next Steps Roadmap (Post-TODO Completion)
 
-All 9/10 TODOs complete. TODO-7 (multi-collateral) deferred — feature extension, not blocking launch.
+All core TODOs complete. Project audit-ready.
 
 ### Phase D — Audit Preparation (P5) — COMPLETE (2026-02-25 01:30)
 
@@ -44,7 +44,7 @@ All 9/10 TODOs complete. TODO-7 (multi-collateral) deferred — feature extensio
 
 | # | Task | Status | Notes |
 |---|------|--------|-------|
-| B1 | TODO-7: Multi-collateral | Open | Multiple collateral types per note. Feature extension |
+| ~~B1~~ | ~~TODO-7: Multi-collateral~~ | Deferred | Post-launch feature extension |
 | B2 | Batch operations | Open | Batch deposits/withdrawals in single tx for gas savings |
 | B3 | Merkle tree caching | Open | Cache intermediate nodes to reduce on-chain reads |
 | B4 | Web Worker proof generation | Open | Parallelize browser-side ZK proving |

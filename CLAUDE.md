@@ -272,7 +272,7 @@ pnpm test                              # Run all tests
 | Priority | ID | Topic | Status | Notes |
 |---|---|---|---|---|
 | ~~**P4**~~ | ~~TODO-3~~ | ~~Position data storage~~ | **Done** | Hybrid on-chain/off-chain: `encryptedDataMode` (0=full, 1=hash-only), `_emitEncryptedData()` helper, indexer REST endpoint, SDK offchain submission |
-| **P4** | TODO-7 | Multi-collateral | Open | Support multiple collateral types per note. Feature extension, not blocking launch |
+| ~~**P4**~~ | ~~TODO-7~~ | ~~Multi-collateral~~ | **Deferred** | Post-launch feature extension — not in scope for current audit |
 
 #### Phase D — Audit Preparation — COMPLETE (2026-02-25 01:30)
 
