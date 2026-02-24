@@ -4,6 +4,12 @@
 
 All core TODOs complete. Project audit-ready.
 
+### Audit Package — COMPLETE (2026-02-25 03:15)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| G1 | `docs/AUDIT_SCOPE.md` | **Done** | ~350-line formal audit scope document: 13 sections covering executive summary, 14 in-scope contracts (1,622 nSLOC), architecture diagrams, access control matrix, known issues, areas of concern, 190-test breakdown, build instructions, Monad testnet addresses |
+
 ### Phase D — Audit Preparation (P5) — COMPLETE (2026-02-25 01:30)
 
 | # | Task | Status | Notes |
