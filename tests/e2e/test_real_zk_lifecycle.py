@@ -495,13 +495,13 @@ class TestRealProofTamperedRejected:
 
         commitment_bytes = _int_to_bytes32(result.commitment_int)
 
-        with pytest.raises(Exception):
-            real_zk_vault.deposit(
-                commitment=commitment_bytes, amount=DEPOSIT_AMOUNT,
-                asset=real_zk_token_address, protocol_id=PROTOCOL,
-                proof=tampered, public_inputs=result.public_inputs,
-                sender=ALICE.address, sender_key=ALICE.private_key,
-            )
+        receipt = real_zk_vault.deposit(
+            commitment=commitment_bytes, amount=DEPOSIT_AMOUNT,
+            asset=real_zk_token_address, protocol_id=PROTOCOL,
+            proof=tampered, public_inputs=result.public_inputs,
+            sender=ALICE.address, sender_key=ALICE.private_key,
+        )
+        assert receipt["status"] == 0, "Tampered proof should revert"
 
         # Tree should be untouched
         assert real_zk_pm.next_leaf_index() == 0
