@@ -1,12 +1,11 @@
-"""Testnet smoke tests — env-gated, only run when RPC_URL is set.
+"""Testnet smoke tests — env-gated, only run when MONAD_RPC_URL is set.
 
 These tests verify basic deployment and deposit functionality on a live
-testnet. They require the following environment variables:
-  - RPC_URL: HTTPS endpoint for the target network
+testnet. They require the following environment variables (from .env.testnet):
+  - MONAD_RPC_URL: HTTPS endpoint for the target network
   - DEPLOYER_PRIVATE_KEY: Private key with testnet funds
-  - VAULT_ADDRESS: Deployed PrivacyVault address
-  - PM_ADDRESS: Deployed PositionManager address
-  - TOKEN_ADDRESS: Deployed ERC20 token address
+  - PRIVACY_VAULT_ADDRESS: Deployed PrivacyVault address
+  - POSITION_MANAGER_ADDRESS: Deployed PositionManager address
 """
 
 import os
@@ -16,13 +15,13 @@ from web3 import Web3
 
 pytestmark = pytest.mark.testnet
 
-SKIP_REASON = "Testnet env vars not set (RPC_URL, VAULT_ADDRESS, PM_ADDRESS)"
+SKIP_REASON = "Testnet env vars not set (MONAD_RPC_URL, PRIVACY_VAULT_ADDRESS, POSITION_MANAGER_ADDRESS)"
 
 
 def _has_testnet_config() -> bool:
     return all(
         os.environ.get(v)
-        for v in ["RPC_URL", "VAULT_ADDRESS", "PM_ADDRESS"]
+        for v in ["MONAD_RPC_URL", "PRIVACY_VAULT_ADDRESS", "POSITION_MANAGER_ADDRESS"]
     )
 
 
@@ -30,9 +29,9 @@ def _has_testnet_config() -> bool:
 class TestDeploymentSmoke:
     def test_deployment_smoke(self):
         """Verify that deployed contracts respond on the testnet."""
-        rpc_url = os.environ["RPC_URL"]
-        vault_addr = os.environ["VAULT_ADDRESS"]
-        pm_addr = os.environ["PM_ADDRESS"]
+        rpc_url = os.environ["MONAD_RPC_URL"]
+        vault_addr = os.environ["PRIVACY_VAULT_ADDRESS"]
+        pm_addr = os.environ["POSITION_MANAGER_ADDRESS"]
 
         w3 = Web3(Web3.HTTPProvider(rpc_url))
         assert w3.is_connected(), f"Cannot connect to {rpc_url}"
@@ -54,9 +53,8 @@ class TestDepositSmoke:
         it does not verify execution success (which depends on token balances,
         approvals, and denomination configuration).
         """
-        rpc_url = os.environ["RPC_URL"]
-        vault_addr = os.environ["VAULT_ADDRESS"]
-        pm_addr = os.environ["PM_ADDRESS"]
+        rpc_url = os.environ["MONAD_RPC_URL"]
+        pm_addr = os.environ["POSITION_MANAGER_ADDRESS"]
 
         w3 = Web3(Web3.HTTPProvider(rpc_url))
         assert w3.is_connected()
