@@ -3,14 +3,45 @@ pragma solidity ^0.8.22;
 
 import "forge-std/Test.sol";
 import "../../src/ZKVerifier.sol";
+import "../../src/interfaces/ICircuitVerifier.sol";
+
+/// @notice Mock circuit verifier that always returns true.
+contract MockCircuitVerifier is ICircuitVerifier {
+    function verify(bytes calldata, bytes32[] calldata) external pure returns (bool) {
+        return true;
+    }
+
+    function getVerificationKeyHash() external pure returns (bytes32) {
+        return keccak256("mock-vk");
+    }
+}
+
+/// @notice Mock circuit verifier that always returns false.
+contract RejectingCircuitVerifier is ICircuitVerifier {
+    function verify(bytes calldata, bytes32[] calldata) external pure returns (bool) {
+        return false;
+    }
+
+    function getVerificationKeyHash() external pure returns (bytes32) {
+        return keccak256("rejecting-vk");
+    }
+}
 
 contract ZKVerifierTest is Test {
     ZKVerifier verifier;
+    MockCircuitVerifier mockDeposit;
+    RejectingCircuitVerifier rejectingVerifier;
     address owner = address(this);
 
     function setUp() public {
         verifier = new ZKVerifier(owner);
+        mockDeposit = new MockCircuitVerifier();
+        rejectingVerifier = new RejectingCircuitVerifier();
     }
+
+    // --------------------------------------------------------------------------
+    // Legacy VK-based tests (backward compatibility)
+    // --------------------------------------------------------------------------
 
     /// @notice Setting a verification key for CIRCUIT_DEPOSIT should allow retrieving it.
     function test_setVerificationKey_success() public {
@@ -31,12 +62,10 @@ contract ZKVerifierTest is Test {
         verifier.setVerificationKey(0, vk);
     }
 
-    /// @notice verify should return true when a VK is set and valid proof/inputs are provided.
-    function test_verify_returnsTrue() public {
-        // Set VK for deposit circuit (id=0)
+    /// @notice Legacy: verify returns true when a VK is set and valid proof/inputs are provided.
+    function test_verify_legacy_returnsTrue() public {
         verifier.setVerificationKey(0, hex"aabbccdd");
 
-        // Prepare dummy proof and public inputs (deposit requires 4 PIs)
         bytes memory proof = hex"1122334455";
         bytes32[] memory publicInputs = new bytes32[](4);
         publicInputs[0] = bytes32(uint256(1));
@@ -45,10 +74,10 @@ contract ZKVerifierTest is Test {
         publicInputs[3] = bytes32(uint256(4));
 
         bool result = verifier.verify(0, proof, publicInputs);
-        assertTrue(result, "verify should return true with valid VK and non-empty proof/inputs");
+        assertTrue(result, "Legacy verify should return true with valid VK and non-empty proof/inputs");
     }
 
-    /// @notice verify should revert with VerificationKeyNotSet when no VK is registered for the circuit.
+    /// @notice verify should revert with VerificationKeyNotSet when no VK or circuit verifier is registered.
     function test_verify_revert_noVK() public {
         bytes memory proof = hex"1122334455";
         bytes32[] memory publicInputs = new bytes32[](11);
@@ -68,9 +97,9 @@ contract ZKVerifierTest is Test {
         verifier.setVerificationKey(99, vk);
     }
 
-    // ──────────────────────────────────────────────────────────────────────────
+    // --------------------------------------------------------------------------
     // Public Input Count Validation Tests
-    // ──────────────────────────────────────────────────────────────────────────
+    // --------------------------------------------------------------------------
 
     /// @notice Borrow circuit should revert with wrong public input count.
     function test_verify_wrongPublicInputCount_borrow() public {
@@ -127,5 +156,96 @@ contract ZKVerifierTest is Test {
 
         vm.expectRevert(abi.encodeWithSelector(ZKVerifier.InvalidPublicInputCount.selector, uint256(4), uint256(12), uint256(7)));
         verifier.verify(4, proof, publicInputs);
+    }
+
+    // --------------------------------------------------------------------------
+    // Router Pattern Tests
+    // --------------------------------------------------------------------------
+
+    /// @notice setCircuitVerifier should store the verifier address and emit event.
+    function test_setCircuitVerifier_success() public {
+        vm.expectEmit(true, false, false, true);
+        emit ZKVerifier.CircuitVerifierUpdated(0, address(mockDeposit));
+
+        verifier.setCircuitVerifier(0, address(mockDeposit));
+
+        assertEq(verifier.circuitVerifiers(0), address(mockDeposit));
+    }
+
+    /// @notice Non-owner cannot set circuit verifier.
+    function test_setCircuitVerifier_revert_unauthorized() public {
+        address nonOwner = address(0x1234);
+
+        vm.prank(nonOwner);
+        vm.expectRevert(abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, nonOwner));
+        verifier.setCircuitVerifier(0, address(mockDeposit));
+    }
+
+    /// @notice setCircuitVerifier reverts for invalid circuit ID.
+    function test_setCircuitVerifier_revert_invalidCircuitId() public {
+        vm.expectRevert(abi.encodeWithSelector(ZKVerifier.InvalidCircuitId.selector, uint256(99)));
+        verifier.setCircuitVerifier(99, address(mockDeposit));
+    }
+
+    /// @notice When circuit verifier is set, verify delegates to it (accepting mock).
+    function test_verify_routesToCircuitVerifier() public {
+        verifier.setCircuitVerifier(0, address(mockDeposit));
+
+        bytes memory proof = hex"1122334455";
+        bytes32[] memory publicInputs = new bytes32[](4);
+        for (uint256 i = 0; i < 4; i++) {
+            publicInputs[i] = bytes32(uint256(i + 1));
+        }
+
+        bool result = verifier.verify(0, proof, publicInputs);
+        assertTrue(result, "Should route to mock and return true");
+    }
+
+    /// @notice When circuit verifier is set but rejects, verify returns false.
+    function test_verify_routesToRejectingVerifier() public {
+        verifier.setCircuitVerifier(0, address(rejectingVerifier));
+
+        bytes memory proof = hex"1122334455";
+        bytes32[] memory publicInputs = new bytes32[](4);
+        for (uint256 i = 0; i < 4; i++) {
+            publicInputs[i] = bytes32(uint256(i + 1));
+        }
+
+        bool result = verifier.verify(0, proof, publicInputs);
+        assertFalse(result, "Should route to rejecting verifier and return false");
+    }
+
+    /// @notice Circuit verifier takes priority over legacy VK.
+    function test_verify_circuitVerifierTakesPriority() public {
+        // Set both VK and circuit verifier
+        verifier.setVerificationKey(0, hex"aabbccdd");
+        verifier.setCircuitVerifier(0, address(rejectingVerifier));
+
+        bytes memory proof = hex"1122334455";
+        bytes32[] memory publicInputs = new bytes32[](4);
+        for (uint256 i = 0; i < 4; i++) {
+            publicInputs[i] = bytes32(uint256(i + 1));
+        }
+
+        // Circuit verifier should take priority and reject
+        bool result = verifier.verify(0, proof, publicInputs);
+        assertFalse(result, "Circuit verifier should take priority over VK fallback");
+    }
+
+    /// @notice Can set circuit verifiers for all 5 circuits.
+    function test_setCircuitVerifier_allCircuits() public {
+        for (uint256 i = 0; i < 5; i++) {
+            verifier.setCircuitVerifier(i, address(mockDeposit));
+            assertEq(verifier.circuitVerifiers(i), address(mockDeposit));
+        }
+    }
+
+    /// @notice Can replace a circuit verifier.
+    function test_setCircuitVerifier_replace() public {
+        verifier.setCircuitVerifier(0, address(mockDeposit));
+        assertEq(verifier.circuitVerifiers(0), address(mockDeposit));
+
+        verifier.setCircuitVerifier(0, address(rejectingVerifier));
+        assertEq(verifier.circuitVerifiers(0), address(rejectingVerifier));
     }
 }

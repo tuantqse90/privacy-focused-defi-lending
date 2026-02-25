@@ -51,7 +51,7 @@ interface IZKVerifier {
         uint256 circuitId,
         bytes calldata proof,
         bytes32[] calldata publicInputs
-    ) external view returns (bool);
+    ) external returns (bool);
 
     /// @notice Sets or updates the verification key for a given circuit.
     /// @dev Only callable by the contract admin. Should be protected by a timelock after

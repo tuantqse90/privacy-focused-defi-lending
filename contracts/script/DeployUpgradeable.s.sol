@@ -72,15 +72,37 @@ contract DeployUpgradeable is Script {
         address morphoAddress = vm.envOr("MORPHO_POOL_ADDRESS", deployer);
         MorphoAdapter morphoAdapter = new MorphoAdapter(address(vaultProxy), morphoAddress);
 
-        // 8. Register adapter and set VKs via vault proxy
+        // 8. Register adapter via vault proxy
         PrivacyVaultUpgradeable vaultProxied = PrivacyVaultUpgradeable(address(vaultProxy));
         vaultProxied.registerAdapter(0, address(morphoAdapter));
 
-        zkVerifier.setVerificationKey(0, hex"00"); // deposit
-        zkVerifier.setVerificationKey(1, hex"00"); // borrow
-        zkVerifier.setVerificationKey(2, hex"00"); // repay
-        zkVerifier.setVerificationKey(3, hex"00"); // withdraw
-        zkVerifier.setVerificationKey(4, hex"00"); // liquidate
+        // 8b. Deploy per-circuit Noir-generated verifier contracts from pre-compiled bytecodes.
+        //     If DEPLOY_CIRCUIT_VERIFIERS=true, reads bytecodes from verifiers-compiled/verifiers.json
+        //     and deploys each, registering with ZKVerifier.setCircuitVerifier().
+        //     Otherwise, falls back to legacy placeholder VKs.
+        bool deployCircuitVerifiers = vm.envOr("DEPLOY_CIRCUIT_VERIFIERS", false);
+        if (deployCircuitVerifiers) {
+            string memory json = vm.readFile("verifiers-compiled/verifiers.json");
+            string[5] memory names = ["Deposit", "Borrow", "Repay", "Withdraw", "Liquidate"];
+            for (uint256 i = 0; i < 5; i++) {
+                string memory key = string.concat(".", names[i], ".bytecode");
+                bytes memory bytecode = vm.parseBytes(vm.parseJsonString(json, key));
+                address verifierAddr;
+                assembly {
+                    verifierAddr := create(0, add(bytecode, 0x20), mload(bytecode))
+                }
+                require(verifierAddr != address(0), "Circuit verifier deployment failed");
+                zkVerifier.setCircuitVerifier(i, verifierAddr);
+                console.log(string.concat(names[i], "Verifier:"), verifierAddr);
+            }
+        } else {
+            // Legacy placeholder VKs (for environments without pre-compiled verifiers)
+            zkVerifier.setVerificationKey(0, hex"00"); // deposit
+            zkVerifier.setVerificationKey(1, hex"00"); // borrow
+            zkVerifier.setVerificationKey(2, hex"00"); // repay
+            zkVerifier.setVerificationKey(3, hex"00"); // withdraw
+            zkVerifier.setVerificationKey(4, hex"00"); // liquidate
+        }
 
         // 9. Register standard denominations (before ownership transfer)
         address tokenAddr = vm.envOr("TOKEN_ADDRESS", address(0));

@@ -167,6 +167,24 @@ jobs:
       - name: Check gate counts
         run: bash scripts/check-circuit-gates.sh --enforce-limits
 
+      - name: Generate verifier contracts
+        run: |
+          cd circuits
+          nargo compile
+          bash ../scripts/generate-verifiers.sh
+        continue-on-error: true
+
+      - name: Upload verifier artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: circuit-verifiers
+          path: |
+            contracts/verifiers-generated/*.sol
+            contracts/verifiers-compiled/verifiers.json
+          retention-days: 30
+          if-no-files-found: ignore
+
   # ───────────────────────────────────────────────────────────────────
   # E2E Integration Tests (main branch only)
   # ───────────────────────────────────────────────────────────────────

@@ -32,8 +32,6 @@ fn main(
 
 #[test]
 fn test_deposit_valid_commitment() {
-    use privacy_lib::compute_commitment;
-
     let owner = 0x1234;
     let nonce = 0xabcd;
     let amount = 1000000000000000000; // 1e18
@@ -60,8 +58,6 @@ fn test_deposit_wrong_commitment_fails() {
 
 #[test(should_fail_with = "Amount must be non-zero")]
 fn test_deposit_zero_amount_fails() {
-    use privacy_lib::compute_commitment;
-
     let owner = 0x1234;
     let nonce = 0xabcd;
     let amount = 0;
@@ -75,8 +71,6 @@ fn test_deposit_zero_amount_fails() {
 
 #[test]
 fn test_deposit_different_nonce_different_commitment() {
-    use privacy_lib::compute_commitment;
-
     let owner = 0x1234;
     let amount = 1000000000000000000;
     let asset = 0xdead;

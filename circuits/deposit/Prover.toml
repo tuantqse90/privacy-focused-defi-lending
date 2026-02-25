@@ -1,7 +1,6 @@
-# Example prover inputs for deposit circuit
 owner = "0x1234"
 nonce = "0xabcd"
-commitment = ""
-amount = "1000000000000000000"
+commitment = "0x1186a3cc32c10e2314ed2568bf3557252b0b85fc23b795a47b83651e4b8f436c"
+amount = "0xde0b6b3a7640000"
 asset = "0xdead"
-protocol = "0"
+protocol = "0x0"

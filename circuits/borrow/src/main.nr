@@ -1,7 +1,7 @@
 use privacy_lib::{
     compute_commitment, compute_owner, compute_nullifier,
     compute_merkle_root, assert_health_factor,
-    ACTION_BORROW, TREE_DEPTH,
+    ACTION_BORROW,
 };
 
 /// Borrow circuit: proves a user can borrow against their private collateral position.
@@ -16,31 +16,6 @@ use privacy_lib::{
 ///   7. Health factor remains above the liquidation threshold after borrowing
 ///   8. Relayer fee does not exceed the user-specified maximum
 ///   9. Protocol ID in private note matches the public protocol ID
-///
-/// Private inputs (note fields + Merkle proof data):
-///   - secret_key: User's secret key (proves ownership; owner derived inline)
-///   - asset: Collateral token address as field
-///   - amount: Current collateral amount in the note
-///   - debt: Current debt amount in the note
-///   - debt_asset: Debt token address as field
-///   - protocol: Lending protocol identifier
-///   - nonce: Current note nonce
-///   - merkle_path: Sibling hashes along the Merkle path (20 levels)
-///   - merkle_index: Leaf index in the Merkle tree
-///   - new_nonce: Fresh nonce for the new note commitment
-///
-/// Public inputs (verified on-chain by PrivacyVault):
-///   - merkle_root: Expected Merkle root (index 0)
-///   - nullifier: Nullifier of the consumed note (index 1)
-///   - new_commitment: Commitment of the new note (index 2)
-///   - borrow_amount: Amount being borrowed (index 3)
-///   - recipient: Address to receive borrowed tokens (index 4)
-///   - protocol_id: Lending protocol identifier (index 5)
-///   - oracle_price_collateral: Oracle price of collateral asset (index 6)
-///   - oracle_price_debt: Oracle price of debt asset (index 7)
-///   - liquidation_threshold: LT in 1e18 scale (index 8)
-///   - relayer_fee: Fee deducted from collateral for the relayer (index 9)
-///   - max_relayer_fee: User's maximum acceptable relayer fee (index 10)
 fn main(
     // Private inputs
     secret_key: Field,
@@ -66,35 +41,35 @@ fn main(
     relayer_fee: pub Field,
     max_relayer_fee: pub Field,
 ) {
-    // Suppress unused variable warning — recipient is a public input validated on-chain
+    // Suppress unused variable warning -- recipient is a public input validated on-chain
     let _ = recipient;
 
-    // ── Constraint 1: Ownership (derive owner from secret key) ───────────
+    // Constraint 1: Ownership (derive owner from secret key)
     let owner = compute_owner(secret_key);
 
-    // ── Constraint 2: Old commitment reconstruction ──────────────────────
+    // Constraint 2: Old commitment reconstruction
     let old_commitment = compute_commitment(owner, asset, amount, debt, debt_asset, protocol, nonce);
 
-    // ── Constraint 3: Merkle inclusion proof ─────────────────────────────
+    // Constraint 3: Merkle inclusion proof
     let computed_root = compute_merkle_root(old_commitment, merkle_index, merkle_path);
     assert(computed_root == merkle_root, "Invalid Merkle proof: root mismatch");
 
-    // ── Constraint 4: Nullifier correctness ──────────────────────────────
+    // Constraint 4: Nullifier correctness
     let computed_nullifier = compute_nullifier(secret_key, old_commitment, ACTION_BORROW);
     assert(computed_nullifier == nullifier, "Invalid nullifier");
 
-    // ── Constraint 5: State transition ───────────────────────────────────
+    // Constraint 5: State transition
     assert(borrow_amount != 0, "Borrow amount must be non-zero");
     let new_debt = debt + borrow_amount;
     let new_amount = amount - relayer_fee;
 
-    // ── Constraint 6: New commitment verification ────────────────────────
+    // Constraint 6: New commitment verification
     let computed_new_commitment = compute_commitment(
         owner, asset, new_amount, new_debt, debt_asset, protocol, new_nonce,
     );
     assert(computed_new_commitment == new_commitment, "Invalid new commitment");
 
-    // ── Constraint 7: Health factor check ────────────────────────────────
+    // Constraint 7: Health factor check
     assert_health_factor(
         new_amount,
         oracle_price_collateral,
@@ -103,19 +78,19 @@ fn main(
         liquidation_threshold,
     );
 
-    // ── Constraint 8: Fee bounds ─────────────────────────────────────────
+    // Constraint 8: Fee bounds
     assert(
         max_relayer_fee.lt(relayer_fee) == false,
         "Relayer fee exceeds maximum",
     );
 
-    // ── Constraint 9: Protocol match ─────────────────────────────────────
+    // Constraint 9: Protocol match
     assert(protocol == protocol_id, "Protocol mismatch");
 }
 
-// ──────────────────────────────────────────────────────────────────────────
+// --------------------------------------------------------------------------
 // Tests
-// ──────────────────────────────────────────────────────────────────────────
+// --------------------------------------------------------------------------
 
 /// Helper: build a trivial Merkle path where all siblings are zero.
 /// The root is computed by hashing the leaf up through 20 levels of zero siblings.
@@ -125,14 +100,11 @@ fn test_merkle_path() -> [Field; 20] {
 
 /// Helper: compute a Merkle root from a leaf at index 0 with all-zero siblings.
 fn test_merkle_root(leaf: Field) -> Field {
-    use privacy_lib::compute_merkle_root;
     compute_merkle_root(leaf, 0, test_merkle_path())
 }
 
 #[test]
 fn test_borrow_valid() {
-    use privacy_lib::{compute_commitment, compute_owner, compute_nullifier, ACTION_BORROW};
-
     let secret_key = 0x1234;
     let owner = compute_owner(secret_key);
     let asset = 0xdead;
@@ -170,8 +142,6 @@ fn test_borrow_valid() {
 
 #[test(should_fail_with = "Invalid Merkle proof: root mismatch")]
 fn test_borrow_wrong_secret_key_fails() {
-    use privacy_lib::{compute_commitment, compute_owner, compute_nullifier, ACTION_BORROW};
-
     let secret_key = 0x1234;
     let wrong_secret_key = 0x5678;
     let owner = compute_owner(secret_key);
@@ -189,8 +159,6 @@ fn test_borrow_wrong_secret_key_fails() {
     let oracle_price_debt = 1000000000000000000;
     let liquidation_threshold = 825000000000000000;
 
-    // Build commitment with the real owner — but pass wrong_secret_key to main()
-    // which will derive a different owner, producing a different commitment → root mismatch
     let old_commitment = compute_commitment(owner, asset, amount, debt, debt_asset, protocol, nonce);
     let merkle_root = test_merkle_root(old_commitment);
     let nullifier = compute_nullifier(wrong_secret_key, old_commitment, ACTION_BORROW);
@@ -211,8 +179,6 @@ fn test_borrow_wrong_secret_key_fails() {
 
 #[test(should_fail_with = "Invalid Merkle proof: root mismatch")]
 fn test_borrow_bad_merkle_root_fails() {
-    use privacy_lib::{compute_commitment, compute_owner, compute_nullifier, ACTION_BORROW};
-
     let secret_key = 0x1234;
     let owner = compute_owner(secret_key);
     let asset = 0xdead;
@@ -249,8 +215,6 @@ fn test_borrow_bad_merkle_root_fails() {
 
 #[test(should_fail_with = "Invalid nullifier")]
 fn test_borrow_wrong_nullifier_fails() {
-    use privacy_lib::{compute_commitment, compute_owner, ACTION_BORROW};
-
     let secret_key = 0x1234;
     let owner = compute_owner(secret_key);
     let asset = 0xdead;
@@ -287,8 +251,6 @@ fn test_borrow_wrong_nullifier_fails() {
 
 #[test(should_fail_with = "Invalid new commitment")]
 fn test_borrow_wrong_new_commitment_fails() {
-    use privacy_lib::{compute_commitment, compute_owner, compute_nullifier, ACTION_BORROW};
-
     let secret_key = 0x1234;
     let owner = compute_owner(secret_key);
     let asset = 0xdead;
@@ -322,8 +284,6 @@ fn test_borrow_wrong_new_commitment_fails() {
 
 #[test(should_fail_with = "Position is unhealthy: health factor below threshold")]
 fn test_borrow_health_factor_too_low_fails() {
-    use privacy_lib::{compute_commitment, compute_owner, compute_nullifier, ACTION_BORROW};
-
     let secret_key = 0x1234;
     let owner = compute_owner(secret_key);
     let asset = 0xdead;
@@ -333,7 +293,7 @@ fn test_borrow_health_factor_too_low_fails() {
     let protocol = 1;
     let nonce = 0xabcd;
     let new_nonce = 0xef01;
-    let borrow_amount = 9000000000000000000; // 9e18 — way too much debt
+    let borrow_amount = 9000000000000000000; // 9e18 -- way too much debt
     let relayer_fee = 10000000000000000;
     let max_relayer_fee = 50000000000000000;
     let oracle_price_collateral = 1000000000000000000;
@@ -360,8 +320,6 @@ fn test_borrow_health_factor_too_low_fails() {
 
 #[test(should_fail_with = "Relayer fee exceeds maximum")]
 fn test_borrow_fee_exceeds_max_fails() {
-    use privacy_lib::{compute_commitment, compute_owner, compute_nullifier, ACTION_BORROW};
-
     let secret_key = 0x1234;
     let owner = compute_owner(secret_key);
     let asset = 0xdead;
@@ -373,7 +331,7 @@ fn test_borrow_fee_exceeds_max_fails() {
     let new_nonce = 0xef01;
     let borrow_amount = 2000000000000000000;
     let relayer_fee = 100000000000000000; // 0.1e18
-    let max_relayer_fee = 50000000000000000; // 0.05e18 — less than actual fee
+    let max_relayer_fee = 50000000000000000; // 0.05e18 -- less than actual fee
     let oracle_price_collateral = 1000000000000000000;
     let oracle_price_debt = 1000000000000000000;
     let liquidation_threshold = 825000000000000000;
@@ -398,8 +356,6 @@ fn test_borrow_fee_exceeds_max_fails() {
 
 #[test(should_fail_with = "Borrow amount must be non-zero")]
 fn test_borrow_zero_amount_fails() {
-    use privacy_lib::{compute_commitment, compute_owner, compute_nullifier, ACTION_BORROW};
-
     let secret_key = 0x1234;
     let owner = compute_owner(secret_key);
     let asset = 0xdead;

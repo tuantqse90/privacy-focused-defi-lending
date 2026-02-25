@@ -27,7 +27,7 @@ contract MockZKVerifier is IZKVerifier {
         uint256 /* circuitId */,
         bytes calldata /* proof */,
         bytes32[] calldata /* publicInputs */
-    ) external pure override returns (bool) {
+    ) external override returns (bool) {
         return true;
     }
 

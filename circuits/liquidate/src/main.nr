@@ -1,7 +1,7 @@
 use privacy_lib::{
     compute_commitment, compute_nullifier, compute_merkle_root,
     assert_unhealthy,
-    ACTION_LIQUIDATE, SCALE_FACTOR, TREE_DEPTH,
+    ACTION_LIQUIDATE, SCALE_FACTOR,
 };
 
 /// Liquidate circuit: proves a position is unhealthy and can be partially liquidated.
@@ -61,22 +61,22 @@ fn main(
     liquidation_bonus: pub Field,
     close_factor: pub Field,
 ) {
-    // Suppress unused variable warning — liquidator_address is validated on-chain
+    // Suppress unused variable warning -- liquidator_address is validated on-chain
     let _ = liquidator_address;
 
-    // ── Constraint 1: Old commitment reconstruction ──────────────────────
+    // -- Constraint 1: Old commitment reconstruction --------------------------
     let old_commitment = compute_commitment(owner, asset, amount, debt, debt_asset, protocol, nonce);
 
-    // ── Constraint 2: Merkle inclusion proof ─────────────────────────────
+    // -- Constraint 2: Merkle inclusion proof ---------------------------------
     let computed_root = compute_merkle_root(old_commitment, merkle_index, merkle_path);
     assert(computed_root == merkle_root, "Invalid Merkle proof: root mismatch");
 
-    // ── Constraint 3: Nullifier correctness ──────────────────────────────
+    // -- Constraint 3: Nullifier correctness ----------------------------------
     // Uses liquidation_key instead of owner's secret_key
     let computed_nullifier = compute_nullifier(liquidation_key, old_commitment, ACTION_LIQUIDATE);
     assert(computed_nullifier == nullifier, "Invalid nullifier");
 
-    // ── Constraint 4: Position is unhealthy ──────────────────────────────
+    // -- Constraint 4: Position is unhealthy ----------------------------------
     assert_unhealthy(
         amount,
         oracle_price_collateral,
@@ -85,7 +85,7 @@ fn main(
         liquidation_threshold,
     );
 
-    // ── Constraint 5: Close factor check ─────────────────────────────────
+    // -- Constraint 5: Close factor check -------------------------------------
     // debt_to_cover must not exceed the allowed fraction of total debt
     // debt_to_cover * SCALE_FACTOR <= debt * close_factor
     assert(debt_to_cover != 0, "Debt to cover must be non-zero");
@@ -96,56 +96,53 @@ fn main(
         "Exceeds close factor: too much debt covered",
     );
 
-    // ── Constraint 6: Seized collateral calculation (division-free) ──────
-    // seized * price_c == debt_to_cover * price_d * (SCALE_FACTOR + bonus)
-    let left = seized * oracle_price_collateral;
+    // -- Constraint 6: Seized collateral calculation (division-free) ----------
+    // seized * price_c * SCALE_FACTOR == debt_to_cover * price_d * (SCALE_FACTOR + bonus)
+    let left = seized * oracle_price_collateral * SCALE_FACTOR;
     let right = debt_to_cover * oracle_price_debt * (SCALE_FACTOR + liquidation_bonus);
     assert(left == right, "Invalid seized collateral calculation");
 
-    // ── Constraint 7: Seized bounds ──────────────────────────────────────
+    // -- Constraint 7: Seized bounds ------------------------------------------
     assert(
         amount.lt(seized) == false,
         "Seized collateral exceeds total collateral",
     );
 
-    // ── Constraint 8: Public match ───────────────────────────────────────
+    // -- Constraint 8: Public match -------------------------------------------
     assert(seized == liquidation_amount, "Seized amount mismatch with public input");
 
-    // ── Constraint 9: State transition ───────────────────────────────────
+    // -- Constraint 9: State transition ---------------------------------------
     let new_amount = amount - seized;
     let new_debt = debt - debt_to_cover;
 
-    // ── Constraint 10: New commitment verification ───────────────────────
+    // -- Constraint 10: New commitment verification ---------------------------
     let computed_new_commitment = compute_commitment(
         owner, asset, new_amount, new_debt, debt_asset, protocol, new_nonce,
     );
     assert(computed_new_commitment == new_commitment, "Invalid new commitment");
 
-    // ── Protocol match ───────────────────────────────────────────────────
+    // -- Protocol match -------------------------------------------------------
     assert(protocol == protocol_id, "Protocol mismatch");
 }
 
-// ──────────────────────────────────────────────────────────────────────────
+// -------------------------------------------------------------------------
 // Tests
-// ──────────────────────────────────────────────────────────────────────────
+// -------------------------------------------------------------------------
 
 fn test_merkle_path() -> [Field; 20] {
     [0; 20]
 }
 
 fn test_merkle_root(leaf: Field) -> Field {
-    use privacy_lib::compute_merkle_root;
     compute_merkle_root(leaf, 0, test_merkle_path())
 }
 
 #[test]
 fn test_liquidate_valid() {
-    use privacy_lib::{compute_commitment, compute_nullifier, ACTION_LIQUIDATE, SCALE_FACTOR};
-
     let owner = 0xAAAA;
     let asset = 0xdead;
     let amount = 10000000000000000000; // 10e18 collateral
-    let debt = 15000000000000000000; // 15e18 debt — position is unhealthy
+    let debt = 15000000000000000000; // 15e18 debt -- position is unhealthy
     let debt_asset = 0xbeef;
     let protocol = 1;
     let nonce = 0xabcd;
@@ -182,12 +179,10 @@ fn test_liquidate_valid() {
 
 #[test(should_fail_with = "Position is healthy: cannot liquidate")]
 fn test_liquidate_healthy_position_fails() {
-    use privacy_lib::{compute_commitment, compute_nullifier, ACTION_LIQUIDATE, SCALE_FACTOR};
-
     let owner = 0xAAAA;
     let asset = 0xdead;
     let amount = 10000000000000000000; // 10e18 collateral
-    let debt = 2000000000000000000; // 2e18 debt — position is healthy
+    let debt = 2000000000000000000; // 2e18 debt -- position is healthy
     let debt_asset = 0xbeef;
     let protocol = 1;
     let nonce = 0xabcd;
@@ -221,8 +216,6 @@ fn test_liquidate_healthy_position_fails() {
 
 #[test(should_fail_with = "Exceeds close factor: too much debt covered")]
 fn test_liquidate_exceeds_close_factor_fails() {
-    use privacy_lib::{compute_commitment, compute_nullifier, ACTION_LIQUIDATE, SCALE_FACTOR};
-
     let owner = 0xAAAA;
     let asset = 0xdead;
     let amount = 10000000000000000000;
@@ -237,7 +230,7 @@ fn test_liquidate_exceeds_close_factor_fails() {
     let liquidation_threshold = 825000000000000000;
     let liquidation_bonus = 50000000000000000;
     let close_factor = 500000000000000000; // 50%
-    let debt_to_cover = 10000000000000000000; // 10e18 — exceeds 50% of 15e18
+    let debt_to_cover = 10000000000000000000; // 10e18 -- exceeds 50% of 15e18
 
     // seized calculation for the claimed debt_to_cover
     let seized = 10500000000000000000;
@@ -262,8 +255,6 @@ fn test_liquidate_exceeds_close_factor_fails() {
 
 #[test(should_fail_with = "Invalid seized collateral calculation")]
 fn test_liquidate_wrong_seized_calc_fails() {
-    use privacy_lib::{compute_commitment, compute_nullifier, ACTION_LIQUIDATE, SCALE_FACTOR};
-
     let owner = 0xAAAA;
     let asset = 0xdead;
     let amount = 10000000000000000000;
@@ -301,12 +292,10 @@ fn test_liquidate_wrong_seized_calc_fails() {
 
 #[test(should_fail_with = "Seized collateral exceeds total collateral")]
 fn test_liquidate_seized_exceeds_collateral_fails() {
-    use privacy_lib::{compute_commitment, compute_nullifier, ACTION_LIQUIDATE, SCALE_FACTOR};
-
     let owner = 0xAAAA;
     let asset = 0xdead;
-    let amount = 3000000000000000000; // 3e18 — small collateral
-    let debt = 15000000000000000000; // 15e18 — very unhealthy
+    let amount = 3000000000000000000; // 3e18 -- small collateral
+    let debt = 15000000000000000000; // 15e18 -- very unhealthy
     let debt_asset = 0xbeef;
     let protocol = 1;
     let nonce = 0xabcd;
@@ -339,8 +328,6 @@ fn test_liquidate_seized_exceeds_collateral_fails() {
 
 #[test(should_fail_with = "Invalid Merkle proof: root mismatch")]
 fn test_liquidate_bad_merkle_root_fails() {
-    use privacy_lib::{compute_commitment, compute_nullifier, ACTION_LIQUIDATE, SCALE_FACTOR};
-
     let owner = 0xAAAA;
     let asset = 0xdead;
     let amount = 10000000000000000000;
@@ -378,8 +365,6 @@ fn test_liquidate_bad_merkle_root_fails() {
 
 #[test(should_fail_with = "Invalid nullifier")]
 fn test_liquidate_wrong_nullifier_fails() {
-    use privacy_lib::{compute_commitment, ACTION_LIQUIDATE, SCALE_FACTOR};
-
     let owner = 0xAAAA;
     let asset = 0xdead;
     let amount = 10000000000000000000;
@@ -417,8 +402,6 @@ fn test_liquidate_wrong_nullifier_fails() {
 
 #[test(should_fail_with = "Debt to cover must be non-zero")]
 fn test_liquidate_zero_debt_to_cover_fails() {
-    use privacy_lib::{compute_commitment, compute_nullifier, ACTION_LIQUIDATE, SCALE_FACTOR};
-
     let owner = 0xAAAA;
     let asset = 0xdead;
     let amount = 10000000000000000000;

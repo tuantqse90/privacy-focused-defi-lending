@@ -2,7 +2,21 @@
 
 ## Next Steps Roadmap (Post-TODO Completion)
 
-All core TODOs complete. Project audit-ready.
+All core TODOs complete. Project audit-ready. Real ZK verification integrated.
+
+### Real ZK Verifier Integration — COMPLETE (2026-02-25 09:00)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| Z1 | Toolchain setup | **Done** | nargo 0.36.0 + bb 0.58.0 installed; all 36 circuit tests pass after fixing non-ASCII comments, `to_le_bits` syntax, inner `use` statements, and latent liquidate SCALE_FACTOR bug |
+| Z2 | Generate verifier contracts | **Done** | 5 Noir-generated Ultraplonk Solidity verifiers (13.8KB each), pre-compiled with solc (via_ir incompatible), stored in `contracts/verifiers-compiled/verifiers.json` |
+| Z3 | ZKVerifier router refactor | **Done** | `circuitVerifiers` mapping, `setCircuitVerifier()`, `ICircuitVerifier` interface. Router delegates to per-circuit verifier, falls back to legacy VK placeholder |
+| Z4 | Proof fixture generation | **Done** | Python Poseidon (all widths t=2,3,4,8) in `scripts/populate-prover-toml.py`, real deposit proof generated (2144 bytes), verified locally and on-chain |
+| Z5 | Real verification tests | **Done** | 9 new tests: valid proof acceptance (router + direct), tampered/truncated proof rejection, wrong commitment/amount/asset rejection, gas measurement (~393k), VK hash introspection |
+| Z6 | Deploy script update | **Done** | `DEPLOY_CIRCUIT_VERIFIERS=true` env var triggers bytecode deployment from JSON; falls back to legacy VKs otherwise |
+| Z7 | CI update | **Done** | circuit-tests job: verifier generation step + artifact upload |
+
+**Test counts:** 207 Foundry (was 198), real ZK proof verification operational end-to-end.
 
 ### Audit Package — COMPLETE (2026-02-25 03:15)
 

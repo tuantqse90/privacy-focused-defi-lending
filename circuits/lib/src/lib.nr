@@ -1,8 +1,8 @@
 use std::hash::poseidon::bn254::{hash_1, hash_2, hash_3, hash_7};
 
-// ──────────────────────────────────────────────────────────────────────────
+// --------------------------------------------------------------------------
 // Constants
-// ──────────────────────────────────────────────────────────────────────────
+// --------------------------------------------------------------------------
 
 /// Merkle tree depth (supports 2^20 = 1,048,576 leaves).
 pub global TREE_DEPTH: u32 = 20;
@@ -10,15 +10,15 @@ pub global TREE_DEPTH: u32 = 20;
 /// Scale factor for fixed-point arithmetic (1e18).
 pub global SCALE_FACTOR: Field = 1000000000000000000;
 
-/// Action nonce constants — used in nullifier derivation to bind nullifiers to specific actions.
+/// Action nonce constants -- used in nullifier derivation to bind nullifiers to specific actions.
 pub global ACTION_BORROW: Field = 1;
 pub global ACTION_REPAY: Field = 2;
 pub global ACTION_WITHDRAW: Field = 3;
 pub global ACTION_LIQUIDATE: Field = 4;
 
-// ──────────────────────────────────────────────────────────────────────────
+// --------------------------------------------------------------------------
 // Note Commitment
-// ──────────────────────────────────────────────────────────────────────────
+// --------------------------------------------------------------------------
 
 /// Compute a note commitment from its constituent fields.
 ///
@@ -37,9 +37,9 @@ pub fn compute_commitment(
     hash_7([owner, asset, amount, debt, debt_asset, protocol, nonce])
 }
 
-// ──────────────────────────────────────────────────────────────────────────
+// --------------------------------------------------------------------------
 // Owner Derivation
-// ──────────────────────────────────────────────────────────────────────────
+// --------------------------------------------------------------------------
 
 /// Derive a public owner identifier from a secret key.
 ///
@@ -50,9 +50,9 @@ pub fn compute_owner(secret_key: Field) -> Field {
     hash_1([secret_key])
 }
 
-// ──────────────────────────────────────────────────────────────────────────
+// --------------------------------------------------------------------------
 // Nullifier Derivation
-// ──────────────────────────────────────────────────────────────────────────
+// --------------------------------------------------------------------------
 
 /// Compute a nullifier that binds a key, commitment, and action together.
 ///
@@ -65,9 +65,9 @@ pub fn compute_nullifier(key: Field, commitment: Field, action_nonce: Field) -> 
     hash_3([key, commitment, action_nonce])
 }
 
-// ──────────────────────────────────────────────────────────────────────────
+// --------------------------------------------------------------------------
 // Merkle Proof Verification
-// ──────────────────────────────────────────────────────────────────────────
+// --------------------------------------------------------------------------
 
 /// Verify a Merkle inclusion proof and return the computed root.
 ///
@@ -76,17 +76,17 @@ pub fn compute_nullifier(key: Field, commitment: Field, action_nonce: Field) -> 
 /// child at level `i`.
 ///
 /// Uses a branchless conditional swap to avoid duplicating hash constraints:
-///   bit=0 → (current, sibling), bit=1 → (sibling, current)
+///   bit=0 -> (current, sibling), bit=1 -> (sibling, current)
 /// This halves the Poseidon hash gates vs an if/else branch (1 hash per level, not 2).
 ///
 /// Uses Poseidon over BN254 (t=3, circomlib-compatible) for each tree level.
 pub fn compute_merkle_root(leaf: Field, index: Field, path: [Field; 20]) -> Field {
-    let index_bits = index.to_le_bits(TREE_DEPTH);
+    let index_bits: [u1; 20] = index.to_le_bits();
     let mut current = leaf;
 
-    for i in 0..TREE_DEPTH {
+    for i in 0..20 {
         let sibling = path[i];
-        // Branchless swap: bit=0 → (current, sibling), bit=1 → (sibling, current)
+        // Branchless swap: bit=0 -> (current, sibling), bit=1 -> (sibling, current)
         let bit = index_bits[i] as Field;
         let left = current + bit * (sibling - current);
         let right = sibling + bit * (current - sibling);
@@ -96,9 +96,9 @@ pub fn compute_merkle_root(leaf: Field, index: Field, path: [Field; 20]) -> Fiel
     current
 }
 
-// ──────────────────────────────────────────────────────────────────────────
+// --------------------------------------------------------------------------
 // Health Factor Checks
-// ──────────────────────────────────────────────────────────────────────────
+// --------------------------------------------------------------------------
 
 /// Assert that a position is healthy (collateral value >= required value).
 ///
