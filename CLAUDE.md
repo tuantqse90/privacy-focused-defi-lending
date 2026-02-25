@@ -210,6 +210,12 @@ pnpm test                              # Run all tests
 - Functional React components with hooks
 - Path aliases via tsconfig
 
+## Environment Files
+
+- **`.env.testnet`** — Monad testnet config: RPC URL, deployer key, contract addresses, service configs. Load this when running testnet tests or deploying to testnet.
+- **`.env`** — Production/mainnet config (same structure). Load this for mainnet operations.
+- **Do NOT ask the user for RPC URLs or keys** — they are already in these files. Just `source` the appropriate env file.
+
 ## Security Rules
 
 - NEVER log proof contents, secret keys, note data, or user IPs in backend services
