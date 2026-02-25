@@ -2,7 +2,46 @@
 
 ## Next Steps Roadmap (Post-TODO Completion)
 
-All core TODOs complete. Project audit-ready. Real ZK verification integrated.
+All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation.
+
+### E2E Tests with Real ZK Proofs — COMPLETE (2026-02-25 12:00)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| E1 | `tests/helpers/deployer.py` update | **Done** | Added `deploy_circuit_verifiers: bool` param to `deploy_contracts()`. Sets `DEPLOY_CIRCUIT_VERIFIERS=true` env var for forge script |
+| E2 | `tests/helpers/contract_client.py` update | **Done** | Added `zeroHashes(uint256)` and `filledSubtrees(uint256)` ABI entries. `PMClient.get_zero_hashes()` and `get_filled_subtrees()` methods |
+| E3 | `tests/helpers/prover.py` (NEW) | **Done** | `ProofGenerator` class: Poseidon crypto via importlib, `_compute_zero_hashes_python()`, Merkle path builder, 5 circuit proof generators. Binary format: PI(N×32B) + proof(2144B) |
+| E4 | `tests/conftest.py` update | **Done** | Separate Anvil instance (port 8547) with real circuit verifiers. Session-scoped `real_zk_*` fixtures, `proof_generator` fixture. Gated on `HAS_NARGO` and `HAS_BB` |
+| E5 | `tests/e2e/test_real_zk_lifecycle.py` (NEW) | **Done** | 7 test classes: deposit, borrow, repay, withdraw, full lifecycle, liquidate, tampered proof rejection. All use real nargo/bb proof generation |
+
+**Key design decisions:**
+- Separate Anvil instance (port 8547) isolates real ZK tests from mock-proof tests
+- Poseidon imported from `scripts/populate-prover-toml.py` via importlib (no code duplication)
+- On-chain `zeroHashes` used for Merkle paths to match `isKnownRoot()` check
+- Chained operations track leaf list and build proper Merkle paths for arbitrary indices
+- Liquidation test: deposit → borrow at 2e18 price (healthy) → liquidate at 1e18 price (unhealthy)
+- All tests skip gracefully without nargo/bb installed (`pytest.mark.skipif`)
+
+**Files changed:** 5 (2 new, 3 modified)
+
+### Real Proof Fixtures for All 5 Circuits — COMPLETE (2026-02-25 10:30)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| P1 | Extend populate-prover-toml.py | **Done** | 4 new generators (borrow, repay, withdraw, liquidate) with Merkle tree, nullifier, commitment computation. Zero-path Merkle proofs at index 0 |
+| P2 | Generate proofs for all circuits | **Done** | nargo execute + bb prove + bb verify for all 4 remaining circuits. All proofs 2144 bytes |
+| P3 | Save hex fixtures | **Done** | 12 new fixture files (4 circuits x 3: verifier.hex, proof.hex, public-inputs.hex) in contracts/test/fixtures/ |
+| P4 | Extend ZKVerifierReal.t.sol | **Done** | 25 tests total (was 9): 5 valid proof, 5 tampered proof, 1 truncated, 7 wrong PI, 5 gas measurement, 1 VK hash, 1 direct verifier. All 5 verifiers deployed in setUp() |
+
+**Test values:**
+- Borrow: 1e18 collateral, borrow 0.3e18, fee 0.01e18, HF pass (price_c=2e18)
+- Repay: 1e18 collateral, 0.3e18 debt, repay 0.1e18, fee 0.01e18
+- Withdraw: 1e18 collateral, no debt, withdraw 0.5e18, fee 0.01e18, partial
+- Liquidate: 0.5e18 collateral, 0.45e18 debt (unhealthy), cover 0.1e18, seize 0.105e18 (5% bonus)
+
+**Gas (Ultraplonk BN254 precompiles):** deposit ~393k, borrow ~396k, repay ~395k, withdraw ~397k, liquidate ~397k
+
+**Test counts:** 223 Foundry (was 207), real ZK proof verification for all 5 circuits.
 
 ### Real ZK Verifier Integration — COMPLETE (2026-02-25 09:00)
 
@@ -15,8 +54,6 @@ All core TODOs complete. Project audit-ready. Real ZK verification integrated.
 | Z5 | Real verification tests | **Done** | 9 new tests: valid proof acceptance (router + direct), tampered/truncated proof rejection, wrong commitment/amount/asset rejection, gas measurement (~393k), VK hash introspection |
 | Z6 | Deploy script update | **Done** | `DEPLOY_CIRCUIT_VERIFIERS=true` env var triggers bytecode deployment from JSON; falls back to legacy VKs otherwise |
 | Z7 | CI update | **Done** | circuit-tests job: verifier generation step + artifact upload |
-
-**Test counts:** 207 Foundry (was 198), real ZK proof verification operational end-to-end.
 
 ### Audit Package — COMPLETE (2026-02-25 03:15)
 

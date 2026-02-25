@@ -20,8 +20,10 @@ from fixtures.wallets import ALICE, BOB, CHARLIE, DEPLOYER, RELAYER_OPERATOR
 from helpers.anvil import AnvilProcess
 from helpers.contract_client import ERC20Client, LiquidationKeyRegistryClient, PMClient, RelayerClient, VaultClient, ViewKeyRegistryClient
 from helpers.deployer import DeployedAddresses, deploy_contracts, deploy_mock_adapter, deploy_mock_erc20
+from helpers.prover import HAS_NARGO, HAS_BB, ProofGenerator
 
 ANVIL_PORT = 8546
+ANVIL_PORT_REAL_ZK = 8547
 DEPOSIT_AMOUNT = 10**18  # 1 token
 
 
@@ -206,3 +208,111 @@ def vkr(w3: Web3, addresses: DeployedAddresses) -> ViewKeyRegistryClient:
     if not addresses.view_key_registry:
         pytest.skip("ViewKeyRegistry not deployed")
     return ViewKeyRegistryClient(w3, addresses.view_key_registry)
+
+
+# ---------------------------------------------------------------------------
+# Real ZK proof fixtures — separate Anvil instance with real circuit verifiers
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture(scope="session")
+def real_zk_anvil():
+    """Start a separate Anvil instance for real ZK proof tests."""
+    if not _has_binary("anvil"):
+        pytest.skip("anvil not installed")
+    if not HAS_NARGO or not HAS_BB:
+        pytest.skip("nargo or bb not installed")
+    proc = AnvilProcess()
+    proc.start(port=ANVIL_PORT_REAL_ZK)
+    yield proc
+    proc.stop()
+
+
+@pytest.fixture(scope="session")
+def real_zk_w3(real_zk_anvil: AnvilProcess) -> Web3:
+    """Web3 instance for real ZK proof tests."""
+    return Web3(Web3.HTTPProvider(real_zk_anvil.rpc_url))
+
+
+@pytest.fixture(scope="session")
+def real_zk_addresses(real_zk_anvil: AnvilProcess) -> DeployedAddresses:
+    """Deploy contracts with real circuit verifiers."""
+    if not _has_binary("forge"):
+        pytest.skip("forge not installed")
+    return deploy_contracts(
+        real_zk_anvil.rpc_url,
+        DEPLOYER.private_key,
+        deploy_circuit_verifiers=True,
+    )
+
+
+@pytest.fixture(scope="session")
+def real_zk_token_address(real_zk_w3: Web3) -> str:
+    """Deploy MockERC20 on the real ZK Anvil instance."""
+    return deploy_mock_erc20(real_zk_w3, DEPLOYER.address, DEPLOYER.private_key)
+
+
+@pytest.fixture(scope="session")
+def real_zk_setup(
+    real_zk_w3: Web3,
+    real_zk_addresses: DeployedAddresses,
+    real_zk_token_address: str,
+) -> None:
+    """One-time setup for real ZK tests: mock adapter, denominations, fund users."""
+    vault = VaultClient(real_zk_w3, real_zk_addresses.privacy_vault)
+    token = ERC20Client(real_zk_w3, real_zk_token_address)
+    vault_owner = real_zk_addresses.timelock_controller or DEPLOYER.address
+
+    mock_adapter_addr = deploy_mock_adapter(real_zk_w3, DEPLOYER.address, DEPLOYER.private_key)
+    register_data = vault.contract.encode_abi(
+        "registerAdapter", [0, Web3.to_checksum_address(mock_adapter_addr)]
+    )
+    _send_impersonated_tx(real_zk_w3, vault_owner, real_zk_addresses.privacy_vault, register_data)
+
+    denom_data = vault.contract.encode_abi(
+        "setAllowedDenomination",
+        [Web3.to_checksum_address(real_zk_token_address), DEPOSIT_AMOUNT, True],
+    )
+    _send_impersonated_tx(real_zk_w3, vault_owner, real_zk_addresses.privacy_vault, denom_data)
+
+    for account in [ALICE, BOB, CHARLIE]:
+        token.mint(
+            account.address, 100 * DEPOSIT_AMOUNT, DEPLOYER.address, DEPLOYER.private_key
+        )
+        token.approve(
+            real_zk_addresses.privacy_vault,
+            2**256 - 1,
+            account.address,
+            account.private_key,
+        )
+
+
+@pytest.fixture
+def real_zk_snapshot(real_zk_anvil: AnvilProcess, real_zk_w3: Web3, real_zk_setup: None):
+    """Snapshot/revert for real ZK tests."""
+    snap = real_zk_anvil.snapshot(real_zk_w3)
+    yield
+    real_zk_anvil.revert(real_zk_w3, snap)
+
+
+@pytest.fixture
+def real_zk_vault(real_zk_w3: Web3, real_zk_addresses: DeployedAddresses) -> VaultClient:
+    return VaultClient(real_zk_w3, real_zk_addresses.privacy_vault, gas_limit=10_000_000)
+
+
+@pytest.fixture
+def real_zk_pm(real_zk_w3: Web3, real_zk_addresses: DeployedAddresses) -> PMClient:
+    return PMClient(real_zk_w3, real_zk_addresses.position_manager)
+
+
+@pytest.fixture
+def real_zk_token(real_zk_w3: Web3, real_zk_token_address: str) -> ERC20Client:
+    return ERC20Client(real_zk_w3, real_zk_token_address)
+
+
+@pytest.fixture(scope="session")
+def proof_generator() -> ProofGenerator:
+    """ProofGenerator instance for real ZK proof generation."""
+    if not HAS_NARGO or not HAS_BB:
+        pytest.skip("nargo or bb not installed")
+    return ProofGenerator()

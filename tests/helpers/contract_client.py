@@ -377,6 +377,21 @@ PM_ABI = [
             {"name": "nullifier", "type": "bytes32", "indexed": True},
         ],
     },
+    # Public array getters for Merkle tree internals
+    {
+        "type": "function",
+        "name": "zeroHashes",
+        "inputs": [{"name": "", "type": "uint256"}],
+        "outputs": [{"name": "", "type": "bytes32"}],
+        "stateMutability": "view",
+    },
+    {
+        "type": "function",
+        "name": "filledSubtrees",
+        "inputs": [{"name": "", "type": "uint256"}],
+        "outputs": [{"name": "", "type": "bytes32"}],
+        "stateMutability": "view",
+    },
 ]
 
 RELAYER_ABI = [
@@ -753,6 +768,14 @@ class PMClient:
 
     def is_nullified(self, nullifier: bytes) -> bool:
         return self.contract.functions.isNullified(nullifier).call()
+
+    def get_zero_hashes(self, depth: int = 20) -> list[bytes]:
+        """Read all zeroHashes from on-chain PositionManager state."""
+        return [self.contract.functions.zeroHashes(i).call() for i in range(depth)]
+
+    def get_filled_subtrees(self, depth: int = 20) -> list[bytes]:
+        """Read all filledSubtrees from on-chain PositionManager state."""
+        return [self.contract.functions.filledSubtrees(i).call() for i in range(depth)]
 
     def get_events(self, event_name: str, from_block: int = 0) -> list:
         return self.contract.events[event_name]().get_logs(fromBlock=from_block)

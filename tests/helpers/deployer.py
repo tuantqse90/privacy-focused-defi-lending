@@ -117,12 +117,18 @@ def load_testnet_deployment(network: str = "monad-testnet") -> DeploymentArtifac
     )
 
 
-def deploy_contracts(rpc_url: str, deployer_private_key: str) -> DeployedAddresses:
+def deploy_contracts(
+    rpc_url: str,
+    deployer_private_key: str,
+    deploy_circuit_verifiers: bool = False,
+) -> DeployedAddresses:
     """Run forge script DeployUpgradeable.s.sol and parse deployed addresses.
 
     Args:
         rpc_url: Anvil RPC URL (e.g. http://127.0.0.1:8546).
         deployer_private_key: Hex private key for the deployer account.
+        deploy_circuit_verifiers: If True, deploy real Noir-generated circuit
+            verifiers instead of legacy placeholder VKs.
 
     Returns:
         DeployedAddresses with checksummed contract addresses.
@@ -134,6 +140,9 @@ def deploy_contracts(rpc_url: str, deployer_private_key: str) -> DeployedAddress
     # vm.envUint expects hex string WITH "0x" prefix
     key = deployer_private_key if deployer_private_key.startswith("0x") else f"0x{deployer_private_key}"
     env["DEPLOYER_PRIVATE_KEY"] = key
+
+    if deploy_circuit_verifiers:
+        env["DEPLOY_CIRCUIT_VERIFIERS"] = "true"
 
     result = subprocess.run(
         [
