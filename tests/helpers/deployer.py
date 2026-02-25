@@ -236,7 +236,7 @@ def deploy_mock_erc20(w3: Web3, deployer_address: str, deployer_key: str) -> str
     )
 
     signed = w3.eth.account.sign_transaction(tx, deployer_key)
-    tx_hash = w3.eth.send_raw_transaction(signed.rawTransaction)
+    tx_hash = w3.eth.send_raw_transaction(signed.raw_transaction)
     receipt = w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
 
     if receipt["status"] != 1:
@@ -294,7 +294,7 @@ def _deploy_contract(
         pass  # Use provided gas limit as fallback
 
     signed = w3.eth.account.sign_transaction(tx, deployer_key)
-    tx_hash = w3.eth.send_raw_transaction(signed.rawTransaction)
+    tx_hash = w3.eth.send_raw_transaction(signed.raw_transaction)
     receipt = w3.eth.wait_for_transaction_receipt(tx_hash, timeout=timeout)
     if receipt["status"] != 1:
         raise RuntimeError(f"{artifact_name} deployment failed (gas: {receipt['gasUsed']})")
@@ -327,7 +327,7 @@ def _send_tx(
     except Exception:
         pass  # Use provided gas limit as fallback
     signed = w3.eth.account.sign_transaction(tx, deployer_key)
-    tx_hash = w3.eth.send_raw_transaction(signed.rawTransaction)
+    tx_hash = w3.eth.send_raw_transaction(signed.raw_transaction)
     receipt = w3.eth.wait_for_transaction_receipt(tx_hash, timeout=timeout)
     if receipt["status"] != 1:
         raise RuntimeError(f"Transaction to {to} failed (gas: {receipt['gasUsed']})")
@@ -453,7 +453,7 @@ def deploy_benchmark_contracts(
     except Exception:
         pass
     signed = w3.eth.account.sign_transaction(pm_proxy_tx, deployer_key)
-    tx_hash = w3.eth.send_raw_transaction(signed.rawTransaction)
+    tx_hash = w3.eth.send_raw_transaction(signed.raw_transaction)
     receipt = w3.eth.wait_for_transaction_receipt(tx_hash, timeout=120)
     if receipt["status"] != 1:
         raise RuntimeError(f"PM proxy deploy failed (gas: {receipt['gasUsed']})")
@@ -487,7 +487,7 @@ def deploy_benchmark_contracts(
     except Exception:
         pass
     signed = w3.eth.account.sign_transaction(vault_proxy_tx, deployer_key)
-    tx_hash = w3.eth.send_raw_transaction(signed.rawTransaction)
+    tx_hash = w3.eth.send_raw_transaction(signed.raw_transaction)
     receipt = w3.eth.wait_for_transaction_receipt(tx_hash, timeout=120)
     if receipt["status"] != 1:
         raise RuntimeError(f"Vault proxy deploy failed (gas: {receipt['gasUsed']})")
@@ -590,7 +590,7 @@ def deploy_mock_adapter(w3: Web3, deployer_address: str, deployer_key: str) -> s
     )
 
     signed = w3.eth.account.sign_transaction(tx, deployer_key)
-    tx_hash = w3.eth.send_raw_transaction(signed.rawTransaction)
+    tx_hash = w3.eth.send_raw_transaction(signed.raw_transaction)
     receipt = w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
 
     if receipt["status"] != 1:

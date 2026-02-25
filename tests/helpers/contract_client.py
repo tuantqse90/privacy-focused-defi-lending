@@ -569,7 +569,7 @@ class VaultClient:
             }
         )
         signed = self.w3.eth.account.sign_transaction(tx, sender_key)
-        tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
+        tx_hash = self.w3.eth.send_raw_transaction(signed.raw_transaction)
         return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=120)
 
     def borrow(
@@ -588,7 +588,7 @@ class VaultClient:
             }
         )
         signed = self.w3.eth.account.sign_transaction(tx, sender_key)
-        tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
+        tx_hash = self.w3.eth.send_raw_transaction(signed.raw_transaction)
         return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=120)
 
     def repay(
@@ -611,7 +611,7 @@ class VaultClient:
             }
         )
         signed = self.w3.eth.account.sign_transaction(tx, sender_key)
-        tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
+        tx_hash = self.w3.eth.send_raw_transaction(signed.raw_transaction)
         return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=120)
 
     def withdraw(
@@ -630,7 +630,7 @@ class VaultClient:
             }
         )
         signed = self.w3.eth.account.sign_transaction(tx, sender_key)
-        tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
+        tx_hash = self.w3.eth.send_raw_transaction(signed.raw_transaction)
         return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=120)
 
     def liquidate(
@@ -649,7 +649,7 @@ class VaultClient:
             }
         )
         signed = self.w3.eth.account.sign_transaction(tx, sender_key)
-        tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
+        tx_hash = self.w3.eth.send_raw_transaction(signed.raw_transaction)
         return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=120)
 
     def set_denomination(
@@ -666,7 +666,7 @@ class VaultClient:
             }
         )
         signed = self.w3.eth.account.sign_transaction(tx, sender_key)
-        tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
+        tx_hash = self.w3.eth.send_raw_transaction(signed.raw_transaction)
         return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
 
     def set_denominations_batch(
@@ -683,7 +683,7 @@ class VaultClient:
             }
         )
         signed = self.w3.eth.account.sign_transaction(tx, sender_key)
-        tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
+        tx_hash = self.w3.eth.send_raw_transaction(signed.raw_transaction)
         return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
 
     def get_deposit_count(self, asset: str, amount: int) -> int:
@@ -701,7 +701,7 @@ class VaultClient:
             }
         )
         signed = self.w3.eth.account.sign_transaction(tx, sender_key)
-        tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
+        tx_hash = self.w3.eth.send_raw_transaction(signed.raw_transaction)
         return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
 
     def get_encrypted_data_mode(self) -> int:
@@ -735,11 +735,11 @@ class VaultClient:
             }
         )
         signed = self.w3.eth.account.sign_transaction(tx, sender_key)
-        tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
+        tx_hash = self.w3.eth.send_raw_transaction(signed.raw_transaction)
         return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=120)
 
     def get_events(self, event_name: str, from_block: int = 0) -> list:
-        return self.contract.events[event_name]().get_logs(fromBlock=from_block)
+        return self.contract.events[event_name]().get_logs(from_block=from_block)
 
 
 class PMClient:
@@ -778,7 +778,7 @@ class PMClient:
         return [self.contract.functions.filledSubtrees(i).call() for i in range(depth)]
 
     def get_events(self, event_name: str, from_block: int = 0) -> list:
-        return self.contract.events[event_name]().get_logs(fromBlock=from_block)
+        return self.contract.events[event_name]().get_logs(from_block=from_block)
 
 
 class RelayerClient:
@@ -813,7 +813,7 @@ class RelayerClient:
             }
         )
         signed = self.w3.eth.account.sign_transaction(tx, sender_key)
-        tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
+        tx_hash = self.w3.eth.send_raw_transaction(signed.raw_transaction)
         return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
 
     def add_relayer(self, relayer: str, sender: str, sender_key: str) -> dict:
@@ -826,7 +826,7 @@ class RelayerClient:
             }
         )
         signed = self.w3.eth.account.sign_transaction(tx, sender_key)
-        tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
+        tx_hash = self.w3.eth.send_raw_transaction(signed.raw_transaction)
         return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
 
     def is_authorized(self, relayer: str) -> bool:
@@ -855,7 +855,7 @@ class ERC20Client:
             }
         )
         signed = self.w3.eth.account.sign_transaction(tx, sender_key)
-        tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
+        tx_hash = self.w3.eth.send_raw_transaction(signed.raw_transaction)
         return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
 
     def approve(self, spender: str, amount: int, sender: str, sender_key: str) -> dict:
@@ -868,7 +868,7 @@ class ERC20Client:
             }
         )
         signed = self.w3.eth.account.sign_transaction(tx, sender_key)
-        tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
+        tx_hash = self.w3.eth.send_raw_transaction(signed.raw_transaction)
         return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
 
     def balance_of(self, account: str) -> int:
@@ -899,7 +899,7 @@ class LiquidationKeyRegistryClient:
             }
         )
         signed = self.w3.eth.account.sign_transaction(tx, sender_key)
-        tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
+        tx_hash = self.w3.eth.send_raw_transaction(signed.raw_transaction)
         return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
 
     def get_liquidation_key(self) -> bytes:
@@ -1052,7 +1052,7 @@ class ViewKeyRegistryClient:
             }
         )
         signed = self.w3.eth.account.sign_transaction(tx, sender_key)
-        tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
+        tx_hash = self.w3.eth.send_raw_transaction(signed.raw_transaction)
         return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
 
     def register_view_key(
@@ -1076,7 +1076,7 @@ class ViewKeyRegistryClient:
             }
         )
         signed = self.w3.eth.account.sign_transaction(tx, sender_key)
-        tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
+        tx_hash = self.w3.eth.send_raw_transaction(signed.raw_transaction)
         return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
 
     def revoke_view_key(
@@ -1091,7 +1091,7 @@ class ViewKeyRegistryClient:
             }
         )
         signed = self.w3.eth.account.sign_transaction(tx, sender_key)
-        tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
+        tx_hash = self.w3.eth.send_raw_transaction(signed.raw_transaction)
         return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
 
     def delegate_view_key(
@@ -1113,7 +1113,7 @@ class ViewKeyRegistryClient:
             }
         )
         signed = self.w3.eth.account.sign_transaction(tx, sender_key)
-        tx_hash = self.w3.eth.send_raw_transaction(signed.rawTransaction)
+        tx_hash = self.w3.eth.send_raw_transaction(signed.raw_transaction)
         return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
 
     def note_depositor(self, commitment: bytes) -> str:
