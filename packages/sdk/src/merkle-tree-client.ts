@@ -24,11 +24,29 @@ export interface NoteEvent {
   protocolId?: number;
 }
 
+/** Options for MerkleTreeClient constructor. */
+export interface MerkleTreeClientOptions {
+  cacheTtlMs?: number;
+  maxCacheSize?: number;
+}
+
+/** Cached path entry. */
+interface CachedPathEntry {
+  path: MerklePath;
+  cachedAt: number;
+  root: string;
+}
+
 export class MerkleTreeClient {
   private indexerUrl: string;
+  private pathCache: Map<number, CachedPathEntry> = new Map();
+  private cacheTtlMs: number;
+  private maxCacheSize: number;
 
-  constructor(indexerUrl: string) {
+  constructor(indexerUrl: string, options?: MerkleTreeClientOptions) {
     this.indexerUrl = indexerUrl.replace(/\/$/, '');
+    this.cacheTtlMs = options?.cacheTtlMs ?? 60_000;
+    this.maxCacheSize = options?.maxCacheSize ?? 100;
   }
 
   /** Get current Merkle tree info (root, next leaf index, depth). */
@@ -50,17 +68,61 @@ export class MerkleTreeClient {
     return info.root;
   }
 
-  /** Get a Merkle proof path for a leaf at a given index. */
+  /** Get a Merkle proof path for a leaf at a given index. Uses cache if available. */
   async getPath(leafIndex: number): Promise<MerklePath> {
+    // Check cache
+    const cached = this.pathCache.get(leafIndex);
+    if (cached) {
+      const now = Date.now();
+      if (now - cached.cachedAt < this.cacheTtlMs) {
+        // Verify root hasn't changed
+        const currentRoot = await this.getRoot();
+        if (currentRoot === cached.root) {
+          return cached.path;
+        }
+        // Root changed — invalidate this entry
+        this.pathCache.delete(leafIndex);
+      } else {
+        // TTL expired
+        this.pathCache.delete(leafIndex);
+      }
+    }
+
     const data = await this.query<{
       merklePath: { siblings: string[]; pathIndices: number[]; root: string };
     }>(`{ merklePath(leafIndex: ${leafIndex}) { siblings pathIndices root } }`);
 
-    return {
+    const path: MerklePath = {
       siblings: data.merklePath.siblings as `0x${string}`[],
       pathIndices: data.merklePath.pathIndices,
       root: data.merklePath.root as `0x${string}`,
     };
+
+    // Store in cache with LRU eviction
+    if (this.pathCache.size >= this.maxCacheSize) {
+      // Evict oldest entry (first inserted)
+      const firstKey = this.pathCache.keys().next().value;
+      if (firstKey !== undefined) {
+        this.pathCache.delete(firstKey);
+      }
+    }
+    this.pathCache.set(leafIndex, {
+      path,
+      cachedAt: Date.now(),
+      root: data.merklePath.root,
+    });
+
+    return path;
+  }
+
+  /** Clear all cached paths. */
+  invalidateCache(): void {
+    this.pathCache.clear();
+  }
+
+  /** Get the current cache size (for testing). */
+  get cacheSize(): number {
+    return this.pathCache.size;
   }
 
   /** Get the total number of leaves inserted. */

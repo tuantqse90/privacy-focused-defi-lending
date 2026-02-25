@@ -269,6 +269,29 @@ VAULT_ABI = [
         "outputs": [{"name": "", "type": "uint8"}],
         "stateMutability": "view",
     },
+    # batchDeposit
+    {
+        "type": "function",
+        "name": "batchDeposit",
+        "inputs": [
+            {"name": "commitments", "type": "bytes32[]"},
+            {"name": "amounts", "type": "uint256[]"},
+            {"name": "assets", "type": "address[]"},
+            {"name": "protocolIds", "type": "uint256[]"},
+            {"name": "proofs", "type": "bytes[]"},
+            {"name": "publicInputs", "type": "bytes32[][]"},
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable",
+    },
+    # BatchDeposit event
+    {
+        "type": "event",
+        "name": "BatchDeposit",
+        "inputs": [
+            {"name": "count", "type": "uint256", "indexed": False},
+        ],
+    },
     # Errors
     {"type": "error", "name": "InvalidProof", "inputs": []},
     {"type": "error", "name": "NullifierAlreadyUsed", "inputs": []},
@@ -277,6 +300,8 @@ VAULT_ABI = [
     {"type": "error", "name": "InvalidDenomination", "inputs": []},
     {"type": "error", "name": "ZeroDenomination", "inputs": []},
     {"type": "error", "name": "InvalidMode", "inputs": []},
+    {"type": "error", "name": "BatchLengthMismatch", "inputs": []},
+    {"type": "error", "name": "BatchTooLarge", "inputs": []},
 ]
 
 LIQUIDATION_KEY_REGISTRY_ABI = [
@@ -317,6 +342,13 @@ PM_ABI = [
         "name": "insertLeaf",
         "inputs": [{"name": "commitment", "type": "bytes32"}],
         "outputs": [{"name": "index", "type": "uint256"}],
+        "stateMutability": "nonpayable",
+    },
+    {
+        "type": "function",
+        "name": "insertLeaves",
+        "inputs": [{"name": "commitments", "type": "bytes32[]"}],
+        "outputs": [{"name": "indices", "type": "uint256[]"}],
         "stateMutability": "nonpayable",
     },
     {
@@ -409,6 +441,18 @@ RELAYER_ABI = [
     },
     {
         "type": "function",
+        "name": "batchRelay",
+        "inputs": [
+            {"name": "opTypes", "type": "uint256[]"},
+            {"name": "proofs", "type": "bytes[]"},
+            {"name": "publicInputs", "type": "bytes32[][]"},
+            {"name": "relayNonces", "type": "bytes32[]"},
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable",
+    },
+    {
+        "type": "function",
         "name": "addRelayer",
         "inputs": [{"name": "relayer", "type": "address"}],
         "outputs": [],
@@ -466,10 +510,21 @@ RELAYER_ABI = [
             {"name": "relayNonce", "type": "bytes32", "indexed": False},
         ],
     },
+    # BatchRelayed event
+    {
+        "type": "event",
+        "name": "BatchRelayed",
+        "inputs": [
+            {"name": "relayer", "type": "address", "indexed": True},
+            {"name": "count", "type": "uint256", "indexed": False},
+        ],
+    },
     # Errors
     {"type": "error", "name": "UnauthorizedRelayer", "inputs": []},
     {"type": "error", "name": "RelayNonceAlreadyUsed", "inputs": []},
     {"type": "error", "name": "RelayFailed", "inputs": []},
+    {"type": "error", "name": "BatchRelayLengthMismatch", "inputs": []},
+    {"type": "error", "name": "BatchRelayTooLarge", "inputs": []},
 ]
 
 ERC20_ABI = [
@@ -542,9 +597,12 @@ class VaultClient:
         self.address = Web3.to_checksum_address(address)
         self.gas_limit = gas_limit
         try:
-            abi = _load_abi("PrivacyVault")
+            abi = _load_abi("PrivacyVaultUpgradeable")
         except FileNotFoundError:
-            abi = VAULT_ABI
+            try:
+                abi = _load_abi("PrivacyVault")
+            except FileNotFoundError:
+                abi = VAULT_ABI
         self.contract: Contract = w3.eth.contract(address=self.address, abi=abi)
 
     def deposit(
@@ -738,6 +796,34 @@ class VaultClient:
         tx_hash = self.w3.eth.send_raw_transaction(signed.raw_transaction)
         return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=120)
 
+    def batch_deposit(
+        self,
+        commitments: list[bytes],
+        amounts: list[int],
+        assets: list[str],
+        protocol_ids: list[int],
+        proofs: list[bytes],
+        public_inputs: list[list[bytes]],
+        sender: str,
+        sender_key: str,
+    ) -> dict:
+        # Each deposit requires ~2.5M gas for Poseidon Merkle insert through UUPS proxy
+        # Stay within typical block gas limits (Anvil default: 30M)
+        batch_gas = min(self.gas_limit * len(commitments), 29_000_000)
+        tx = self.contract.functions.batchDeposit(
+            commitments, amounts, assets, protocol_ids, proofs, public_inputs
+        ).build_transaction(
+            {
+                "from": sender,
+                "nonce": self.w3.eth.get_transaction_count(sender),
+                "gas": batch_gas,
+                "gasPrice": self.w3.eth.gas_price,
+            }
+        )
+        signed = self.w3.eth.account.sign_transaction(tx, sender_key)
+        tx_hash = self.w3.eth.send_raw_transaction(signed.raw_transaction)
+        return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=120)
+
     def get_events(self, event_name: str, from_block: int = 0) -> list:
         return self.contract.events[event_name]().get_logs(from_block=from_block)
 
@@ -749,9 +835,12 @@ class PMClient:
         self.w3 = w3
         self.address = Web3.to_checksum_address(address)
         try:
-            abi = _load_abi("PositionManager")
+            abi = _load_abi("PositionManagerUpgradeable")
         except FileNotFoundError:
-            abi = PM_ABI
+            try:
+                abi = _load_abi("PositionManager")
+            except FileNotFoundError:
+                abi = PM_ABI
         self.contract: Contract = w3.eth.contract(address=self.address, abi=abi)
 
     def get_root(self) -> bytes:
@@ -815,6 +904,29 @@ class RelayerClient:
         signed = self.w3.eth.account.sign_transaction(tx, sender_key)
         tx_hash = self.w3.eth.send_raw_transaction(signed.raw_transaction)
         return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
+
+    def batch_relay(
+        self,
+        op_types: list[int],
+        proofs: list[bytes],
+        public_inputs: list[list[bytes]],
+        relay_nonces: list[bytes],
+        sender: str,
+        sender_key: str,
+    ) -> dict:
+        tx = self.contract.functions.batchRelay(
+            op_types, proofs, public_inputs, relay_nonces
+        ).build_transaction(
+            {
+                "from": sender,
+                "nonce": self.w3.eth.get_transaction_count(sender),
+                "gas": 25_000_000,
+                "gasPrice": self.w3.eth.gas_price,
+            }
+        )
+        signed = self.w3.eth.account.sign_transaction(tx, sender_key)
+        tx_hash = self.w3.eth.send_raw_transaction(signed.raw_transaction)
+        return self.w3.eth.wait_for_transaction_receipt(tx_hash, timeout=60)
 
     def add_relayer(self, relayer: str, sender: str, sender_key: str) -> dict:
         tx = self.contract.functions.addRelayer(relayer).build_transaction(

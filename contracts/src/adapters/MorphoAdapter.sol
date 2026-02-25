@@ -3,6 +3,7 @@ pragma solidity ^0.8.22;
 
 import {ILendingAdapter} from "../interfaces/ILendingAdapter.sol";
 import {IMorpho} from "../interfaces/IMorpho.sol";
+import {IAggregatorV3} from "../interfaces/IAggregatorV3.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
@@ -30,6 +31,20 @@ contract MorphoAdapter is ILendingAdapter {
     /// @notice Thrown when a zero amount is provided where a nonzero value is required.
     error ZeroAmount();
 
+    /// @notice Thrown when no oracle is configured for the given asset.
+    /// @param asset The asset address lacking an oracle.
+    error OracleNotSet(address asset);
+
+    /// @notice Thrown when the oracle price is stale (exceeds maxPriceAge).
+    /// @param asset The asset address with a stale price.
+    /// @param updatedAt The timestamp of the last oracle update.
+    error StaleOraclePrice(address asset, uint256 updatedAt);
+
+    /// @notice Thrown when the oracle returns an invalid (zero or negative) price.
+    /// @param asset The asset address with an invalid price.
+    /// @param price The invalid price returned by the oracle.
+    error InvalidOraclePrice(address asset, int256 price);
+
     // ──────────────────────────────────────────────────────────────────────────
     // State
     // ──────────────────────────────────────────────────────────────────────────
@@ -54,6 +69,9 @@ contract MorphoAdapter is ILendingAdapter {
 
     /// @notice The close factor representing the max fraction of debt repayable in one liquidation (basis points).
     uint256 public closeFactor;
+
+    /// @notice Maximum age (in seconds) for an oracle price to be considered fresh.
+    uint256 public maxPriceAge;
 
     // ──────────────────────────────────────────────────────────────────────────
     // Modifiers
@@ -86,6 +104,7 @@ contract MorphoAdapter is ILendingAdapter {
         morpho = IMorpho(_morpho);
         owner = msg.sender;
         closeFactor = 5000; // 50% default
+        maxPriceAge = 3600; // 1 hour default
     }
 
     // ──────────────────────────────────────────────────────────────────────────
@@ -142,10 +161,20 @@ contract MorphoAdapter is ILendingAdapter {
     // ──────────────────────────────────────────────────────────────────────────
 
     /// @inheritdoc ILendingAdapter
-    /// @dev TODO: Integrate real oracle (TWAP). Currently returns a placeholder value of 1e18.
-    function getOraclePrice(address /* asset */) external pure override returns (uint256) {
-        // TODO: Integrate real oracle using assetToOracle mapping
-        return 1e18;
+    /// @dev Queries the Chainlink AggregatorV3 oracle for the asset and scales to 18 decimals.
+    ///      Reverts if no oracle is set, if the price is stale, or if the price is non-positive.
+    function getOraclePrice(address asset) external view override returns (uint256) {
+        address oracle = assetToOracle[asset];
+        if (oracle == address(0)) revert OracleNotSet(asset);
+
+        IAggregatorV3 feed = IAggregatorV3(oracle);
+        (, int256 answer,, uint256 updatedAt,) = feed.latestRoundData();
+
+        if (answer <= 0) revert InvalidOraclePrice(asset, answer);
+        if (block.timestamp - updatedAt > maxPriceAge) revert StaleOraclePrice(asset, updatedAt);
+
+        uint8 feedDecimals = feed.decimals();
+        return uint256(answer) * 10 ** (18 - feedDecimals);
     }
 
     /// @inheritdoc ILendingAdapter
@@ -218,5 +247,11 @@ contract MorphoAdapter is ILendingAdapter {
     /// @param _closeFactor The close factor in basis points (e.g. 5000 = 50%).
     function setCloseFactor(uint256 _closeFactor) external onlyOwner {
         closeFactor = _closeFactor;
+    }
+
+    /// @notice Sets the maximum age for oracle prices to be considered fresh.
+    /// @param _maxPriceAge The maximum age in seconds (e.g. 3600 = 1 hour).
+    function setMaxPriceAge(uint256 _maxPriceAge) external onlyOwner {
+        maxPriceAge = _maxPriceAge;
     }
 }

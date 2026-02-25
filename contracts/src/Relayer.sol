@@ -32,6 +32,9 @@ contract Relayer is ReentrancyGuard, Ownable {
     /// @notice Operation type for liquidate relay.
     uint256 public constant OP_LIQUIDATE = 4;
 
+    /// @notice Maximum number of operations in a single batch relay.
+    uint256 public constant MAX_BATCH_RELAY_SIZE = 10;
+
     // ──────────────────────────────────────────────────────────────────────────
     // Errors
     // ──────────────────────────────────────────────────────────────────────────
@@ -47,6 +50,12 @@ contract Relayer is ReentrancyGuard, Ownable {
 
     /// @notice Thrown when the forwarded call to the PrivacyVault reverts.
     error RelayFailed();
+
+    /// @notice Thrown when batch relay arrays have mismatched lengths.
+    error BatchRelayLengthMismatch();
+
+    /// @notice Thrown when the batch relay exceeds the maximum allowed size.
+    error BatchRelayTooLarge();
 
     // ──────────────────────────────────────────────────────────────────────────
     // Events
@@ -65,6 +74,11 @@ contract Relayer is ReentrancyGuard, Ownable {
     /// @notice Emitted when a relayer's authorization is revoked.
     /// @param relayer The address of the revoked relayer.
     event RelayerRemoved(address indexed relayer);
+
+    /// @notice Emitted when a batch of operations is relayed.
+    /// @param relayer The address of the relayer that submitted the batch.
+    /// @param count The number of operations in the batch.
+    event BatchRelayed(address indexed relayer, uint256 count);
 
     /// @notice Emitted when the minimum fee for an operation type is updated.
     /// @param opType The operation type whose fee was updated.
@@ -167,6 +181,73 @@ contract Relayer is ReentrancyGuard, Ownable {
         if (!success) revert RelayFailed();
 
         emit Relayed(msg.sender, opType, relayNonce);
+    }
+
+    /// @notice Relays a batch of privacy-preserving operations to the PrivacyVault.
+    /// @dev Only callable by authorized relayers. Marks all nonces first (effects before
+    ///      interactions), then forwards each operation to the vault.
+    /// @param opTypes Array of operation types (OP_BORROW, OP_REPAY, OP_WITHDRAW, OP_LIQUIDATE).
+    /// @param proofs Array of serialized ZK proof bytes.
+    /// @param publicInputs Array of public input arrays for each ZK circuit.
+    /// @param relayNonces Array of unique nonces for each relay operation.
+    function batchRelay(
+        uint256[] calldata opTypes,
+        bytes[] calldata proofs,
+        bytes32[][] calldata publicInputs,
+        bytes32[] calldata relayNonces
+    ) external nonReentrant {
+        if (!authorizedRelayers[msg.sender]) revert UnauthorizedRelayer();
+
+        uint256 len = opTypes.length;
+        if (len == 0) revert BatchRelayLengthMismatch();
+        if (len > MAX_BATCH_RELAY_SIZE) revert BatchRelayTooLarge();
+        if (
+            proofs.length != len ||
+            publicInputs.length != len ||
+            relayNonces.length != len
+        ) revert BatchRelayLengthMismatch();
+
+        // Effects: mark all nonces before interactions
+        for (uint256 i = 0; i < len; i++) {
+            if (usedRelayNonces[relayNonces[i]]) revert RelayNonceAlreadyUsed();
+            usedRelayNonces[relayNonces[i]] = true;
+        }
+
+        // Interactions: forward each operation to vault
+        for (uint256 i = 0; i < len; i++) {
+            bool success;
+            if (opTypes[i] == OP_BORROW) {
+                (success,) = vault.call(
+                    abi.encodeWithSignature("borrow(bytes,bytes32[])", proofs[i], publicInputs[i])
+                );
+            } else if (opTypes[i] == OP_REPAY) {
+                (success,) = vault.call(
+                    abi.encodeWithSignature(
+                        "repay(bytes,bytes32[],uint256,address)",
+                        proofs[i],
+                        publicInputs[i],
+                        uint256(0),
+                        address(0)
+                    )
+                );
+            } else if (opTypes[i] == OP_WITHDRAW) {
+                (success,) = vault.call(
+                    abi.encodeWithSignature("withdraw(bytes,bytes32[])", proofs[i], publicInputs[i])
+                );
+            } else if (opTypes[i] == OP_LIQUIDATE) {
+                (success,) = vault.call(
+                    abi.encodeWithSignature("liquidate(bytes,bytes32[])", proofs[i], publicInputs[i])
+                );
+            } else {
+                revert RelayFailed();
+            }
+
+            if (!success) revert RelayFailed();
+
+            emit Relayed(msg.sender, opTypes[i], relayNonces[i]);
+        }
+
+        emit BatchRelayed(msg.sender, len);
     }
 
     // ──────────────────────────────────────────────────────────────────────────

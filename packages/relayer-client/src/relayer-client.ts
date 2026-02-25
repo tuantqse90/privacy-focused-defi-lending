@@ -63,6 +63,34 @@ export class RelayerClient {
   }
 
   /**
+   * Submit a batch of relay requests.
+   * POST /batch-relay { operations: [...] }
+   */
+  async batchRelay(
+    operations: Array<{
+      operationType: OperationType;
+      proof: `0x${string}`;
+      publicInputs: `0x${string}`[];
+      relayerFee: bigint;
+    }>,
+  ): Promise<RelayResponse[]> {
+    const body = {
+      operations: operations.map((op) => ({
+        operation_type: op.operationType,
+        proof: op.proof,
+        public_inputs: op.publicInputs,
+        relayer_fee: op.relayerFee.toString(),
+      })),
+    };
+
+    const wire = await this.post<{ results: RelayResponseWire[] }>('/batch-relay', body);
+    return wire.results.map((r) => ({
+      txHash: r.tx_hash,
+      status: r.status,
+    }));
+  }
+
+  /**
    * Check transaction status.
    * GET /status/{txHash}
    */

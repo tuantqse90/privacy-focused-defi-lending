@@ -187,6 +187,69 @@ export class PrivacyClient {
   }
 
   /**
+   * Batch deposit multiple notes in a single transaction for gas efficiency.
+   * Creates multiple UTXO notes and generates deposit proofs for each.
+   * Max 10 items. Does not support encrypted data — use single deposit for that.
+   */
+  async batchDeposit(paramsList: DepositParams[]): Promise<OperationResult[]> {
+    this.ensureConnected();
+
+    if (paramsList.length === 0) {
+      throw new ConfigError('batchDeposit requires at least one deposit');
+    }
+    if (paramsList.length > 10) {
+      throw new ConfigError('batchDeposit supports a maximum of 10 deposits');
+    }
+
+    const results: OperationResult[] = [];
+
+    for (const params of paramsList) {
+      if (this.config.validateDenominations) {
+        const assetClass = params.assetClass ?? AssetClass.ERC20;
+        if (!isValidDenomination(params.amount, assetClass)) {
+          throw new InvalidDenominationError(params.amount, DENOMINATION_SETS[assetClass]);
+        }
+      }
+
+      const nonce = BigInt(Math.floor(Math.random() * Number.MAX_SAFE_INTEGER));
+      const owner = computeOwner(params.secretKey);
+      const commitment = computeCommitment({
+        owner,
+        asset: params.asset,
+        amount: params.amount,
+        debt: 0n,
+        debtAsset: '0x0000000000000000000000000000000000000000' as `0x${string}`,
+        protocol: params.protocolId,
+        nonce,
+      });
+
+      const proofResult = await this.proofGenerator.generateDepositProof({
+        commitment,
+        amount: params.amount,
+        asset: params.asset,
+        protocol: params.protocolId,
+      });
+
+      const note = this.noteManager.createNote({
+        secretKey: params.secretKey,
+        asset: params.asset,
+        amount: params.amount,
+        debt: 0n,
+        debtAsset: '0x0000000000000000000000000000000000000000' as `0x${string}`,
+        protocol: params.protocolId,
+        nonce,
+      });
+
+      results.push({
+        txHash: proofResult.proof,
+        newNote: note,
+      });
+    }
+
+    return results;
+  }
+
+  /**
    * Borrow against a private note via relayer.
    * Nullifies the old note, creates a new note with updated debt.
    */

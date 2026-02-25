@@ -1,9 +1,12 @@
 """Tests for the incremental Merkle tree (tree.py).
 
 Verifies that the Python Merkle tree mirrors the on-chain PositionManager.sol
-behavior: keccak256 hashing, depth-20, zero-hash chain, proof generation/verification.
+behavior: Poseidon hashing, depth-20, zero-hash chain, proof generation/verification,
+and layer-cached path generation.
 """
 
+import math
+import time
 from unittest.mock import patch
 
 from web3 import Web3
@@ -157,3 +160,120 @@ class TestTreeFullRaises:
                 assert False, "Expected ValueError when tree is full"
             except ValueError as e:
                 assert "full" in str(e).lower()
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# Layer Cache Tests (B3)
+# ══════════════════════════════════════════════════════════════════════════════
+
+
+class TestCachedPathMatchesRebuilt:
+    def test_cached_path_matches_rebuilt(self, fresh_tree: IncrementalMerkleTree):
+        """Insert 10 leaves, compare cached paths vs O(n) rebuild paths."""
+        commitments = [_random_commitment(i) for i in range(10)]
+        for c in commitments:
+            fresh_tree.insert_leaf(c)
+
+        for leaf_index in range(10):
+            cached_siblings, cached_indices = fresh_tree.get_merkle_path(leaf_index)
+            rebuilt_siblings, rebuilt_indices = fresh_tree.get_merkle_path_rebuild(leaf_index)
+
+            assert cached_siblings == rebuilt_siblings, (
+                f"Sibling mismatch at leaf {leaf_index}"
+            )
+            assert cached_indices == rebuilt_indices, (
+                f"Path index mismatch at leaf {leaf_index}"
+            )
+
+
+class TestCachedPathsVerifyAgainstRoot:
+    def test_cached_paths_verify_against_root(self, fresh_tree: IncrementalMerkleTree):
+        """Insert 20 leaves, verify every cached path against the root."""
+        commitments = [_random_commitment(i) for i in range(20)]
+        for c in commitments:
+            fresh_tree.insert_leaf(c)
+
+        root = fresh_tree.get_root()
+        for leaf_index, commitment in enumerate(commitments):
+            siblings, _ = fresh_tree.get_merkle_path(leaf_index)
+            assert fresh_tree.verify_proof(commitment, leaf_index, siblings, root) is True
+
+
+class TestCachedTreeDeterministic:
+    def test_cached_tree_deterministic(self):
+        """Two trees with same inserts produce same roots and cache."""
+        tree_a = IncrementalMerkleTree()
+        tree_b = IncrementalMerkleTree()
+
+        commitments = [_random_commitment(i) for i in range(7)]
+        for c in commitments:
+            tree_a.insert_leaf(c)
+            tree_b.insert_leaf(c)
+
+        assert tree_a.get_root() == tree_b.get_root()
+        # Layer caches should also match
+        for level in range(TREE_DEPTH + 1):
+            assert tree_a._layers[level] == tree_b._layers[level], (
+                f"Layer {level} mismatch"
+            )
+
+
+class TestLayerCacheLengths:
+    def test_layer_cache_lengths(self, fresh_tree: IncrementalMerkleTree):
+        """Verify layer cache sizes: _layers[0]=N, _layers[1]=ceil(N/2), etc."""
+        n = 8
+        for i in range(n):
+            fresh_tree.insert_leaf(_random_commitment(i))
+
+        assert len(fresh_tree._layers[0]) == n
+        # Each subsequent level has ceil(previous / 2) entries
+        for level in range(1, TREE_DEPTH + 1):
+            expected = math.ceil(n / (2 ** level))
+            actual = len(fresh_tree._layers[level])
+            assert actual == expected, (
+                f"Layer {level}: expected {expected} entries, got {actual}"
+            )
+
+
+class TestBatchInsertLeaves:
+    def test_batch_insert_leaves(self, fresh_tree: IncrementalMerkleTree):
+        """Batch insert convenience method produces same result as individual inserts."""
+        tree_individual = IncrementalMerkleTree()
+        commitments = [_random_commitment(i) for i in range(5)]
+
+        # Batch insert
+        indices = fresh_tree.insert_leaves(commitments)
+
+        # Individual insert
+        for c in commitments:
+            tree_individual.insert_leaf(c)
+
+        assert indices == [0, 1, 2, 3, 4]
+        assert fresh_tree.get_root() == tree_individual.get_root()
+        assert fresh_tree.next_leaf_index == tree_individual.next_leaf_index
+
+
+class TestCachedPathPerformance:
+    def test_cached_path_performance(self):
+        """1000 leaves: cached path >10x faster than rebuild."""
+        tree = IncrementalMerkleTree()
+        for i in range(1000):
+            tree.insert_leaf(_random_commitment(i))
+
+        # Measure cached path
+        start = time.monotonic()
+        for _ in range(10):
+            tree.get_merkle_path(500)
+        cached_time = time.monotonic() - start
+
+        # Measure rebuilt path
+        start = time.monotonic()
+        for _ in range(10):
+            tree.get_merkle_path_rebuild(500)
+        rebuilt_time = time.monotonic() - start
+
+        speedup = rebuilt_time / cached_time if cached_time > 0 else float("inf")
+        assert speedup > 10, (
+            f"Expected >10x speedup but got {speedup:.1f}x "
+            f"(cached: {cached_time:.4f}s, rebuild: {rebuilt_time:.4f}s)"
+        )

@@ -261,4 +261,49 @@ contract GasBenchmark is Test {
 
         assertEq(pm.nextLeafIndex(), 2);
     }
+
+    // ──────────────────────────────────────────────────────────────────────────
+    // Batch Deposit Gas Benchmarks
+    // ──────────────────────────────────────────────────────────────────────────
+
+    function _doBatchDeposit(uint256 count) internal {
+        bytes32[] memory commitments = new bytes32[](count);
+        uint256[] memory amounts = new uint256[](count);
+        address[] memory assets = new address[](count);
+        uint256[] memory protocolIds = new uint256[](count);
+        bytes[] memory proofs = new bytes[](count);
+        bytes32[][] memory pis = new bytes32[][](count);
+
+        for (uint256 i = 0; i < count; i++) {
+            commitments[i] = keccak256(abi.encodePacked("bench_batch_", i));
+            amounts[i] = DEPOSIT_AMOUNT;
+            assets[i] = address(token);
+            protocolIds[i] = PROTOCOL_ID;
+            proofs[i] = hex"1234";
+            pis[i] = _depositPI();
+        }
+
+        vm.prank(user);
+        vault.batchDeposit(commitments, amounts, assets, protocolIds, proofs, pis);
+    }
+
+    function test_gasBench_batchDeposit3() public {
+        // Warm up storage (first deposit is cold)
+        _doDeposit(keccak256("batch3_warmup"));
+
+        // Batch of 3 deposits
+        _doBatchDeposit(3);
+
+        assertEq(pm.nextLeafIndex(), 4); // 1 warmup + 3 batch
+    }
+
+    function test_gasBench_batchDeposit5() public {
+        // Warm up storage
+        _doDeposit(keccak256("batch5_warmup"));
+
+        // Batch of 5 deposits
+        _doBatchDeposit(5);
+
+        assertEq(pm.nextLeafIndex(), 6); // 1 warmup + 5 batch
+    }
 }

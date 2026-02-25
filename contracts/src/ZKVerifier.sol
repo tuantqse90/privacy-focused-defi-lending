@@ -198,6 +198,17 @@ contract ZKVerifier is Ownable {
         return verificationKeys[circuitId];
     }
 
+    /// @notice Checks whether all circuit verifier contracts have been set.
+    /// @dev Returns false if any circuitVerifiers[i] is address(0) for i in [0, NUM_CIRCUITS).
+    ///      Used by mainnet deployment scripts to enforce real verifier deployment.
+    /// @return True if all circuit verifiers are set, false otherwise.
+    function allCircuitVerifiersSet() external view returns (bool) {
+        for (uint256 i = 0; i < NUM_CIRCUITS; i++) {
+            if (circuitVerifiers[i] == address(0)) return false;
+        }
+        return true;
+    }
+
     // --------------------------------------------------------------------------
     // Internal Functions
     // --------------------------------------------------------------------------

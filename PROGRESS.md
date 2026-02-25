@@ -2,7 +2,55 @@
 
 ## Next Steps Roadmap (Post-TODO Completion)
 
-All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation.
+All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting.
+
+### B2: Batch Operations + B3: Merkle Tree Caching — COMPLETE (2026-02-25 15:30)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| B2-1 | `IPositionManager.insertLeaves()` | **Done** | `EmptyBatch` error + batch insert interface |
+| B2-2 | `PositionManagerUpgradeable.insertLeaves()` | **Done** | Loop N inserts, only final root in history, `onlyVault` |
+| B2-3 | `PrivacyVaultUpgradeable.batchDeposit()` | **Done** | 3-phase: validate→Merkle→transfer. `MAX_BATCH_SIZE=10`, `BatchDeposit` event |
+| B2-4 | `Relayer.batchRelay()` | **Done** | Effects-before-interactions, `MAX_BATCH_RELAY_SIZE=10`, `BatchRelayed` event |
+| B2-5 | Foundry tests (`BatchOperations.t.sol`) | **Done** | 21 tests: 5 insertLeaves + 10 batchDeposit + 6 batchRelay |
+| B2-6 | Gas benchmarks | **Done** | `batchDeposit3` + `batchDeposit5` in GasBenchmark.t.sol |
+| B3-1 | Layer-cached Merkle tree (Python) | **Done** | `_layers[0..20]` cache, O(depth) path gen, `insert_leaves()` batch, `get_merkle_path_rebuild()` for comparison |
+| B3-2 | Merkle tree cache tests (Python) | **Done** | 6 tests: cached vs rebuilt, verify against root, deterministic, layer lengths, batch insert, >10x speedup |
+| B3-3 | SDK `batchDeposit` | **Done** | `PrivacyClient.batchDeposit(paramsList)` — validates denominations, max 10 |
+| B3-4 | SDK LRU path cache | **Done** | `MerkleTreeClient` cache with TTL (60s default), LRU eviction (100 max), root-change invalidation |
+| B3-5 | SDK `RelayerClient.batchRelay()` | **Done** | POST `/batch-relay` with operations array |
+| B3-6 | SDK tests | **Done** | 6 batch + 6 cache tests = 12 new |
+| B2-7 | Python contract_client updates | **Done** | `batchDeposit`, `insertLeaves`, `batchRelay` ABIs + methods. ABI loading prefers Upgradeable variants |
+| B2-8 | Python E2E tests | **Done** | 8 tests: batch deposit (3, single, gas savings, max, bad denom), batch relay (2 borrows, mixed ops, nonce replay) |
+
+**Test counts:**
+- Foundry: 246 (was 223, +23: 21 batch + 2 gas bench)
+- Indexer Merkle: 14 (was 8, +6 cache tests)
+- SDK: 64 (was 52, +12: 6 batch + 6 cache)
+- E2E Python: +8 new batch tests
+
+**Key decisions:**
+- `insertLeaves()` stores only the final Merkle root in history (intermediate roots are transient, no proofs generated mid-tx)
+- `batchDeposit` does not support `encryptedData` — use single deposit for encrypted notes
+- On Anvil (30M block gas limit), max practical batch size is ~5 deposits (each ~2.5M for Poseidon). On Monad (400M+), 10-deposit batches fit easily
+- Non-upgradeable `PositionManager.sol` and `PrivacyVault.sol` also updated for consistency (they implement the same interface)
+
+**Files changed:** 16 (3 new, 13 modified)
+
+### CI Pipeline Hardening — COMPLETE (2026-02-25 14:30)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| C1 | `real-zk-tests` job in ci.yml | **Done** | Installs nargo 0.36.0 + bb 0.58.0, runs 7 real ZK E2E tests. `needs: [solidity-tests, circuit-tests]`, main branch only, 15min timeout. Uploads proof artifacts on failure |
+| C2 | Dependency caching | **Done** | Foundry (`cache: true`), Poetry virtualenvs (`actions/cache@v4`), pnpm store (`actions/setup-node` with `cache: pnpm`), nargo (`~/.nargo` cache) across all jobs |
+| C3 | Coverage reporting | **Done** | Removed `continue-on-error` from `forge coverage`, added `--report lcov`. Added `--cov=src --cov-report=xml` to all 3 Python service test runs. All uploaded as artifacts |
+| C4 | JUnit XML test reporting | **Done** | Added `--junitxml=results.xml` to all pytest commands. `dorny/test-reporter@v1` aggregates results in PR checks tab via `test-report` job |
+| C5 | Real ZK tests in release.yml | **Done** | nargo/bb installation + circuit compilation + `test_real_zk_lifecycle.py` in full-tests job. Coverage for all Python services |
+| C6 | Caching in release.yml | **Done** | Foundry, pnpm, nargo caching added to release workflow |
+
+**CI jobs (ci.yml):** 8 total (was 7) — lint, solidity-tests, service-tests (×3), sdk-tests, circuit-tests, e2e-tests, **real-zk-tests**, test-report, testnet-deploy
+
+**Files changed:** 2 (`.github/workflows/ci.yml`, `.github/workflows/release.yml`)
 
 ### E2E Tests with Real ZK Proofs — COMPLETE (2026-02-25 12:00)
 
@@ -102,8 +150,8 @@ All core TODOs complete. Project audit-ready. Real ZK verification integrated fo
 | # | Task | Status | Notes |
 |---|------|--------|-------|
 | ~~B1~~ | ~~TODO-7: Multi-collateral~~ | Deferred | Post-launch feature extension |
-| B2 | Batch operations | Open | Batch deposits/withdrawals in single tx for gas savings |
-| B3 | Merkle tree caching | Open | Cache intermediate nodes to reduce on-chain reads |
+| ~~B2~~ | ~~Batch operations~~ | **Done** | batchDeposit + batchRelay, 21 Foundry + 8 E2E tests |
+| ~~B3~~ | ~~Merkle tree caching~~ | **Done** | Layer cache O(depth) path gen, LRU SDK cache, 6+6 tests |
 | B4 | Web Worker proof generation | Open | Parallelize browser-side ZK proving |
 
 ---

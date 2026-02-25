@@ -28,6 +28,9 @@ interface IPositionManager {
     /// @notice Thrown when the Merkle tree has reached its maximum capacity (2^20 leaves).
     error TreeFull();
 
+    /// @notice Thrown when an empty batch is passed to insertLeaves.
+    error EmptyBatch();
+
     /// @notice Thrown when attempting to mark a nullifier that has already been used.
     /// @param nullifier The nullifier that was already consumed.
     error NullifierAlreadyUsed(bytes32 nullifier);
@@ -49,6 +52,13 @@ interface IPositionManager {
     /// @param commitment The note commitment to insert (hash of note data).
     /// @return index The leaf index at which the commitment was inserted.
     function insertLeaf(bytes32 commitment) external returns (uint256 index);
+
+    /// @notice Inserts multiple note commitments as leaves in a single call.
+    /// @dev Only callable by the PrivacyVault. Only the final Merkle root is stored in
+    ///      root history (intermediate roots are transient). Emits `LeafInserted` per commitment.
+    /// @param commitments Array of note commitments to insert.
+    /// @return indices Array of leaf indices at which each commitment was inserted.
+    function insertLeaves(bytes32[] calldata commitments) external returns (uint256[] memory indices);
 
     /// @notice Marks a nullifier as used, preventing the corresponding note from being spent again.
     /// @dev Only callable by the PrivacyVault. Reverts with `NullifierAlreadyUsed` if the

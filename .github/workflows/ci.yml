@@ -63,6 +63,7 @@ jobs:
         uses: foundry-rs/foundry-toolchain@v1
         with:
           version: nightly
+          cache: true
 
       - name: Build contracts
         working-directory: contracts
@@ -79,8 +80,16 @@ jobs:
 
       - name: Run coverage
         working-directory: contracts
-        run: forge coverage
-        continue-on-error: true
+        run: forge coverage --report lcov --report-file lcov.info
+
+      - name: Upload Solidity coverage
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solidity-coverage
+          path: contracts/lcov.info
+          retention-days: 30
+          if-no-files-found: ignore
 
   # ───────────────────────────────────────────────────────────────────
   # Python Service Tests
@@ -102,13 +111,41 @@ jobs:
       - name: Install Poetry
         run: pip install poetry
 
+      - name: Cache Poetry virtualenvs
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pypoetry
+            services/${{ matrix.service }}/.venv
+          key: poetry-${{ matrix.service }}-${{ hashFiles(format('services/{0}/pyproject.toml', matrix.service), format('services/{0}/poetry.lock', matrix.service)) }}
+          restore-keys: |
+            poetry-${{ matrix.service }}-
+
       - name: Install dependencies
         working-directory: services/${{ matrix.service }}
         run: poetry install
 
       - name: Run tests
         working-directory: services/${{ matrix.service }}
-        run: poetry run pytest tests/ -v --timeout=60
+        run: poetry run pytest tests/ -v --timeout=60 --cov=src --cov-report=xml:coverage.xml --junitxml=results.xml
+
+      - name: Upload service coverage
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-${{ matrix.service }}
+          path: services/${{ matrix.service }}/coverage.xml
+          retention-days: 30
+          if-no-files-found: ignore
+
+      - name: Upload test results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results-${{ matrix.service }}
+          path: services/${{ matrix.service }}/results.xml
+          retention-days: 30
+          if-no-files-found: ignore
 
   # ───────────────────────────────────────────────────────────────────
   # TypeScript SDK + Frontend Tests
@@ -119,15 +156,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-
       - name: Install pnpm
         uses: pnpm/action-setup@v4
         with:
           version: 9
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -153,6 +191,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Cache nargo
+        uses: actions/cache@v4
+        with:
+          path: ~/.nargo
+          key: nargo-${{ hashFiles('circuits/**/Nargo.toml') }}
+          restore-keys: |
+            nargo-
 
       - name: Install Noir
         uses: noir-lang/noirup@v0.1.3
@@ -202,6 +248,7 @@ jobs:
         uses: foundry-rs/foundry-toolchain@v1
         with:
           version: nightly
+          cache: true
 
       - name: Install Python
         uses: actions/setup-python@v5
@@ -210,6 +257,16 @@ jobs:
 
       - name: Install Poetry
         run: pip install poetry
+
+      - name: Cache E2E Poetry virtualenvs
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pypoetry
+            tests/.venv
+          key: poetry-e2e-${{ hashFiles('tests/pyproject.toml', 'tests/poetry.lock') }}
+          restore-keys: |
+            poetry-e2e-
 
       - name: Build contracts
         working-directory: contracts
@@ -221,7 +278,7 @@ jobs:
 
       - name: Run E2E tests
         working-directory: tests
-        run: poetry run pytest e2e/ performance/ privacy/ -v --timeout=120
+        run: poetry run pytest e2e/ performance/ privacy/ -v --timeout=120 --junitxml=results.xml
 
       - name: Upload gas results
         uses: actions/upload-artifact@v4
@@ -231,6 +288,144 @@ jobs:
           path: tests/performance/gas_results.json
           retention-days: 30
           if-no-files-found: ignore
+
+      - name: Upload E2E test results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results-e2e
+          path: tests/results.xml
+          retention-days: 30
+          if-no-files-found: ignore
+
+  # ───────────────────────────────────────────────────────────────────
+  # Real ZK E2E Tests (main branch only — proof generation is slow)
+  # ───────────────────────────────────────────────────────────────────
+  real-zk-tests:
+    name: Real ZK Proof E2E Tests
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    needs: [solidity-tests, circuit-tests]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: nightly
+          cache: true
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Poetry
+        run: pip install poetry
+
+      - name: Cache nargo
+        uses: actions/cache@v4
+        with:
+          path: ~/.nargo
+          key: nargo-${{ hashFiles('circuits/**/Nargo.toml') }}
+          restore-keys: |
+            nargo-
+
+      - name: Install Noir (nargo 0.36.0)
+        uses: noir-lang/noirup@v0.1.3
+        with:
+          toolchain: 0.36.0
+
+      - name: Install Barretenberg (bb 0.58.0)
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/AztecProtocol/aztec-packages/master/barretenberg/cpp/installation/install -o install_bb.sh
+          chmod +x install_bb.sh
+          bash install_bb.sh
+          echo "$HOME/.bb" >> $GITHUB_PATH
+
+      - name: Verify ZK toolchain
+        run: |
+          nargo --version
+          bb --version
+
+      - name: Compile circuits
+        working-directory: circuits
+        run: nargo compile
+
+      - name: Cache E2E Poetry virtualenvs
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pypoetry
+            tests/.venv
+          key: poetry-e2e-${{ hashFiles('tests/pyproject.toml', 'tests/poetry.lock') }}
+          restore-keys: |
+            poetry-e2e-
+
+      - name: Build contracts
+        working-directory: contracts
+        run: forge build
+
+      - name: Install test dependencies
+        working-directory: tests
+        run: poetry install
+
+      - name: Run real ZK E2E tests
+        working-directory: tests
+        run: poetry run pytest e2e/test_real_zk_lifecycle.py -v --timeout=300 --junitxml=results-zk.xml
+
+      - name: Upload ZK test results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results-real-zk
+          path: tests/results-zk.xml
+          retention-days: 30
+          if-no-files-found: ignore
+
+      - name: Upload proof artifacts on failure
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: zk-proof-debug
+          path: |
+            circuits/*/target/*.json
+            tests/e2e/*.log
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # ───────────────────────────────────────────────────────────────────
+  # Test Report (aggregates all JUnit XML results)
+  # ───────────────────────────────────────────────────────────────────
+  test-report:
+    name: Test Report
+    runs-on: ubuntu-latest
+    if: always()
+    needs: [service-tests, e2e-tests, real-zk-tests]
+    permissions:
+      checks: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download all test results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: test-results-*
+          merge-multiple: true
+          path: test-results
+
+      - name: Publish test results
+        uses: dorny/test-reporter@v1
+        if: always()
+        with:
+          name: Test Results
+          path: test-results/**/*.xml
+          reporter: java-junit
+          fail-on-error: false
 
   # ───────────────────────────────────────────────────────────────────
   # Monad Testnet Deployment (manual trigger only)
@@ -250,6 +445,7 @@ jobs:
         uses: foundry-rs/foundry-toolchain@v1
         with:
           version: nightly
+          cache: true
 
       - name: Install Python
         uses: actions/setup-python@v5

@@ -210,6 +210,10 @@ pnpm test                              # Run all tests
 - Functional React components with hooks
 - Path aliases via tsconfig
 
+## Pending
+
+- [ ] Faucet MON cho deployer wallet rồi chạy lại full testnet suite (`set -a && source .env.testnet && set +a && python3 -m pytest tests/testnet/ -v`)
+
 ## Environment Files
 
 - **`.env.testnet`** — Monad testnet config: RPC URL, deployer key, contract addresses, service configs. Load this when running testnet tests or deploying to testnet.

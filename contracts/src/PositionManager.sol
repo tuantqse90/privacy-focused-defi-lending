@@ -135,6 +135,42 @@ contract PositionManager is IPositionManager {
     }
 
     /// @inheritdoc IPositionManager
+    function insertLeaves(bytes32[] calldata commitments) external onlyVault returns (uint256[] memory indices) {
+        uint256 len = commitments.length;
+        if (len == 0) revert EmptyBatch();
+        if (nextLeafIndex + len > MAX_LEAVES) revert TreeFull();
+
+        indices = new uint256[](len);
+
+        for (uint256 n = 0; n < len; n++) {
+            uint256 index = nextLeafIndex;
+            bytes32 currentHash = commitments[n];
+
+            uint256 currentIndex = index;
+            for (uint256 i = 0; i < TREE_DEPTH; i++) {
+                if (currentIndex % 2 == 0) {
+                    filledSubtrees[i] = currentHash;
+                    currentHash = _hashLeftRight(currentHash, zeroHashes[i]);
+                } else {
+                    currentHash = _hashLeftRight(filledSubtrees[i], currentHash);
+                }
+                currentIndex /= 2;
+            }
+
+            currentRoot = currentHash;
+            nextLeafIndex = index + 1;
+            indices[n] = index;
+
+            emit LeafInserted(commitments[n], index, currentRoot);
+        }
+
+        // Store only the final root in history
+        uint256 newRootIndex = (currentRootIndex + 1) % ROOTS_HISTORY_SIZE;
+        currentRootIndex = newRootIndex;
+        rootHistory[newRootIndex] = currentRoot;
+    }
+
+    /// @inheritdoc IPositionManager
     function markNullified(bytes32 nullifier) external onlyVault {
         if (usedNullifiers[nullifier]) revert NullifierAlreadyUsed(nullifier);
 

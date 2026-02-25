@@ -43,6 +43,21 @@ contract MockPositionManager is IPositionManager {
     }
 
     /// @inheritdoc IPositionManager
+    /// @dev Stores each commitment and increments the index. No real Merkle tree logic.
+    function insertLeaves(bytes32[] calldata _commitments) external override returns (uint256[] memory indices) {
+        uint256 len = _commitments.length;
+        if (len == 0) revert EmptyBatch();
+
+        indices = new uint256[](len);
+        for (uint256 i = 0; i < len; i++) {
+            indices[i] = nextIndex;
+            commitments.push(_commitments[i]);
+            nextIndex++;
+            emit LeafInserted(_commitments[i], indices[i], MOCK_ROOT);
+        }
+    }
+
+    /// @inheritdoc IPositionManager
     /// @dev Marks the nullifier as consumed. Reverts if already nullified.
     function markNullified(bytes32 nullifier) external override {
         if (nullifiers[nullifier]) revert NullifierAlreadyUsed(nullifier);

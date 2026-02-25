@@ -38,6 +38,9 @@ contract PrivacyVaultUpgradeable is
     /// @notice Maximum protocol fee in basis points (10%).
     uint256 public constant MAX_PROTOCOL_FEE_BPS = 1000;
 
+    /// @notice Maximum number of deposits in a single batch.
+    uint256 public constant MAX_BATCH_SIZE = 10;
+
     // ──────────────────────────────────────────────────────────────────────────
     // Public Input Index Constants
     // ──────────────────────────────────────────────────────────────────────────
@@ -81,6 +84,8 @@ contract PrivacyVaultUpgradeable is
     error OraclePriceMismatch();
     error Unauthorized();
     error OnlyPauseGuardianOrOwner();
+    error BatchLengthMismatch();
+    error BatchTooLarge();
 
     // ──────────────────────────────────────────────────────────────────────────
     // Events
@@ -99,6 +104,7 @@ contract PrivacyVaultUpgradeable is
     event EncryptedNoteDataHash(bytes32 indexed commitment, bytes32 dataHash);
     event EncryptedDataModeUpdated(uint8 mode);
     event DenominationUpdated(address indexed asset, uint256 indexed amount, bool allowed);
+    event BatchDeposit(uint256 count);
 
     // ──────────────────────────────────────────────────────────────────────────
     // Storage (proxy-safe — no immutables)
@@ -274,6 +280,58 @@ contract PrivacyVaultUpgradeable is
         bytes calldata encryptedData
     ) external nonReentrant whenNotPaused {
         _executeLiquidate(proof, publicInputs, encryptedData);
+    }
+
+    // ──────────────────────────────────────────────────────────────────────────
+    // Batch Operations
+    // ──────────────────────────────────────────────────────────────────────────
+
+    /// @notice Deposits multiple notes in a single transaction for gas efficiency.
+    /// @dev Validates all proofs first (fail-fast), then inserts all leaves in one
+    ///      batched call to PositionManager, then executes token transfers.
+    ///      Does not support encrypted data — use single deposit for encrypted notes.
+    function batchDeposit(
+        bytes32[] calldata commitments,
+        uint256[] calldata amounts,
+        address[] calldata assets,
+        uint256[] calldata protocolIds,
+        bytes[] calldata proofs,
+        bytes32[][] calldata publicInputs
+    ) external nonReentrant whenNotPaused {
+        uint256 len = commitments.length;
+        if (len == 0) revert BatchLengthMismatch();
+        if (len > MAX_BATCH_SIZE) revert BatchTooLarge();
+        if (
+            amounts.length != len ||
+            assets.length != len ||
+            protocolIds.length != len ||
+            proofs.length != len ||
+            publicInputs.length != len
+        ) revert BatchLengthMismatch();
+
+        // Phase 1: Validate denominations and proofs (fail-fast)
+        for (uint256 i = 0; i < len; i++) {
+            if (!allowedDenominations[assets[i]][amounts[i]]) revert InvalidDenomination();
+            if (address(adapters[protocolIds[i]]) == address(0)) revert UnsupportedProtocol();
+            if (!_verifyProof(CIRCUIT_DEPOSIT, proofs[i], publicInputs[i])) revert InvalidProof();
+        }
+
+        // Phase 2: Batch Merkle tree insertion
+        uint256[] memory leafIndices = positionManager.insertLeaves(commitments);
+
+        // Phase 3: Token transfers, adapter supply, and events
+        for (uint256 i = 0; i < len; i++) {
+            unchecked { depositCount[assets[i]][amounts[i]]++; }
+
+            IERC20(assets[i]).safeTransferFrom(msg.sender, address(this), amounts[i]);
+            IERC20(assets[i]).safeIncreaseAllowance(address(adapters[protocolIds[i]]), amounts[i]);
+            adapters[protocolIds[i]].supply(assets[i], amounts[i]);
+
+            emit NoteCreated(commitments[i], leafIndices[i]);
+            emit Deposit(commitments[i], assets[i], protocolIds[i]);
+        }
+
+        emit BatchDeposit(len);
     }
 
     // ──────────────────────────────────────────────────────────────────────────
