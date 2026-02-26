@@ -179,7 +179,7 @@ class EventListener:
     ) -> list[dict]:
         """Fetch LeafInserted events from PositionManager."""
         logs = self.pm_contract.events.LeafInserted().get_logs(
-            fromBlock=from_block, toBlock=to_block
+            from_block=from_block, to_block=to_block
         )
         results = []
         for log in logs:
@@ -187,9 +187,9 @@ class EventListener:
                 "commitment": "0x" + log.args.commitment.hex(),
                 "index": log.args.index,
                 "new_root": "0x" + log.args.newRoot.hex(),
-                "block_number": log.blockNumber,
-                "tx_hash": "0x" + log.transactionHash.hex(),
-                "log_index": log.logIndex,
+                "block_number": log.block_number,
+                "tx_hash": "0x" + log.transaction_hash.hex(),
+                "log_index": log.log_index,
             })
         return results
 
@@ -198,15 +198,15 @@ class EventListener:
     ) -> list[dict]:
         """Fetch NullifierMarked events from PositionManager."""
         logs = self.pm_contract.events.NullifierMarked().get_logs(
-            fromBlock=from_block, toBlock=to_block
+            from_block=from_block, to_block=to_block
         )
         results = []
         for log in logs:
             results.append({
                 "nullifier": "0x" + log.args.nullifier.hex(),
-                "block_number": log.blockNumber,
-                "tx_hash": "0x" + log.transactionHash.hex(),
-                "log_index": log.logIndex,
+                "block_number": log.block_number,
+                "tx_hash": "0x" + log.transaction_hash.hex(),
+                "log_index": log.log_index,
             })
         return results
 
@@ -215,16 +215,16 @@ class EventListener:
     ) -> list[dict]:
         """Fetch EncryptedNoteData events from PrivacyVault."""
         logs = self.vault_contract.events.EncryptedNoteData().get_logs(
-            fromBlock=from_block, toBlock=to_block
+            from_block=from_block, to_block=to_block
         )
         results = []
         for log in logs:
             results.append({
                 "commitment": "0x" + log.args.commitment.hex(),
                 "encrypted_data": bytes(log.args.encryptedData),
-                "block_number": log.blockNumber,
-                "tx_hash": "0x" + log.transactionHash.hex(),
-                "log_index": log.logIndex,
+                "block_number": log.block_number,
+                "tx_hash": "0x" + log.transaction_hash.hex(),
+                "log_index": log.log_index,
             })
         return results
 
@@ -233,16 +233,16 @@ class EventListener:
     ) -> list[dict]:
         """Fetch EncryptedNoteDataHash events from PrivacyVault (hash-only mode)."""
         logs = self.vault_contract.events.EncryptedNoteDataHash().get_logs(
-            fromBlock=from_block, toBlock=to_block
+            from_block=from_block, to_block=to_block
         )
         results = []
         for log in logs:
             results.append({
                 "commitment": "0x" + log.args.commitment.hex(),
                 "data_hash": "0x" + log.args.dataHash.hex(),
-                "block_number": log.blockNumber,
-                "tx_hash": "0x" + log.transactionHash.hex(),
-                "log_index": log.logIndex,
+                "block_number": log.block_number,
+                "tx_hash": "0x" + log.transaction_hash.hex(),
+                "log_index": log.log_index,
             })
         return results
 
@@ -254,14 +254,14 @@ class EventListener:
 
         for event_name in ["Deposit", "Borrow", "Repay", "Withdrawal", "Liquidation"]:
             event = getattr(self.vault_contract.events, event_name)
-            logs = event().get_logs(fromBlock=from_block, toBlock=to_block)
+            logs = event().get_logs(from_block=from_block, to_block=to_block)
 
             for log in logs:
                 entry = {
                     "event_type": event_name,
-                    "block_number": log.blockNumber,
-                    "tx_hash": "0x" + log.transactionHash.hex(),
-                    "log_index": log.logIndex,
+                    "block_number": log.block_number,
+                    "tx_hash": "0x" + log.transaction_hash.hex(),
+                    "log_index": log.log_index,
                     "protocol_id": log.args.get("protocolId"),
                 }
                 if event_name == "Deposit":
@@ -283,7 +283,7 @@ class EventListener:
         if not self.vkr_contract:
             return []
         logs = self.vkr_contract.events.ViewKeyRegistered().get_logs(
-            fromBlock=from_block, toBlock=to_block
+            from_block=from_block, to_block=to_block
         )
         results = []
         for log in logs:
@@ -292,8 +292,8 @@ class EventListener:
                 "view_key_public_key": "0x" + log.args.viewKeyPublicKey.hex(),
                 "key_type": log.args.keyType,
                 "key_index": log.args.keyIndex,
-                "block_number": log.blockNumber,
-                "tx_hash": "0x" + log.transactionHash.hex(),
+                "block_number": log.block_number,
+                "tx_hash": "0x" + log.transaction_hash.hex(),
             })
         return results
 
@@ -304,15 +304,15 @@ class EventListener:
         if not self.vkr_contract:
             return []
         logs = self.vkr_contract.events.ViewKeyRevoked().get_logs(
-            fromBlock=from_block, toBlock=to_block
+            from_block=from_block, to_block=to_block
         )
         results = []
         for log in logs:
             results.append({
                 "depositor": log.args.depositor,
                 "key_index": log.args.keyIndex,
-                "block_number": log.blockNumber,
-                "tx_hash": "0x" + log.transactionHash.hex(),
+                "block_number": log.block_number,
+                "tx_hash": "0x" + log.transaction_hash.hex(),
             })
         return results
 
@@ -323,7 +323,7 @@ class EventListener:
         if not self.vkr_contract:
             return []
         logs = self.vkr_contract.events.ViewKeyDelegated().get_logs(
-            fromBlock=from_block, toBlock=to_block
+            from_block=from_block, to_block=to_block
         )
         results = []
         for log in logs:
@@ -332,7 +332,7 @@ class EventListener:
                 "auditor": log.args.auditor,
                 "view_key_public_key": "0x" + log.args.viewKeyPublicKey.hex(),
                 "delegation_index": log.args.delegationIndex,
-                "block_number": log.blockNumber,
-                "tx_hash": "0x" + log.transactionHash.hex(),
+                "block_number": log.block_number,
+                "tx_hash": "0x" + log.transaction_hash.hex(),
             })
         return results
