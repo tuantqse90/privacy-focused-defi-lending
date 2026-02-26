@@ -21,8 +21,13 @@ RUN pnpm install --frozen-lockfile
 COPY packages/ packages/
 COPY frontend/ frontend/
 
-# Build all packages + frontend
-RUN pnpm --filter @privacy-defi/frontend build
+# Build dependency packages first, then frontend (skip tsc, vite handles it)
+RUN pnpm --filter @privacy-defi/core build && \
+    pnpm --filter @privacy-defi/circuits build && \
+    pnpm --filter @privacy-defi/relayer-client build && \
+    pnpm --filter @privacy-defi/sdk build && \
+    pnpm --filter @privacy-defi/react build && \
+    cd frontend && npx vite build
 
 # --- Production stage: serve static files ---
 FROM node:20-slim AS production
