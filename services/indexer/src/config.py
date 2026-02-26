@@ -18,5 +18,13 @@ class Settings(BaseSettings):
 
     model_config = {"env_prefix": "INDEXER_"}
 
+    @property
+    def async_database_url(self) -> str:
+        """Ensure database URL uses asyncpg driver (Railway provides postgresql://)."""
+        url = self.database_url
+        if url.startswith("postgresql://"):
+            url = url.replace("postgresql://", "postgresql+asyncpg://", 1)
+        return url
+
 
 settings = Settings()

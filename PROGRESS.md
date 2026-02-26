@@ -2,7 +2,21 @@
 
 ## Next Steps Roadmap (Post-TODO Completion)
 
-All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143).**
+All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deploy-ready for Vercel.**
+
+### B8: Frontend Deploy Preparation — COMPLETE (2026-02-26 13:00)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| B8-1 | Fix SDK mainnet chain ID | **Done** | `packages/sdk/src/chains.ts`: `monadMainnet` id 10143→143, name `'Monad'`, explorer `monadscan.com` |
+| B8-2 | Create `.env.production` | **Done** | `frontend/.env.production` with mainnet RPC, vault, PM addresses, relayer/indexer placeholder URLs |
+| B8-3 | Vercel config | **Done** | `frontend/vercel.json` — monorepo build command, `dist` output, SPA rewrite rule |
+
+**Files changed:**
+- 1 modified: `packages/sdk/src/chains.ts`
+- 2 new: `frontend/.env.production`, `frontend/vercel.json`
+
+**Deploy steps:** Import repo on Vercel → set root to `frontend` → add `VITE_*` env vars → deploy.
 
 ### B7: Monad Mainnet Deployment — COMPLETE (2026-02-26 12:20)
 
