@@ -38,6 +38,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <main className="app-main">{children}</main>
+      <footer className="app-footer">
+        <span>ShadowLend</span>
+        {' · '}
+        <span>Powered by{' '}
+          <a href="https://monad.xyz" target="_blank" rel="noopener noreferrer">Monad</a>
+        </span>
+      </footer>
     </div>
   );
 }

@@ -2,7 +2,25 @@
 
 ## Next Steps Roadmap (Post-TODO Completion)
 
-All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deploy-ready for Vercel.**
+All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deploy-ready for Vercel. Monad branding applied.**
+
+### B9: Monad Branding + Tailwind CSS — COMPLETE (2026-02-26 16:00)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| B9-1 | Install Tailwind CSS v4 | **Done** | `@tailwindcss/vite` + `tailwindcss` as devDeps |
+| B9-2 | Vite plugin config | **Done** | `vite.config.ts`: `tailwindcss()` plugin (v4 Vite integration, no PostCSS config needed) |
+| B9-3 | Google Fonts | **Done** | `index.html`: Inter (body) + Roboto Mono (code) via preconnect + stylesheet |
+| B9-4 | Monad color palette | **Done** | CSS variables recolored: `--primary: #6E54FF`, `--bg: #0E091C`, `--surface: #1A1230`, `--border: #2D2248`, `--text: #E8E4F0`, `--text-muted: #9B8FBF`, cyan/pink/orange accents |
+| B9-5 | Tailwind `@theme` tokens | **Done** | `@import "tailwindcss"` + `@theme` block with `--color-monad-*` and `--font-*` tokens |
+| B9-6 | Visual enhancements | **Done** | Gradient title (purple→cyan), gradient nav active, gradient buttons with glow hover, stat card hover glow + lift, progress bar gradient, toast left-border accents, connect-form backdrop blur |
+| B9-7 | Monad footer | **Done** | "ShadowLend · Powered by Monad" footer in Layout.tsx |
+| B9-8 | Tests + build | **Done** | 63/63 tests pass, production build succeeds (12.9 KB CSS) |
+
+**Files changed:**
+- 4 modified: `frontend/package.json`, `frontend/index.html`, `frontend/src/styles/index.css`, `frontend/src/components/Layout.tsx`
+- 1 modified: `frontend/vite.config.ts` (added Tailwind Vite plugin)
+- 1 modified: `frontend/tests/App.test.tsx` (getAllByText for footer duplicate)
 
 ### B8: Frontend Deploy Preparation — COMPLETE (2026-02-26 13:00)
 

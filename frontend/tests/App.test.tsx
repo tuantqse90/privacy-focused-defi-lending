@@ -27,7 +27,7 @@ describe('App', () => {
 
   it('renders layout with navigation', () => {
     renderApp();
-    expect(screen.getByText('ShadowLend')).toBeDefined();
+    expect(screen.getAllByText('ShadowLend').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('Dashboard')).toBeDefined();
     expect(screen.getByText('Deposit')).toBeDefined();
   });

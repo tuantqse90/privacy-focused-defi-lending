@@ -1,16 +1,36 @@
+@import "tailwindcss";
+
+@theme {
+  --color-monad-purple: #6E54FF;
+  --color-monad-purple-dark: #5A42E0;
+  --color-monad-cyan: #85E6FF;
+  --color-monad-pink: #FF8EE4;
+  --color-monad-orange: #FFAE45;
+  --color-monad-bg: #0E091C;
+  --color-monad-surface: #1A1230;
+  --color-monad-border: #2D2248;
+  --color-monad-text: #E8E4F0;
+  --color-monad-muted: #9B8FBF;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Roboto Mono', 'JetBrains Mono', 'Fira Code', monospace;
+}
+
 :root {
-  --bg: #0a0e17;
-  --surface: #131a2a;
-  --border: #1e2d45;
-  --text: #e0e6f0;
-  --text-muted: #7a8ba8;
-  --primary: #4f8cff;
-  --primary-hover: #3a7aef;
+  --bg: #0E091C;
+  --surface: #1A1230;
+  --border: #2D2248;
+  --text: #E8E4F0;
+  --text-muted: #9B8FBF;
+  --primary: #6E54FF;
+  --primary-hover: #5A42E0;
+  --accent-cyan: #85E6FF;
+  --accent-pink: #FF8EE4;
+  --accent-orange: #FFAE45;
   --danger: #ef4444;
   --success: #22c55e;
   --warning: #f59e0b;
-  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'Roboto Mono', 'JetBrains Mono', 'Fira Code', monospace;
   --radius: 8px;
 }
 
@@ -31,6 +51,9 @@ body {
   max-width: 960px;
   margin: 0 auto;
   padding: 0 1rem;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 .app-header {
@@ -45,7 +68,10 @@ body {
 .app-title {
   font-size: 1.5rem;
   font-weight: 700;
-  color: var(--primary);
+  background: linear-gradient(135deg, var(--primary), var(--accent-cyan));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   white-space: nowrap;
 }
 
@@ -63,7 +89,7 @@ body {
   padding: 0.4rem 0.75rem;
   border-radius: var(--radius);
   font-size: 0.875rem;
-  transition: background 0.15s, color 0.15s;
+  transition: background 0.2s, color 0.2s;
 }
 
 .nav-btn:hover {
@@ -72,7 +98,7 @@ body {
 }
 
 .nav-btn.active {
-  background: var(--primary);
+  background: linear-gradient(135deg, var(--primary), var(--accent-cyan));
   color: #fff;
 }
 
@@ -91,6 +117,7 @@ body {
 
 .app-main {
   padding-bottom: 3rem;
+  flex: 1;
 }
 
 h2 {
@@ -124,11 +151,13 @@ h3 {
   color: var(--text);
   font-size: 0.95rem;
   font-family: var(--mono);
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .input-field:focus {
   outline: none;
   border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(110, 84, 255, 0.15);
 }
 
 select.input-field {
@@ -142,16 +171,21 @@ select.input-field {
   cursor: pointer;
   font-size: 0.95rem;
   font-weight: 500;
-  transition: background 0.15s;
+  transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
 }
 
 .btn-primary {
-  background: var(--primary);
+  background: linear-gradient(135deg, var(--primary), #8B6FFF);
   color: #fff;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--primary-hover);
+  background: linear-gradient(135deg, var(--primary-hover), var(--primary));
+  box-shadow: 0 0 20px rgba(110, 84, 255, 0.35);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .btn-primary:disabled {
@@ -187,6 +221,13 @@ select.input-field {
   border-radius: var(--radius);
   padding: 1rem 1.5rem;
   min-width: 140px;
+  transition: border-color 0.25s, box-shadow 0.25s, transform 0.2s;
+}
+
+.stat-card:hover {
+  border-color: var(--primary);
+  box-shadow: 0 0 16px rgba(110, 84, 255, 0.2);
+  transform: translateY(-2px);
 }
 
 .stat-label {
@@ -376,6 +417,11 @@ select.input-field {
   max-width: 480px;
   margin: 2rem auto;
   text-align: center;
+  background: rgba(26, 18, 48, 0.6);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 2rem;
 }
 
 .connect-form p {
@@ -461,7 +507,7 @@ select.input-field {
 
 .proof-progress-fill {
   height: 100%;
-  background: var(--primary);
+  background: linear-gradient(90deg, var(--primary), var(--accent-cyan));
   border-radius: 3px;
   transition: width 0.3s ease;
 }
@@ -498,14 +544,17 @@ select.input-field {
 
 .toast-success {
   border-color: var(--success);
+  border-left: 3px solid var(--success);
 }
 
 .toast-error {
   border-color: var(--danger);
+  border-left: 3px solid var(--danger);
 }
 
 .toast-info {
   border-color: var(--primary);
+  border-left: 3px solid var(--primary);
 }
 
 .toast-dismiss {
@@ -563,4 +612,24 @@ select.input-field {
   align-items: center;
   gap: 0.75rem;
   margin: 1.5rem 0 0.75rem;
+}
+
+/* Footer */
+.app-footer {
+  padding: 1.5rem 0;
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.app-footer a {
+  color: var(--primary);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.app-footer a:hover {
+  color: var(--accent-cyan);
 }
