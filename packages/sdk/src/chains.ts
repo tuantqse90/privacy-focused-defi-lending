@@ -14,15 +14,15 @@ export const monad = defineChain({
   testnet: true,
 });
 
-/** Monad mainnet chain definition (placeholder for future launch). */
+/** Monad mainnet chain definition. */
 export const monadMainnet = defineChain({
-  id: 10143,
+  id: 143,
   name: 'Monad',
   nativeCurrency: { name: 'MON', symbol: 'MON', decimals: 18 },
   rpcUrls: {
     default: { http: ['https://rpc.monad.xyz'] },
   },
   blockExplorers: {
-    default: { name: 'Monad Explorer', url: 'https://monadexplorer.com' },
+    default: { name: 'MonadScan', url: 'https://monadscan.com' },
   },
 });
