@@ -246,7 +246,8 @@ echo ""
 echo -e "${YELLOW}[6/10] TimelockController Configuration${NC}"
 
 if [[ -n "$TIMELOCK" ]]; then
-    DELAY=$(cast call "$TIMELOCK" "getMinDelay()(uint256)" --rpc-url "$RPC" 2>/dev/null || echo "0")
+    DELAY_RAW=$(cast call "$TIMELOCK" "getMinDelay()(uint256)" --rpc-url "$RPC" 2>/dev/null || echo "0")
+    DELAY=$(echo "$DELAY_RAW" | sed 's/ \[.*\]//')
     if [[ "$DELAY" -ge 172800 ]]; then
         pass "Timelock minDelay = ${DELAY}s (>= 48h)"
     else
@@ -287,7 +288,8 @@ echo -e "${YELLOW}[8/10] Oracle Price Check${NC}"
 
 WETH_ADDR="${WETH_ADDRESS:-}"
 if [[ -n "$MORPHO_ADAPTER" ]] && [[ -n "$WETH_ADDR" ]]; then
-    PRICE=$(cast call "$MORPHO_ADAPTER" "getOraclePrice(address)(uint256)" "$WETH_ADDR" --rpc-url "$RPC" 2>/dev/null || echo "REVERT")
+    PRICE_RAW=$(cast call "$MORPHO_ADAPTER" "getOraclePrice(address)(uint256)" "$WETH_ADDR" --rpc-url "$RPC" 2>/dev/null || echo "REVERT")
+    PRICE=$(echo "$PRICE_RAW" | sed 's/ \[.*\]//')
     if [[ "$PRICE" == "REVERT" ]]; then
         fail "getOraclePrice(WETH) reverted — oracle not configured or stale"
     else
