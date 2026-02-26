@@ -4,6 +4,21 @@
 
 All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting.
 
+### B6: Mainnet Tooling Preparation — COMPLETE (2026-02-26 11:15)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| B6-1 | Make scripts executable | **Done** | `chmod +x` on `deploy-mainnet.sh`, `healthcheck-mainnet.sh` |
+| B6-2 | Docker Compose mainnet override | **Done** | `services/docker-compose.mainnet.yml` — Anvil replicas:0, `MONAD_MAINNET_RPC_URL`, `MONAD_CHAIN_ID` (not hardcoded) |
+| B6-3 | Service startup script | **Done** | `scripts/start-mainnet-services.sh` — loads from `monad-mainnet-latest.json`, `--down` flag, health check wait |
+| B6-4 | Upgrade wrapper | **Done** | `scripts/upgrade-mainnet.sh` — mainnet artifact, `MONAD_MAINNET_RPC_URL`, confirmation prompt before schedule/execute |
+| B6-5 | .gitignore update | **Done** | Added `.env.mainnet` alongside `.env.testnet` |
+
+**Files changed:**
+- 2 chmod: `scripts/deploy-mainnet.sh`, `scripts/healthcheck-mainnet.sh`
+- 3 new: `services/docker-compose.mainnet.yml`, `scripts/start-mainnet-services.sh`, `scripts/upgrade-mainnet.sh`
+- 1 modified: `.gitignore`
+
 ### B5: Frontend Completion — COMPLETE (2026-02-26 11:00)
 
 | # | Task | Status | Notes |

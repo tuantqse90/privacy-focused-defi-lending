@@ -34,6 +34,7 @@ dist/
 .env.local
 .env.*.local
 .env.testnet
+.env.mainnet
 
 # Deployment artifacts (contain addresses, not secrets)
 deployments/*.json

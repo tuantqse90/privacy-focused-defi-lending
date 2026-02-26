@@ -1,0 +1,61 @@
+# =============================================================================
+# docker-compose.mainnet.yml — Monad mainnet override
+# =============================================================================
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.mainnet.yml up
+#
+# Disables Anvil, points all services to Monad mainnet RPC, and uses
+# contract addresses from environment variables.
+# =============================================================================
+
+services:
+  # Disable Anvil — we use real Monad mainnet
+  anvil:
+    deploy:
+      replicas: 0
+
+  indexer:
+    environment:
+      INDEXER_RPC_URL: "${MONAD_MAINNET_RPC_URL}"
+      INDEXER_PRIVACY_VAULT_ADDRESS: "${PRIVACY_VAULT_ADDRESS}"
+      INDEXER_POSITION_MANAGER_ADDRESS: "${POSITION_MANAGER_ADDRESS}"
+      INDEXER_POLL_INTERVAL_SECONDS: "5"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  relayer:
+    environment:
+      RELAYER_RPC_URL: "${MONAD_MAINNET_RPC_URL}"
+      RELAYER_CHAIN_ID: "${MONAD_CHAIN_ID}"
+      RELAYER_PRIVATE_KEY: "${RELAYER_PRIVATE_KEY}"
+      RELAYER_PRIVACY_VAULT_ADDRESS: "${PRIVACY_VAULT_ADDRESS}"
+      RELAYER_RELAYER_CONTRACT_ADDRESS: "${RELAYER_ADDRESS}"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  relayer-worker:
+    environment:
+      RELAYER_RPC_URL: "${MONAD_MAINNET_RPC_URL}"
+      RELAYER_CHAIN_ID: "${MONAD_CHAIN_ID}"
+      RELAYER_PRIVATE_KEY: "${RELAYER_PRIVATE_KEY}"
+      RELAYER_RELAYER_CONTRACT_ADDRESS: "${RELAYER_ADDRESS}"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  liquidation-bot:
+    environment:
+      LIQUIDATION_RPC_URL: "${MONAD_MAINNET_RPC_URL}"
+      LIQUIDATION_BOT_PRIVATE_KEY: "${LIQUIDATION_BOT_PRIVATE_KEY}"
+      LIQUIDATION_PRIVACY_VAULT_ADDRESS: "${PRIVACY_VAULT_ADDRESS}"
+      LIQUIDATION_RELAYER_URL: "http://relayer:8000"
+      LIQUIDATION_INDEXER_URL: "http://indexer:8001"
+    depends_on:
+      relayer:
+        condition: service_started
+      indexer:
+        condition: service_started
