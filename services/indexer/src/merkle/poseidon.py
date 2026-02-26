@@ -18,11 +18,14 @@ RP = 57  # partial rounds
 # ---------------------------------------------------------------------------
 # Load constants from the canonical JSON produced by the extraction script.
 # ---------------------------------------------------------------------------
-_CONSTANTS_PATH = (
+# Look for constants in local directory first (Docker), then project root (dev)
+_LOCAL_PATH = Path(__file__).resolve().parent / "poseidon_constants.json"
+_ROOT_PATH = (
     Path(__file__).resolve().parent.parent.parent.parent.parent
     / "scripts"
     / "poseidon_constants_extracted.json"
 )
+_CONSTANTS_PATH = _LOCAL_PATH if _LOCAL_PATH.exists() else _ROOT_PATH
 
 with open(_CONSTANTS_PATH) as _f:
     _data = json.load(_f)
