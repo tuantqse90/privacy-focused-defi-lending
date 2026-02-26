@@ -19,6 +19,8 @@ export type {
   WithdrawProofInput,
   LiquidateProofInput,
   CircuitInfo,
+  ProofProgress,
+  ProgressCallback,
   RelayRequest,
   RelayResponse,
   TxStatus,

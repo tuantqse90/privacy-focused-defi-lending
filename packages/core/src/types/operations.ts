@@ -1,5 +1,6 @@
 import type { Note } from './note.js';
 import type { AssetClass } from '../denominations.js';
+import type { ProgressCallback } from './proof.js';
 
 /** Parameters for a deposit operation. */
 export interface DepositParams {
@@ -13,6 +14,8 @@ export interface DepositParams {
   secretKey: `0x${string}`;
   /** Asset class for denomination validation (optional, defaults to ERC20). */
   assetClass?: AssetClass;
+  /** Callback for proof generation progress updates. */
+  onProofProgress?: ProgressCallback;
 }
 
 /** Parameters for a borrow operation. */
@@ -27,6 +30,8 @@ export interface BorrowParams {
   secretKey: `0x${string}`;
   /** Maximum relayer fee in wei. */
   maxRelayerFee: bigint;
+  /** Callback for proof generation progress updates. */
+  onProofProgress?: ProgressCallback;
 }
 
 /** Parameters for a repay operation. */
@@ -39,6 +44,8 @@ export interface RepayParams {
   secretKey: `0x${string}`;
   /** Maximum relayer fee in wei. */
   maxRelayerFee: bigint;
+  /** Callback for proof generation progress updates. */
+  onProofProgress?: ProgressCallback;
 }
 
 /** Parameters for a withdraw operation. */
@@ -53,6 +60,8 @@ export interface WithdrawParams {
   secretKey: `0x${string}`;
   /** Maximum relayer fee in wei. */
   maxRelayerFee: bigint;
+  /** Callback for proof generation progress updates. */
+  onProofProgress?: ProgressCallback;
 }
 
 /** Result of any privacy operation. */

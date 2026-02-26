@@ -4,6 +4,33 @@
 
 All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting.
 
+### B4: Web Worker Proof Generation — COMPLETE (2026-02-26 10:05)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| B4-1 | Serialization helpers | **Done** | `serializeProofInput` / `deserializeProofInput` — bigint ↔ `"__bigint__:"` sentinel prefix |
+| B4-2 | Core types (ProofProgress + config) | **Done** | `ProofProgress` interface, `ProgressCallback` type, `onProofProgress` on all operation params, `useWorker`/`proofWorkerUrl`/`maxProofConcurrency` on config |
+| B4-3 | Worker script + WorkerProofGenerator | **Done** | `proof-worker.ts` (onmessage handler), `WorkerProofGenerator` class (auto-fallback, round-robin pool, progress events) |
+| B4-4 | Circuits package exports | **Done** | `./worker` entry point in package.json, re-export WorkerProofGenerator + serialization |
+| B4-5 | SDK integration | **Done** | `PrivacyClient` uses `WorkerProofGenerator` when `useWorker: true`, threads `onProofProgress`, `destroy()` method |
+| B4-6 | React hooks — progress state | **Done** | `useProofProgress` hook, `proofProgress` + `estimatedTimeRemaining` on useDeposit/useBorrow/useRepay/useWithdraw |
+| B4-7 | Tests | **Done** | 28 new tests: 8 serialization + 11 worker generator + 5 SDK integration + 4 React useProofProgress |
+
+**Test counts:**
+- Circuits: 35 (was 16, +19: 8 serialization + 11 worker generator)
+- SDK: 69 (was 64, +5 worker integration)
+- React: 23 (was 19, +4 useProofProgress)
+- Core: 92 (unchanged)
+
+**Key decisions:**
+- No `comlink` dependency — raw `postMessage` with 5 fixed method shapes
+- bigint serialization via `"__bigint__:"` sentinel prefix (structuredClone can't handle bigint)
+- `forceMainThread` fallback for Node.js/SSR/tests (Worker not available in jsdom/vitest)
+- Worker script exported as separate `"./worker"` entry point in package.json
+- Fallback mode emits `preparing` + `done` progress stages synchronously (stub ProofGenerator is instant)
+
+**Files changed:** 19 (8 new, 11 modified)
+
 ### B2: Batch Operations + B3: Merkle Tree Caching — COMPLETE (2026-02-25 15:30)
 
 | # | Task | Status | Notes |
@@ -152,7 +179,7 @@ All core TODOs complete. Project audit-ready. Real ZK verification integrated fo
 | ~~B1~~ | ~~TODO-7: Multi-collateral~~ | Deferred | Post-launch feature extension |
 | ~~B2~~ | ~~Batch operations~~ | **Done** | batchDeposit + batchRelay, 21 Foundry + 8 E2E tests |
 | ~~B3~~ | ~~Merkle tree caching~~ | **Done** | Layer cache O(depth) path gen, LRU SDK cache, 6+6 tests |
-| B4 | Web Worker proof generation | Open | Parallelize browser-side ZK proving |
+| ~~B4~~ | ~~Web Worker proof generation~~ | **Done** | WorkerProofGenerator + fallback, progress callbacks, React hooks |
 
 ---
 

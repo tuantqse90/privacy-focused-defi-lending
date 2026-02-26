@@ -124,6 +124,21 @@ export interface LiquidateProofInput {
   closeFactor: bigint;
 }
 
+/** Progress update during proof generation. */
+export interface ProofProgress {
+  /** Current stage of proof generation. */
+  stage: 'preparing' | 'proving' | 'done';
+  /** Progress percentage (0-100). */
+  percent: number;
+  /** Circuit ID being proved (if known). */
+  circuitId?: number;
+  /** Estimated remaining time in milliseconds. */
+  estimatedTimeMs?: number;
+}
+
+/** Callback for proof generation progress updates. */
+export type ProgressCallback = (progress: ProofProgress) => void;
+
 /** Metadata about a circuit. */
 export interface CircuitInfo {
   /** Circuit identifier. */

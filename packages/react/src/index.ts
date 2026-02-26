@@ -16,3 +16,5 @@ export { useHealthFactor } from './hooks/useHealthFactor.js';
 export type { UseHealthFactorOptions, UseHealthFactorResult } from './hooks/useHealthFactor.js';
 export { useAnonymitySet } from './hooks/useAnonymitySet.js';
 export type { AnonymityStrength, UseAnonymitySetResult } from './hooks/useAnonymitySet.js';
+export { useProofProgress } from './hooks/useProofProgress.js';
+export type { UseProofProgressResult } from './hooks/useProofProgress.js';

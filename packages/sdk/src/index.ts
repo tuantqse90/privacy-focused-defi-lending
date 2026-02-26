@@ -1,6 +1,7 @@
 // Re-export everything from internal packages for convenience
 export * from '@privacy-defi/core';
-export { ProofGenerator, CIRCUIT_METADATA, getCircuitInfo, bigintToHex, hexToBigint, formatPublicInputs } from '@privacy-defi/circuits';
+export { ProofGenerator, WorkerProofGenerator, CIRCUIT_METADATA, getCircuitInfo, bigintToHex, hexToBigint, formatPublicInputs, serializeProofInput, deserializeProofInput } from '@privacy-defi/circuits';
+export type { WorkerProofGeneratorOptions } from '@privacy-defi/circuits';
 export { RelayerClient, withRetry } from '@privacy-defi/relayer-client';
 
 // SDK-specific exports

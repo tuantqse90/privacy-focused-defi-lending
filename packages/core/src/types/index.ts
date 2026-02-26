@@ -21,6 +21,8 @@ export type {
   WithdrawProofInput,
   LiquidateProofInput,
   CircuitInfo,
+  ProofProgress,
+  ProgressCallback,
 } from './proof.js';
 export type {
   RelayRequest,

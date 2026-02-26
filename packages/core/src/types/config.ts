@@ -28,6 +28,12 @@ export interface PrivacyClientConfig {
   /** Encrypted data storage mode: 'onchain' (default) stores full blob in calldata,
    *  'offchain' stores only keccak256 hash on-chain and submits blob to indexer. */
   encryptedDataMode?: 'onchain' | 'offchain';
+  /** If true, proof generation runs in a Web Worker to avoid blocking the UI. */
+  useWorker?: boolean;
+  /** URL for the proof worker script. Defaults to the bundled worker entry point. */
+  proofWorkerUrl?: string | URL;
+  /** Maximum number of concurrent proof generation workers (default: 1). */
+  maxProofConcurrency?: number;
 }
 
 /** Configuration for the relayer client. */

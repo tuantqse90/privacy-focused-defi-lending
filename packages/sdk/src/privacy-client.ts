@@ -39,7 +39,7 @@ import {
   isValidDenomination,
   DENOMINATION_SETS,
 } from '@privacy-defi/core';
-import { ProofGenerator } from '@privacy-defi/circuits';
+import { ProofGenerator, WorkerProofGenerator } from '@privacy-defi/circuits';
 import { RelayerClient } from '@privacy-defi/relayer-client';
 import { MerkleTreeClient } from './merkle-tree-client.js';
 import { ViewKeyManager } from './view-key-manager.js';
@@ -48,6 +48,7 @@ export class PrivacyClient {
   private config: PrivacyClientConfig;
   private noteManager: NoteManager;
   private proofGenerator: ProofGenerator;
+  private workerProofGenerator: WorkerProofGenerator | null = null;
   private relayerClient: RelayerClient | null = null;
   private merkleTreeClient: MerkleTreeClient | null = null;
   private _encryptor: ECIESEncryptor | null = null;
@@ -58,6 +59,13 @@ export class PrivacyClient {
     this.config = config;
     this.noteManager = new NoteManager(config.storage ?? new MemoryStorageAdapter());
     this.proofGenerator = new ProofGenerator();
+
+    if (config.useWorker) {
+      this.workerProofGenerator = new WorkerProofGenerator({
+        workerUrl: config.proofWorkerUrl,
+        maxConcurrency: config.maxProofConcurrency,
+      });
+    }
 
     if (config.relayerUrl) {
       this.relayerClient = new RelayerClient({ baseUrl: config.relayerUrl });
@@ -72,6 +80,9 @@ export class PrivacyClient {
     if (!this.config.vaultAddress) throw new ConfigError('vaultAddress is required');
     if (!this.config.positionManagerAddress) throw new ConfigError('positionManagerAddress is required');
     await this.proofGenerator.initialize();
+    if (this.workerProofGenerator) {
+      await this.workerProofGenerator.initialize();
+    }
     this.initialized = true;
 
     if (this.config.liquidationPublicKey) {
@@ -120,12 +131,15 @@ export class PrivacyClient {
       nonce,
     });
 
-    const proofResult = await this.proofGenerator.generateDepositProof({
+    const depositInput = {
       commitment,
       amount: params.amount,
       asset: params.asset,
       protocol: params.protocolId,
-    });
+    };
+    const proofResult = this.workerProofGenerator
+      ? await this.workerProofGenerator.generateDepositProof(depositInput, params.onProofProgress)
+      : await this.proofGenerator.generateDepositProof(depositInput);
 
     // Create the note in local storage
     const note = this.noteManager.createNote({
@@ -260,7 +274,7 @@ export class PrivacyClient {
     const merklePath = await this.getMerklePath(params.note.leafIndex!);
     const newNonce = BigInt(Math.floor(Math.random() * Number.MAX_SAFE_INTEGER));
 
-    const proofResult = await this.proofGenerator.generateBorrowProof({
+    const borrowInput = {
       secretKey: params.secretKey,
       note: {
         owner: params.note.owner,
@@ -282,7 +296,10 @@ export class PrivacyClient {
       liquidationThreshold: 0n,
       relayerFee: 0n,
       maxRelayerFee: params.maxRelayerFee,
-    });
+    };
+    const proofResult = this.workerProofGenerator
+      ? await this.workerProofGenerator.generateBorrowProof(borrowInput, params.onProofProgress)
+      : await this.proofGenerator.generateBorrowProof(borrowInput);
 
     const response = await this.relayerClient!.relay(
       OperationType.Borrow,
@@ -361,7 +378,7 @@ export class PrivacyClient {
     const merklePath = await this.getMerklePath(params.note.leafIndex!);
     const newNonce = BigInt(Math.floor(Math.random() * Number.MAX_SAFE_INTEGER));
 
-    const proofResult = await this.proofGenerator.generateRepayProof({
+    const repayInput = {
       secretKey: params.secretKey,
       note: {
         owner: params.note.owner,
@@ -379,7 +396,10 @@ export class PrivacyClient {
       repayAmount: params.repayAmount,
       relayerFee: 0n,
       maxRelayerFee: params.maxRelayerFee,
-    });
+    };
+    const proofResult = this.workerProofGenerator
+      ? await this.workerProofGenerator.generateRepayProof(repayInput, params.onProofProgress)
+      : await this.proofGenerator.generateRepayProof(repayInput);
 
     const response = await this.relayerClient!.relay(
       OperationType.Repay,
@@ -460,7 +480,7 @@ export class PrivacyClient {
     const newNonce = BigInt(Math.floor(Math.random() * Number.MAX_SAFE_INTEGER));
     const isFullWithdrawal = params.withdrawAmount === params.note.amount;
 
-    const proofResult = await this.proofGenerator.generateWithdrawProof({
+    const withdrawInput = {
       secretKey: params.secretKey,
       note: {
         owner: params.note.owner,
@@ -483,7 +503,10 @@ export class PrivacyClient {
       relayerFee: 0n,
       maxRelayerFee: params.maxRelayerFee,
       isFullWithdrawal,
-    });
+    };
+    const proofResult = this.workerProofGenerator
+      ? await this.workerProofGenerator.generateWithdrawProof(withdrawInput, params.onProofProgress)
+      : await this.proofGenerator.generateWithdrawProof(withdrawInput);
 
     const response = await this.relayerClient!.relay(
       OperationType.Withdraw,
@@ -653,6 +676,13 @@ export class PrivacyClient {
       throw new ConfigError('indexerUrl is required for Merkle path retrieval');
     }
     return this.merkleTreeClient.getPath(leafIndex);
+  }
+
+  /** Clean up resources (terminates worker pool if active). */
+  destroy(): void {
+    this.workerProofGenerator?.terminate();
+    this.workerProofGenerator = null;
+    this.initialized = false;
   }
 
   private ensureConnected(): void {
