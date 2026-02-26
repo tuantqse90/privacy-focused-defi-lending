@@ -1,6 +1,6 @@
 import '../../tests/setup.js';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 import { renderWithProviders } from '../helpers.js';
 import { DashboardPage } from '../../src/pages/DashboardPage.js';
@@ -42,6 +42,25 @@ describe('DashboardPage', () => {
 
     await waitFor(() => {
       expect(screen.getByTestId('notes-empty')).toBeDefined();
+    });
+  });
+
+  it('shows anonymity indicator', async () => {
+    useAppStore.setState({ secretKey: '0xabc' });
+    renderWithProviders(<DashboardPage />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('anonymity-stats')).toBeDefined();
+      expect(screen.getByTestId('anonymity-indicator')).toBeDefined();
+    });
+  });
+
+  it('shows refresh button', async () => {
+    useAppStore.setState({ secretKey: '0xabc' });
+    renderWithProviders(<DashboardPage />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('refresh-notes')).toBeDefined();
     });
   });
 });

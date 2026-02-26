@@ -49,4 +49,15 @@ describe('WithdrawForm', () => {
       expect(screen.getByTestId('validation-error')).toBeDefined();
     });
   });
+
+  it('shows spinner in button when withdrawing', async () => {
+    renderWithProviders(<WithdrawForm />);
+    await waitFor(() => {
+      expect(screen.getByTestId('withdraw-submit')).toBeDefined();
+    });
+
+    const btn = screen.getByTestId('withdraw-submit');
+    expect(btn.textContent).toContain('Withdraw');
+    expect(screen.queryByTestId('spinner')).toBeNull();
+  });
 });

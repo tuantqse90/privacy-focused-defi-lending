@@ -61,4 +61,25 @@ describe('DepositForm', () => {
       expect(screen.getByTestId('validation-error').textContent).toContain('connect');
     });
   });
+
+  it('shows spinner in button when depositing', async () => {
+    // Make deposit hang so we can observe loading state
+    const { PrivacyClient } = await import('@privacy-defi/sdk');
+    const origDeposit = PrivacyClient.prototype.deposit;
+    PrivacyClient.prototype.deposit = () => new Promise(() => {});
+
+    renderWithProviders(<DepositForm />);
+    await waitFor(() => {
+      expect(screen.getByTestId('deposit-amount')).toBeDefined();
+    });
+
+    fireEvent.change(screen.getByTestId('deposit-amount'), { target: { value: '1.0' } });
+    fireEvent.click(screen.getByTestId('deposit-submit'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('spinner')).toBeDefined();
+    });
+
+    PrivacyClient.prototype.deposit = origDeposit;
+  });
 });

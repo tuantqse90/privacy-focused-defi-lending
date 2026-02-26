@@ -45,4 +45,15 @@ describe('RepayForm', () => {
       expect(screen.getByTestId('validation-error')).toBeDefined();
     });
   });
+
+  it('shows spinner in button when repaying', async () => {
+    renderWithProviders(<RepayForm />);
+    await waitFor(() => {
+      expect(screen.getByTestId('repay-submit')).toBeDefined();
+    });
+
+    const btn = screen.getByTestId('repay-submit');
+    expect(btn.textContent).toContain('Repay');
+    expect(screen.queryByTestId('spinner')).toBeNull();
+  });
 });

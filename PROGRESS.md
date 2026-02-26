@@ -4,6 +4,30 @@
 
 All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting.
 
+### B5: Frontend Completion — COMPLETE (2026-02-26 11:00)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| B5-1 | CSS additions | **Done** | Spinner, skeleton, proof-progress bar, toast, error-boundary, note-detail-panel, section-header (~80 new lines, 0 existing rules touched) |
+| B5-2 | Toast notification system | **Done** | `ToastContext.tsx` (ToastProvider + useToast), `Toast.tsx` (ToastContainer + Toast), auto-dismiss 4s, success/error/info variants |
+| B5-3 | Spinner component | **Done** | `Spinner.tsx` — sm/md/lg sizes, `.spinner` CSS with keyframe spin animation |
+| B5-4 | ErrorBoundary component | **Done** | `ErrorBoundary.tsx` — class component, fallback UI with error message + reload button, wraps render tree in main.tsx |
+| B5-5 | ProofProgressBar component | **Done** | `ProofProgressBar.tsx` — stage labels (preparing/proving/done), animated fill bar, time remaining display |
+| B5-6 | Form integrations (4 forms) | **Done** | DepositForm, BorrowForm, RepayForm, WithdrawForm — ProofProgressBar before submit, Spinner in button when loading, success/error toasts |
+| B5-7 | Dashboard enhancements | **Done** | AnonymityIndicator in stats, NoteCard detail panel on select, 30s auto-refresh, Refresh button, skeleton loading state |
+| B5-8 | NotesList empty state | **Done** | Improved empty text: "No notes yet. Deposit collateral to create your first private position." |
+| B5-9 | Tests | **Done** | 4 new test files (Toast 5, Spinner 2, ErrorBoundary 3, ProofProgressBar 5) + 6 added to existing (4 form spinner + 2 dashboard) |
+
+**Test counts:**
+- Frontend: 63 (was 42, +21 new)
+- 15 test files, 0 regressions
+
+**Files changed:**
+- 5 new: `context/ToastContext.tsx`, `components/Toast.tsx`, `components/Spinner.tsx`, `components/ErrorBoundary.tsx`, `components/ProofProgressBar.tsx`
+- 4 new tests: `Toast.test.tsx`, `Spinner.test.tsx`, `ErrorBoundary.test.tsx`, `ProofProgressBar.test.tsx`
+- 10 modified: `index.css`, `App.tsx`, `main.tsx`, 4 form components, `DashboardPage.tsx`, `NotesList.tsx`, `helpers.tsx`
+- 5 modified tests: 4 form tests + `DashboardPage.test.tsx`
+
 ### B4: Web Worker Proof Generation — COMPLETE (2026-02-26 10:05)
 
 | # | Task | Status | Notes |

@@ -2,6 +2,7 @@ import React from 'react';
 import { render } from '@testing-library/react';
 import { PrivacyProvider } from '@privacy-defi/react';
 import type { PrivacyClientConfig } from '@privacy-defi/sdk';
+import { ToastProvider } from '../src/context/ToastContext.js';
 
 const TEST_CONFIG: PrivacyClientConfig = {
   rpcUrl: 'http://localhost:8545',
@@ -14,7 +15,9 @@ const TEST_CONFIG: PrivacyClientConfig = {
 export function renderWithProviders(ui: React.ReactElement) {
   return render(
     <PrivacyProvider config={TEST_CONFIG}>
-      {ui}
+      <ToastProvider>
+        {ui}
+      </ToastProvider>
     </PrivacyProvider>,
   );
 }

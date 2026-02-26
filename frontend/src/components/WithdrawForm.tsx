@@ -3,12 +3,16 @@ import type { Note } from '@privacy-defi/sdk';
 import { useWithdraw, useNotes } from '@privacy-defi/react';
 import { useAppStore } from '../store/useAppStore.js';
 import { parseAmount, formatAmount, shortenHex } from '../utils/format.js';
+import { useToast } from '../context/ToastContext.js';
 import { TxStatus } from './TxStatus.js';
+import { ProofProgressBar } from './ProofProgressBar.js';
+import { Spinner } from './Spinner.js';
 
 export function WithdrawForm() {
   const { secretKey, addTx } = useAppStore();
   const { activeNotes } = useNotes();
-  const { withdraw, isWithdrawing, result, error, reset } = useWithdraw();
+  const { withdraw, isWithdrawing, result, error, proofProgress, estimatedTimeRemaining, reset } = useWithdraw();
+  const { showToast } = useToast();
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
   const [amount, setAmount] = useState('');
   const [recipient, setRecipient] = useState('');
@@ -56,8 +60,9 @@ export function WithdrawForm() {
         timestamp: Date.now(),
         status: 'confirmed',
       });
+      showToast('Withdrawal confirmed', 'success');
     } catch {
-      // Error captured by hook
+      showToast('Withdrawal failed', 'error');
     }
   };
 
@@ -110,13 +115,15 @@ export function WithdrawForm() {
         />
       </div>
 
+      <ProofProgressBar progress={proofProgress} estimatedTimeRemaining={estimatedTimeRemaining} />
+
       <button
         type="submit"
         className="btn btn-primary"
         disabled={isWithdrawing}
         data-testid="withdraw-submit"
       >
-        {isWithdrawing ? 'Withdrawing...' : 'Withdraw'}
+        {isWithdrawing ? <><Spinner size="sm" /> Withdrawing...</> : 'Withdraw'}
       </button>
 
       {validationError && <p className="error-text" data-testid="validation-error">{validationError}</p>}

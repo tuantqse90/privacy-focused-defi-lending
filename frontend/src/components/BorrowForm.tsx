@@ -3,12 +3,16 @@ import type { Note } from '@privacy-defi/sdk';
 import { useBorrow, useNotes } from '@privacy-defi/react';
 import { useAppStore } from '../store/useAppStore.js';
 import { parseAmount, formatAmount, shortenHex } from '../utils/format.js';
+import { useToast } from '../context/ToastContext.js';
 import { TxStatus } from './TxStatus.js';
+import { ProofProgressBar } from './ProofProgressBar.js';
+import { Spinner } from './Spinner.js';
 
 export function BorrowForm() {
   const { secretKey, addTx } = useAppStore();
   const { activeNotes } = useNotes();
-  const { borrow, isBorrowing, result, error, reset } = useBorrow();
+  const { borrow, isBorrowing, result, error, proofProgress, estimatedTimeRemaining, reset } = useBorrow();
+  const { showToast } = useToast();
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
   const [amount, setAmount] = useState('');
   const [recipient, setRecipient] = useState('');
@@ -50,8 +54,9 @@ export function BorrowForm() {
         timestamp: Date.now(),
         status: 'confirmed',
       });
+      showToast('Borrow confirmed', 'success');
     } catch {
-      // Error captured by hook
+      showToast('Borrow failed', 'error');
     }
   };
 
@@ -104,13 +109,15 @@ export function BorrowForm() {
         />
       </div>
 
+      <ProofProgressBar progress={proofProgress} estimatedTimeRemaining={estimatedTimeRemaining} />
+
       <button
         type="submit"
         className="btn btn-primary"
         disabled={isBorrowing}
         data-testid="borrow-submit"
       >
-        {isBorrowing ? 'Borrowing...' : 'Borrow'}
+        {isBorrowing ? <><Spinner size="sm" /> Borrowing...</> : 'Borrow'}
       </button>
 
       {validationError && <p className="error-text" data-testid="validation-error">{validationError}</p>}

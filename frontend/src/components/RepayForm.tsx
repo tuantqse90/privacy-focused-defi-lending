@@ -3,12 +3,16 @@ import type { Note } from '@privacy-defi/sdk';
 import { useRepay, useNotes } from '@privacy-defi/react';
 import { useAppStore } from '../store/useAppStore.js';
 import { parseAmount, formatAmount, shortenHex } from '../utils/format.js';
+import { useToast } from '../context/ToastContext.js';
 import { TxStatus } from './TxStatus.js';
+import { ProofProgressBar } from './ProofProgressBar.js';
+import { Spinner } from './Spinner.js';
 
 export function RepayForm() {
   const { secretKey, addTx } = useAppStore();
   const { activeNotes } = useNotes();
-  const { repay, isRepaying, result, error, reset } = useRepay();
+  const { repay, isRepaying, result, error, proofProgress, estimatedTimeRemaining, reset } = useRepay();
+  const { showToast } = useToast();
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
   const [amount, setAmount] = useState('');
   const [validationError, setValidationError] = useState('');
@@ -52,8 +56,9 @@ export function RepayForm() {
         timestamp: Date.now(),
         status: 'confirmed',
       });
+      showToast('Repayment confirmed', 'success');
     } catch {
-      // Error captured by hook
+      showToast('Repayment failed', 'error');
     }
   };
 
@@ -103,13 +108,15 @@ export function RepayForm() {
         )}
       </div>
 
+      <ProofProgressBar progress={proofProgress} estimatedTimeRemaining={estimatedTimeRemaining} />
+
       <button
         type="submit"
         className="btn btn-primary"
         disabled={isRepaying}
         data-testid="repay-submit"
       >
-        {isRepaying ? 'Repaying...' : 'Repay'}
+        {isRepaying ? <><Spinner size="sm" /> Repaying...</> : 'Repay'}
       </button>
 
       {validationError && <p className="error-text" data-testid="validation-error">{validationError}</p>}

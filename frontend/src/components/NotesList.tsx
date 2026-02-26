@@ -24,7 +24,7 @@ export function NotesList({ notes, onSelect }: NotesListProps) {
   if (notes.length === 0) {
     return (
       <div className="notes-empty" data-testid="notes-empty">
-        No notes found. Make a deposit to get started.
+        No notes yet. Deposit collateral to create your first private position.
       </div>
     );
   }

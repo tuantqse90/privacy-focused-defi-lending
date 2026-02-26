@@ -1,20 +1,41 @@
-import React from 'react';
-import { useNotes } from '@privacy-defi/react';
+import React, { useState, useEffect } from 'react';
+import type { Note } from '@privacy-defi/sdk';
+import { useNotes, useAnonymitySet } from '@privacy-defi/react';
 import { NotesList } from '../components/NotesList.js';
+import { NoteCard } from '../components/NoteCard.js';
+import { AnonymityIndicator } from '../components/AnonymityIndicator.js';
 import { ConnectForm } from '../components/ConnectForm.js';
 import { useAppStore } from '../store/useAppStore.js';
 import { formatAmount } from '../utils/format.js';
 
 export function DashboardPage() {
   const { secretKey } = useAppStore();
-  const { notes, activeNotes, isLoading } = useNotes();
+  const { notes, activeNotes, isLoading, refetch } = useNotes();
+  const { size, strength } = useAnonymitySet();
+  const [selectedNote, setSelectedNote] = useState<Note | null>(null);
+
+  useEffect(() => {
+    if (!secretKey) return;
+    refetch();
+    const interval = setInterval(refetch, 30000);
+    return () => clearInterval(interval);
+  }, [secretKey, refetch]);
 
   if (!secretKey) {
     return <ConnectForm />;
   }
 
   if (isLoading) {
-    return <div data-testid="dashboard-loading">Loading positions...</div>;
+    return (
+      <div className="dashboard-page" data-testid="dashboard-loading">
+        <h2>Dashboard</h2>
+        <div className="dashboard-stats">
+          <div className="stat-card"><div className="skeleton skeleton-text" /></div>
+          <div className="stat-card"><div className="skeleton skeleton-text" /></div>
+          <div className="stat-card"><div className="skeleton skeleton-text" /></div>
+        </div>
+      </div>
+    );
   }
 
   const totalCollateral = activeNotes.reduce((sum, n) => sum + n.amount, 0n);
@@ -36,9 +57,21 @@ export function DashboardPage() {
           <span className="stat-label">Total Debt</span>
           <span className="stat-value">{formatAmount(totalDebt)}</span>
         </div>
+        <div className="stat-card" data-testid="anonymity-stats">
+          <span className="stat-label">Anonymity Set</span>
+          <AnonymityIndicator strength={strength} size={size} />
+        </div>
       </div>
-      <h3>Your Notes</h3>
-      <NotesList notes={notes} />
+      <div className="section-header">
+        <h3>Your Notes</h3>
+        <button className="btn btn-sm" onClick={refetch} data-testid="refresh-notes">Refresh</button>
+      </div>
+      <NotesList notes={notes} onSelect={setSelectedNote} />
+      {selectedNote && (
+        <div className="note-detail-panel" data-testid="note-detail-panel">
+          <NoteCard note={selectedNote} />
+        </div>
+      )}
     </div>
   );
 }

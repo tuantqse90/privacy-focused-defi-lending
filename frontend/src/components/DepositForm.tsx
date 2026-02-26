@@ -2,11 +2,15 @@ import React, { useState } from 'react';
 import { useDeposit } from '@privacy-defi/react';
 import { useAppStore } from '../store/useAppStore.js';
 import { parseAmount } from '../utils/format.js';
+import { useToast } from '../context/ToastContext.js';
 import { TxStatus } from './TxStatus.js';
+import { ProofProgressBar } from './ProofProgressBar.js';
+import { Spinner } from './Spinner.js';
 
 export function DepositForm() {
   const { secretKey, addTx } = useAppStore();
-  const { deposit, isDepositing, txHash, error, reset } = useDeposit();
+  const { deposit, isDepositing, txHash, error, proofProgress, estimatedTimeRemaining, reset } = useDeposit();
+  const { showToast } = useToast();
   const [amount, setAmount] = useState('');
   const [asset, setAsset] = useState('0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2'); // WETH
   const [protocol, setProtocol] = useState(0);
@@ -42,8 +46,9 @@ export function DepositForm() {
         timestamp: Date.now(),
         status: 'confirmed',
       });
+      showToast('Deposit confirmed', 'success');
     } catch {
-      // Error is captured by useDeposit hook
+      showToast('Deposit failed', 'error');
     }
   };
 
@@ -91,13 +96,15 @@ export function DepositForm() {
         </select>
       </div>
 
+      <ProofProgressBar progress={proofProgress} estimatedTimeRemaining={estimatedTimeRemaining} />
+
       <button
         type="submit"
         className="btn btn-primary"
         disabled={isDepositing}
         data-testid="deposit-submit"
       >
-        {isDepositing ? 'Depositing...' : 'Deposit'}
+        {isDepositing ? <><Spinner size="sm" /> Depositing...</> : 'Deposit'}
       </button>
 
       {validationError && <p className="error-text" data-testid="validation-error">{validationError}</p>}

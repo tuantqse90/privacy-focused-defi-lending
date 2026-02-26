@@ -7,6 +7,7 @@ import { RepayPage } from './pages/RepayPage.js';
 import { WithdrawPage } from './pages/WithdrawPage.js';
 import { SettingsPage } from './pages/SettingsPage.js';
 import { useAppStore } from './store/useAppStore.js';
+import { ToastProvider } from './context/ToastContext.js';
 
 function PageRouter() {
   const { currentPage } = useAppStore();
@@ -29,8 +30,10 @@ function PageRouter() {
 
 export function App() {
   return (
-    <Layout>
-      <PageRouter />
-    </Layout>
+    <ToastProvider>
+      <Layout>
+        <PageRouter />
+      </Layout>
+    </ToastProvider>
   );
 }
