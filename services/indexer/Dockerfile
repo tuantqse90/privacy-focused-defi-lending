@@ -24,7 +24,7 @@ COPY pyproject.toml poetry.lock* ./
 RUN poetry config virtualenvs.create false && \
     poetry install --only main --no-interaction --no-ansi
 
-# Copy application code
+# Copy application code (v2 — web3.py v7 snake_case fix)
 COPY src/ ./src/
 
 # Switch to non-root user
