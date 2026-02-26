@@ -29,16 +29,12 @@ FROM node:20-slim AS production
 
 RUN npm install -g serve
 
-# Create non-root user
-RUN groupadd --gid 1000 appuser && \
-    useradd --uid 1000 --gid appuser --create-home appuser
-
 WORKDIR /app
 
 # Copy built static files
 COPY --from=build /app/frontend/dist ./dist
 
-USER appuser
+USER node
 
 ENV PORT=3000
 EXPOSE ${PORT}
