@@ -318,3 +318,13 @@ pnpm test                              # Run all tests
 | ~~**P7**~~ | ~~Prometheus metrics + alerting~~ | **Done** | MetricsMiddleware + /metrics on all 3 services, 3 tests |
 | ~~**P7**~~ | ~~Log sanitization audit~~ | **Done** | 0 sensitive data in log/print statements |
 | ~~**P7**~~ | ~~Docker image hardening~~ | **Done** | python:3.11-slim, non-root appuser, HEALTHCHECK, docker-compose healthchecks |
+
+#### Phase G — Monad Mainnet Deployment — COMPLETE (2026-02-26 12:20)
+
+| Priority | Task | Status | Notes |
+|---|---|---|---|
+| ~~**P8**~~ | ~~Mainnet tooling~~ | **Done** | docker-compose.mainnet.yml, start-mainnet-services.sh, upgrade-mainnet.sh, chmod +x |
+| ~~**P8**~~ | ~~Contract deployment~~ | **Done** | 15 contracts on chain 143 (ZKVerifier, vault/PM proxies, Relayer, MorphoAdapter, TimelockController, 5 circuit verifiers, 2 registries) |
+| ~~**P8**~~ | ~~Oracle configuration~~ | **Done** | Chainlink ETH/USD + USDC/USD feeds on MorphoAdapter, ETH price $2,060 |
+| ~~**P8**~~ | ~~Health check~~ | **Done** | 30/30 PASS, 0 FAIL. Healthcheck script fixed for cast output format |
+| ~~**P8**~~ | ~~Deployment artifact~~ | **Done** | `deployments/monad-mainnet-latest.json` with all 15 contract addresses |

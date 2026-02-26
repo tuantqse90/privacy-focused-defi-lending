@@ -2,7 +2,49 @@
 
 ## Next Steps Roadmap (Post-TODO Completion)
 
-All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting.
+All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143).**
+
+### B7: Monad Mainnet Deployment — COMPLETE (2026-02-26 12:20)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| B7-1 | Pre-flight checks | **Done** | RPC: `rpc.monad.xyz`, chain 143, deployer balance 370+ MON |
+| B7-2 | Core contracts deploy | **Done** | ZKVerifier, VaultImpl, PMImpl, 2x ERC1967Proxy, Relayer, MorphoAdapter — via forge script |
+| B7-3 | Circuit verifiers deploy | **Done** | 5 Noir-generated Ultraplonk verifiers deployed + registered via `cast send --create` |
+| B7-4 | Register adapter | **Done** | MorphoAdapter registered at protocol ID 0 |
+| B7-5 | Set denominations | **Done** | 4 tiers (0.1/1/10/100) for USDC token |
+| B7-6 | TimelockController deploy | **Done** | `forge create --broadcast`, minDelay=172800s (48h), bytecode verified |
+| B7-7 | Ownership transfer | **Done** | Vault + PM ownership → TimelockController |
+| B7-8 | LiquidationKeyRegistry deploy | **Done** | Immutable, owner = deployer |
+| B7-9 | ViewKeyRegistry deploy | **Done** | Immutable, owner = deployer |
+| B7-10 | Oracle config | **Done** | ETH/USD + USDC/USD Chainlink feeds on MorphoAdapter |
+| B7-11 | Health check | **Done** | 30/30 PASS, 0 FAIL, 0 WARN |
+| B7-12 | Healthcheck script fix | **Done** | Strip `cast` output annotations `[...]` for bash arithmetic compatibility |
+
+**Deployed contracts (Monad mainnet, chain 143):**
+
+| Contract | Address |
+|----------|---------|
+| ZKVerifier | `0x304f577e8E714Cb4b60fb043d34c850cDC156eee` |
+| PrivacyVault (proxy) | `0xB8dE3f2Fc0495DDe19457f357dc498F64DfA9f02` |
+| PositionManager (proxy) | `0xD4acc1Ae2729b381fbE22247F17A6790a2f7BE8d` |
+| Relayer | `0xf97C3be2C22C88aaaC5c2D348Ae2e3bA89EeE880` |
+| MorphoAdapter | `0xbEe91FEAA539E36AD477762942Bc5Ee9fb785571` |
+| TimelockController | `0x859f86c5bBDBB8Fb332e7Aa3B3B4B473C2ad013c` |
+| LiquidationKeyRegistry | `0x03D3eddA8A3a959146B17b35D016f73e5419cD4A` |
+| ViewKeyRegistry | `0xa31227418f7f83a1e324ccAEb011899bE9bB6EA7` |
+| DepositVerifier | `0x741ACE62D712eA79D0D0c26B19C15585834B1549` |
+| BorrowVerifier | `0xde6A35426f96c687Eaf7D8843C7C9AEd54DF0B30` |
+| RepayVerifier | `0x364fd153aAb8528B7fA11c35bA2b63cA00AAc456` |
+| WithdrawVerifier | `0xF1Af92F0aad4ac2CFE0960b36789D12923D36b1A` |
+| LiquidateVerifier | `0xC5d8608C9FacE648C898349DcAdB7A6C8Fc2047B` |
+
+**Key findings:**
+- Forge script gas estimation too low for Monad → `registerAdapter` reverted, required manual step-by-step completion
+- `cast send --create` with `forge inspect` bytecode produced empty runtime for TimelockController → switched to `forge create --broadcast`
+- `cast` output format `172800 [1.728e5]` breaks bash arithmetic → added `sed` strip in healthcheck
+- ETH oracle price: $2,060.71 via Chainlink feed
+- Deployment artifact: `deployments/monad-mainnet-latest.json`
 
 ### B6: Mainnet Tooling Preparation — COMPLETE (2026-02-26 11:15)
 
