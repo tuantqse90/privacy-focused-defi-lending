@@ -144,6 +144,19 @@ VIEW_KEY_REGISTRY_EVENTS_ABI = [
 ]
 
 
+def _get_event_logs(event, from_block: int, to_block: int) -> list:
+    """Fetch event logs with compatibility for web3.py v6 and v7 parameter naming.
+
+    Poetry 1.8.5 ignores Poetry 2.x lockfiles and resolves fresh, which may
+    pull web3/eth_utils versions where the decorator converts from_block→fromBlock
+    before dispatch. This wrapper tries snake_case first (v7), then camelCase (v6).
+    """
+    try:
+        return event().get_logs(from_block=from_block, to_block=to_block)
+    except TypeError:
+        return event().get_logs(fromBlock=from_block, toBlock=to_block)
+
+
 class EventListener:
     """Polls on-chain events from PrivacyVault, PositionManager, and ViewKeyRegistry."""
 
@@ -178,8 +191,8 @@ class EventListener:
         self, from_block: int, to_block: int
     ) -> list[dict]:
         """Fetch LeafInserted events from PositionManager."""
-        logs = self.pm_contract.events.LeafInserted().get_logs(
-            from_block=from_block, to_block=to_block
+        logs = _get_event_logs(
+            self.pm_contract.events.LeafInserted, from_block, to_block
         )
         results = []
         for log in logs:
@@ -197,8 +210,8 @@ class EventListener:
         self, from_block: int, to_block: int
     ) -> list[dict]:
         """Fetch NullifierMarked events from PositionManager."""
-        logs = self.pm_contract.events.NullifierMarked().get_logs(
-            from_block=from_block, to_block=to_block
+        logs = _get_event_logs(
+            self.pm_contract.events.NullifierMarked, from_block, to_block
         )
         results = []
         for log in logs:
@@ -214,8 +227,8 @@ class EventListener:
         self, from_block: int, to_block: int
     ) -> list[dict]:
         """Fetch EncryptedNoteData events from PrivacyVault."""
-        logs = self.vault_contract.events.EncryptedNoteData().get_logs(
-            from_block=from_block, to_block=to_block
+        logs = _get_event_logs(
+            self.vault_contract.events.EncryptedNoteData, from_block, to_block
         )
         results = []
         for log in logs:
@@ -232,8 +245,8 @@ class EventListener:
         self, from_block: int, to_block: int
     ) -> list[dict]:
         """Fetch EncryptedNoteDataHash events from PrivacyVault (hash-only mode)."""
-        logs = self.vault_contract.events.EncryptedNoteDataHash().get_logs(
-            from_block=from_block, to_block=to_block
+        logs = _get_event_logs(
+            self.vault_contract.events.EncryptedNoteDataHash, from_block, to_block
         )
         results = []
         for log in logs:
@@ -254,7 +267,7 @@ class EventListener:
 
         for event_name in ["Deposit", "Borrow", "Repay", "Withdrawal", "Liquidation"]:
             event = getattr(self.vault_contract.events, event_name)
-            logs = event().get_logs(from_block=from_block, to_block=to_block)
+            logs = _get_event_logs(event, from_block, to_block)
 
             for log in logs:
                 entry = {
@@ -282,8 +295,8 @@ class EventListener:
         """Fetch ViewKeyRegistered events from ViewKeyRegistry."""
         if not self.vkr_contract:
             return []
-        logs = self.vkr_contract.events.ViewKeyRegistered().get_logs(
-            from_block=from_block, to_block=to_block
+        logs = _get_event_logs(
+            self.vkr_contract.events.ViewKeyRegistered, from_block, to_block
         )
         results = []
         for log in logs:
@@ -303,8 +316,8 @@ class EventListener:
         """Fetch ViewKeyRevoked events from ViewKeyRegistry."""
         if not self.vkr_contract:
             return []
-        logs = self.vkr_contract.events.ViewKeyRevoked().get_logs(
-            from_block=from_block, to_block=to_block
+        logs = _get_event_logs(
+            self.vkr_contract.events.ViewKeyRevoked, from_block, to_block
         )
         results = []
         for log in logs:
@@ -322,8 +335,8 @@ class EventListener:
         """Fetch ViewKeyDelegated events from ViewKeyRegistry."""
         if not self.vkr_contract:
             return []
-        logs = self.vkr_contract.events.ViewKeyDelegated().get_logs(
-            from_block=from_block, to_block=to_block
+        logs = _get_event_logs(
+            self.vkr_contract.events.ViewKeyDelegated, from_block, to_block
         )
         results = []
         for log in logs:

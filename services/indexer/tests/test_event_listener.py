@@ -26,9 +26,10 @@ def _make_mock_log(
     # Also support dict-style .get() for protocolId
     log.args.get = lambda k, default=None: args.get(k, default)
 
-    log.blockNumber = block_number
-    log.transactionHash = tx_hash
-    log.logIndex = log_index
+    # web3.py v7 uses snake_case attributes
+    log.block_number = block_number
+    log.transaction_hash = tx_hash
+    log.log_index = log_index
     return log
 
 
