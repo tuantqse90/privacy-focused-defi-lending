@@ -102,7 +102,7 @@ VITE_RELAYER_URL=https://<relayer-domain>.up.railway.app
 VITE_INDEXER_URL=https://<indexer-domain>.up.railway.app/graphql
 ```
 
-Then redeploy frontend on Vercel (or set these as Vercel env vars).
+Then redeploy frontend on Railway (or set these as Railway env vars).
 
 ## Railway Variable References
 

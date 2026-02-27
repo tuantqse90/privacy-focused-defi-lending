@@ -2,7 +2,7 @@
 
 ## Next Steps Roadmap (Post-TODO Completion)
 
-All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deploy-ready for Vercel. Monad branding applied. Wallet connect integration complete. On-chain deposit via wagmi implemented.**
+All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. On-chain deposit via wagmi implemented.**
 
 ### B11: On-Chain Deposit via Wagmi — COMPLETE (2026-02-27 14:36)
 
@@ -69,13 +69,13 @@ All core TODOs complete. Project audit-ready. Real ZK verification integrated fo
 |---|------|--------|-------|
 | B8-1 | Fix SDK mainnet chain ID | **Done** | `packages/sdk/src/chains.ts`: `monadMainnet` id 10143→143, name `'Monad'`, explorer `monadscan.com` |
 | B8-2 | Create `.env.production` | **Done** | `frontend/.env.production` with mainnet RPC, vault, PM addresses, relayer/indexer placeholder URLs |
-| B8-3 | Vercel config | **Done** | `frontend/vercel.json` — monorepo build command, `dist` output, SPA rewrite rule |
+| B8-3 | Railway deploy | **Done** | Frontend deployed on Railway with `pnpm --filter @privacy-defi/frontend build`, `dist` output, SPA rewrite |
 
 **Files changed:**
 - 1 modified: `packages/sdk/src/chains.ts`
-- 2 new: `frontend/.env.production`, `frontend/vercel.json`
+- 1 new: `frontend/.env.production`
 
-**Deploy steps:** Import repo on Vercel → set root to `frontend` → add `VITE_*` env vars → deploy.
+**Deploy steps:** Frontend deployed on Railway → set `VITE_*` env vars → deploy.
 
 ### B7: Monad Mainnet Deployment — COMPLETE (2026-02-26 12:20)
 
