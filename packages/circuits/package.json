@@ -1,7 +1,19 @@
 {
   "name": "@privacy-defi/circuits",
   "version": "0.1.0",
-  "private": true,
+  "private": false,
+  "description": "ZK circuit interface and proof generation for ShadowLend — deposit, borrow, repay, withdraw, liquidate",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/privacy-defi/privacy-focused-defi-lending.git",
+    "directory": "packages/circuits"
+  },
+  "homepage": "https://github.com/privacy-defi/privacy-focused-defi-lending#readme",
+  "bugs": {
+    "url": "https://github.com/privacy-defi/privacy-focused-defi-lending/issues"
+  },
+  "keywords": ["privacy", "defi", "zk", "monad", "lending", "circuits", "noir", "proof"],
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -14,6 +26,10 @@
       "types": "./dist/worker/proof-worker.d.ts",
       "import": "./dist/worker/proof-worker.js"
     }
+  },
+  "files": ["dist"],
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "tsc",

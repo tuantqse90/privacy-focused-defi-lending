@@ -6,7 +6,8 @@
     "test": "turbo run test",
     "dev": "turbo run dev",
     "lint": "turbo run lint",
-    "docs:api": "typedoc"
+    "docs:api": "typedoc",
+    "publish:all": "pnpm -r --filter '@privacy-defi/*' publish --no-git-checks"
   },
   "devDependencies": {
     "circomlibjs": "^0.1.7",

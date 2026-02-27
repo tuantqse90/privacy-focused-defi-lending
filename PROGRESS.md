@@ -2,7 +2,94 @@
 
 ## Next Steps Roadmap (Post-TODO Completion)
 
-All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Vietnamese user tutorial added. Latest session 2026-02-27.**
+All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Vietnamese user tutorial added. Explorer page + mobile hamburger nav added. Monitoring dashboard (Prometheus + Grafana) added. SDK packages prepared for npm publish. Latest session 2026-02-27.**
+
+### B18: SDK npm Publish Preparation — COMPLETE (2026-02-27 23:30)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| B18-1 | core package.json | **Done** | Removed `private:true`, added description, license (MIT), repository, keywords, files, publishConfig |
+| B18-2 | circuits package.json | **Done** | Same metadata updates |
+| B18-3 | relayer-client package.json | **Done** | Same metadata updates |
+| B18-4 | sdk package.json | **Done** | Same metadata updates |
+| B18-5 | react package.json | **Done** | Same metadata updates, peerDependencies preserved |
+| B18-6 | Package READMEs | **Done** | 5 READMEs with install, quick start, key exports, docs link, license |
+| B18-7 | Root publish script | **Done** | `pnpm publish:all` — publishes all @privacy-defi/* packages |
+
+**Files created (5):**
+- `packages/core/README.md` — Core crypto primitives docs
+- `packages/circuits/README.md` — ZK circuit interface docs
+- `packages/relayer-client/README.md` — Relayer client docs
+- `packages/sdk/README.md` — Full SDK docs
+- `packages/react/README.md` — React hooks docs
+
+**Files modified (6):**
+- `packages/core/package.json` — npm publish metadata
+- `packages/circuits/package.json` — npm publish metadata
+- `packages/relayer-client/package.json` — npm publish metadata
+- `packages/sdk/package.json` — npm publish metadata
+- `packages/react/package.json` — npm publish metadata
+- `package.json` (root) — Added `publish:all` script
+
+### B17: Monitoring Dashboard (Prometheus + Grafana) — COMPLETE (2026-02-27 23:30)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| B17-1 | Prometheus config | **Done** | 3 scrape jobs (relayer:8000, indexer:8001, liquidation-bot:8002), 15s interval |
+| B17-2 | Alert rules | **Done** | 5 rules: ServiceDown, HighErrorRate (>5%), HighLatency (p95>2s), RelayerOpsStalled, LiquidationHighFailRate (>50%) |
+| B17-3 | Grafana datasource | **Done** | Auto-provisioned Prometheus datasource |
+| B17-4 | Overview dashboard | **Done** | 9 panels: 3 health stats, RPS, error rate, avg latency, relay ops, events processed, liquidation pie |
+| B17-5 | Relayer dashboard | **Done** | 6 panels: RPS by path, error rate by endpoint, duration heatmap, relay ops by circuit/status, percentiles |
+| B17-6 | Indexer dashboard | **Done** | 5 panels: RPS by path, events by type, duration percentiles, error rate, total events |
+| B17-7 | Liquidation bot dashboard | **Done** | 6 panels: outcomes pie, attempts by outcome, RPS, duration percentiles, error rate, admin usage |
+| B17-8 | Docker Compose update | **Done** | prometheus (port 9090) + grafana (port 3000) services, 2 new volumes, admin password: shadowlend |
+
+**Files created (8):**
+- `services/monitoring/prometheus/prometheus.yml` — Scrape config for 3 services
+- `services/monitoring/prometheus/alerts.yml` — 5 alerting rules
+- `services/monitoring/grafana/provisioning/datasources/prometheus.yml` — Auto-provision datasource
+- `services/monitoring/grafana/provisioning/dashboards/dashboards.yml` — Dashboard provisioning config
+- `services/monitoring/grafana/dashboards/shadowlend-overview.json` — Main overview dashboard
+- `services/monitoring/grafana/dashboards/relayer.json` — Relayer detail dashboard
+- `services/monitoring/grafana/dashboards/indexer.json` — Indexer detail dashboard
+- `services/monitoring/grafana/dashboards/liquidation-bot.json` — Liquidation bot detail dashboard
+
+**Files modified (1):**
+- `services/docker-compose.yml` — Added prometheus + grafana services with volume mounts
+
+### B16: Explorer Page + Mobile Optimization — COMPLETE (2026-02-27 23:00)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| B16-1 | Store update | **Done** | Added `'explorer'` to `Page` union type |
+| B16-2 | useExplorerData hook | **Done** | GraphQL batch queries, 30s auto-refresh, commitment lookup, loading/error states |
+| B16-3 | EventsTable component | **Done** | Block, Type (color badge), Commitment/Nullifier (truncated), Tx Hash (link) |
+| B16-4 | CommitmentLookup component | **Done** | Input + search, Enter key, result detail panel (status, block, tx, encrypted data, storage mode, key version) |
+| B16-5 | ExplorerPage | **Done** | 5 sections: Merkle tree (root/leaves/depth/fill bar), Anonymity set (active/nullified/total + strength badge), Protocol activity (horizontal bar chart), Recent events table, Commitment lookup |
+| B16-6 | HamburgerNav component | **Done** | 3-line → X transition, dropdown menu, close on click/outside/Escape, active highlight |
+| B16-7 | Layout + App integration | **Done** | Explorer nav item, desktop-nav class, HamburgerNav rendered, lazy import + case in PageRouter |
+| B16-8 | CSS: Explorer styles | **Done** | `.explorer-cards` 2-col grid, `.tree-fill-bar` progress, `.activity-chart` horizontal bars, `.events-table`, `.commitment-lookup`, `.commitment-result` |
+| B16-9 | CSS: Hamburger nav | **Done** | `.hamburger-nav` (hidden desktop), `.hamburger-btn` 44×44 touch target, `.hamburger-icon` 3-bar → X transition, `.hamburger-menu` dropdown |
+| B16-10 | CSS: Mobile responsive | **Done** | `@media (max-width: 640px)`: hide desktop nav, show hamburger, single-col explorer, 16px input (prevent iOS zoom), 44px min-height buttons. Tablet: 2×2 dashboard grid |
+| B16-11 | ExplorerPage tests | **Done** | 14 tests: loading, error/retry, Merkle stats, fill bar, anonymity (3 strength levels), activity bars, events table, commitment lookup (search/result/not-found), refresh |
+| B16-12 | HamburgerNav tests | **Done** | 6 tests: renders, open/close, item click navigates, Escape closes, active highlight, toggle |
+
+**Files created (7):**
+- `frontend/src/hooks/useExplorerData.ts` — GraphQL data fetching hook with auto-refresh
+- `frontend/src/components/EventsTable.tsx` — Events table with color-coded type badges
+- `frontend/src/components/CommitmentLookup.tsx` — Commitment search with result detail panel
+- `frontend/src/pages/ExplorerPage.tsx` — Explorer page with 5 sections
+- `frontend/src/components/HamburgerNav.tsx` — Mobile hamburger dropdown navigation
+- `frontend/tests/pages/ExplorerPage.test.tsx` — 14 tests
+- `frontend/tests/components/HamburgerNav.test.tsx` — 6 tests
+
+**Files modified (4):**
+- `frontend/src/store/useAppStore.ts` — Added `'explorer'` to Page type
+- `frontend/src/App.tsx` — Lazy import + case for ExplorerPage
+- `frontend/src/components/Layout.tsx` — Explorer nav item, `desktop-nav` class, HamburgerNav
+- `frontend/src/styles/index.css` — Explorer, hamburger, mobile responsive CSS
+
+**Test results:** 126 frontend tests (was 104), all pass. +20 new tests (14 ExplorerPage, 6 HamburgerNav). Build succeeds.
 
 ### B15: Vietnamese User Tutorial — COMPLETE (2026-02-27 19:00)
 

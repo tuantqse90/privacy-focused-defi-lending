@@ -3,6 +3,7 @@ import type { Page } from '../store/useAppStore.js';
 import { useAppStore } from '../store/useAppStore.js';
 import { WalletButton } from './WalletButton.js';
 import { ThemeToggle } from './ThemeToggle.js';
+import { HamburgerNav } from './HamburgerNav.js';
 
 const NAV_ITEMS: { page: Page; label: string }[] = [
   { page: 'dashboard', label: 'Dashboard' },
@@ -10,6 +11,7 @@ const NAV_ITEMS: { page: Page; label: string }[] = [
   { page: 'borrow', label: 'Borrow' },
   { page: 'repay', label: 'Repay' },
   { page: 'withdraw', label: 'Withdraw' },
+  { page: 'explorer', label: 'Explorer' },
   { page: 'settings', label: 'Settings' },
 ];
 
@@ -24,7 +26,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     <div className="app-layout">
       <header className="app-header">
         <h1 className="app-title">ShadowLend</h1>
-        <nav className="app-nav">
+        <nav className="app-nav desktop-nav">
           {NAV_ITEMS.map((item) => (
             <button
               key={item.page}
@@ -35,6 +37,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </button>
           ))}
         </nav>
+        <HamburgerNav items={NAV_ITEMS} currentPage={currentPage} onNavigate={setPage} />
         <ThemeToggle />
         <div className="connection-status">
           <WalletButton compact />

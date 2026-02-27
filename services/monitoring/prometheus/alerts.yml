@@ -1,0 +1,68 @@
+groups:
+  - name: shadowlend
+    rules:
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.job }} is down"
+          description: "{{ $labels.job }} has been unreachable for more than 1 minute."
+
+      - alert: HighErrorRate
+        expr: |
+          (
+            sum by (job) (rate(relayer_requests_total{status=~"5.."}[5m]))
+            + sum by (job) (rate(indexer_requests_total{status=~"5.."}[5m]))
+            + sum by (job) (rate(liquidation_requests_total{status=~"5.."}[5m]))
+          )
+          /
+          (
+            sum by (job) (rate(relayer_requests_total[5m]))
+            + sum by (job) (rate(indexer_requests_total[5m]))
+            + sum by (job) (rate(liquidation_requests_total[5m]))
+          ) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High error rate on {{ $labels.job }}"
+          description: "5xx error rate exceeds 5% for {{ $labels.job }} over the last 5 minutes."
+
+      - alert: HighLatency
+        expr: |
+          histogram_quantile(0.95,
+            sum by (job, le) (
+              rate(relayer_request_duration_seconds_bucket[5m])
+              or rate(indexer_request_duration_seconds_bucket[5m])
+              or rate(liquidation_request_duration_seconds_bucket[5m])
+            )
+          ) > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High p95 latency on {{ $labels.job }}"
+          description: "p95 request duration exceeds 2s for {{ $labels.job }}."
+
+      - alert: RelayerOpsStalled
+        expr: rate(relayer_relay_ops_total[5m]) == 0 and up{job="relayer"} == 1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Relayer operations stalled"
+          description: "No relay operations processed in the last 5 minutes while relayer is up."
+
+      - alert: LiquidationHighFailRate
+        expr: |
+          rate(liquidation_attempts_total{outcome="failed"}[10m])
+          /
+          rate(liquidation_attempts_total[10m]) > 0.5
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High liquidation failure rate"
+          description: "More than 50% of liquidation attempts are failing over the last 10 minutes."

@@ -1,7 +1,19 @@
 {
   "name": "@privacy-defi/relayer-client",
   "version": "0.1.0",
-  "private": true,
+  "private": false,
+  "description": "HTTP client for the ShadowLend privacy relayer — gasless transaction submission with retry logic",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/privacy-defi/privacy-focused-defi-lending.git",
+    "directory": "packages/relayer-client"
+  },
+  "homepage": "https://github.com/privacy-defi/privacy-focused-defi-lending#readme",
+  "bugs": {
+    "url": "https://github.com/privacy-defi/privacy-focused-defi-lending/issues"
+  },
+  "keywords": ["privacy", "defi", "zk", "monad", "lending", "relayer", "gasless", "meta-transactions"],
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -10,6 +22,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     }
+  },
+  "files": ["dist"],
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "tsc",

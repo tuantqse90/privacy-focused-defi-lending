@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-export type Page = 'dashboard' | 'deposit' | 'borrow' | 'repay' | 'withdraw' | 'settings';
+export type Page = 'dashboard' | 'deposit' | 'borrow' | 'repay' | 'withdraw' | 'explorer' | 'settings';
 
 export interface TxHistoryEntry {
   type: string;

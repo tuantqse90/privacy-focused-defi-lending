@@ -1,7 +1,19 @@
 {
   "name": "@privacy-defi/sdk",
   "version": "0.1.0",
-  "private": true,
+  "private": false,
+  "description": "Full SDK for ShadowLend privacy-preserving DeFi lending — client, Merkle tree, notes, proofs",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/privacy-defi/privacy-focused-defi-lending.git",
+    "directory": "packages/sdk"
+  },
+  "homepage": "https://github.com/privacy-defi/privacy-focused-defi-lending#readme",
+  "bugs": {
+    "url": "https://github.com/privacy-defi/privacy-focused-defi-lending/issues"
+  },
+  "keywords": ["privacy", "defi", "zk", "monad", "lending", "sdk", "merkle-tree", "zero-knowledge"],
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -10,6 +22,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     }
+  },
+  "files": ["dist"],
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "tsc",
