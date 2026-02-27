@@ -72,10 +72,12 @@ describe('App', () => {
     });
   });
 
-  it('shows connect form on deposit page when not connected', () => {
+  it('shows connect form on deposit page when not connected', async () => {
     useAppStore.setState({ currentPage: 'deposit' });
     renderApp();
-    expect(screen.getByTestId('connect-form')).toBeDefined();
+    await waitFor(() => {
+      expect(screen.getByTestId('connect-form')).toBeDefined();
+    });
   });
 
   it('settings page shows disconnect button when connected', async () => {

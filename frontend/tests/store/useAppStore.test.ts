@@ -68,4 +68,18 @@ describe('useAppStore', () => {
     useAppStore.getState().setLastSyncedBlock(42);
     expect(useAppStore.getState().lastSyncedBlock).toBe(42);
   });
+
+  it('defaults theme to dark', () => {
+    expect(useAppStore.getState().theme).toBe('dark');
+  });
+
+  it('toggles theme between dark and light', () => {
+    expect(useAppStore.getState().theme).toBe('dark');
+
+    useAppStore.getState().toggleTheme();
+    expect(useAppStore.getState().theme).toBe('light');
+
+    useAppStore.getState().toggleTheme();
+    expect(useAppStore.getState().theme).toBe('dark');
+  });
 });

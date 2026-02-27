@@ -2,7 +2,49 @@
 
 ## Next Steps Roadmap (Post-TODO Completion)
 
-All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history.**
+All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Latest session 2026-02-27 18:30.**
+
+### B14: Frontend Improvements + SDK Docs + Performance — COMPLETE (2026-02-27 18:30)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| B14-1 | Dark/light theme toggle | **Done** | `theme: 'dark' | 'light'` in store (persisted), `[data-theme="light"]` CSS overrides, `ThemeToggle` component, Layout `useEffect` sets `data-theme` attribute |
+| B14-2 | Denomination selector | **Done** | `DenominationSelector` component (ETH/STABLECOIN/ERC20 labels), DepositForm rewritten: replaces text input with denomination buttons, disabled submit until selection, reset on asset change |
+| B14-3 | Note detail panel | **Done** | `NoteDetailPanel` component (full commitment, asset, collateral, debt, health factor, protocol name, leaf index, status badge, close button). NotesList: clickable rows with `role="button"`, keyboard Enter/Space, `selectedCommitment` highlight. DashboardPage: toggle selection, replaces NoteCard |
+| B14-4 | SDK docs (TypeDoc) | **Done** | `typedoc.json` (packages strategy, 5 entry points, markdown plugin), `docs:api` script, turbo `docs` task, `.gitignore` `docs/api/` |
+| B14-5 | Route-based code splitting | **Done** | All 6 page imports → `React.lazy()`, `<Suspense>` fallback with Spinner |
+| B14-6 | Vendor chunk splitting | **Done** | `manualChunks`: vendor-react, vendor-wallet (wagmi+rainbowkit+viem+react-query), vendor-zustand |
+| B14-7 | Compression | **Done** | `vite-plugin-compression2` (gzip + brotli) |
+| B14-8 | Minimal PWA | **Done** | `vite-plugin-pwa` (autoUpdate, network-first API caching, manifest, placeholder icons) |
+| B14-9 | Build target | **Done** | `build.target: 'es2022'` for modern output |
+
+**Files changed:**
+- 8 new: `ThemeToggle.tsx`, `DenominationSelector.tsx`, `NoteDetailPanel.tsx`, `ThemeToggle.test.tsx`, `DenominationSelector.test.tsx`, `NoteDetailPanel.test.tsx`, `typedoc.json`, `frontend/public/icons/` (2 PNGs)
+- 16 modified: `useAppStore.ts`, `index.css`, `Layout.tsx`, `NotesList.tsx`, `DashboardPage.tsx`, `DepositForm.tsx`, `App.tsx`, `vite.config.ts`, `frontend/package.json`, `package.json` (root), `turbo.json`, `.gitignore`, `tests/setup.ts`, `useAppStore.test.ts`, `NotesList.test.tsx`, `DepositForm.test.tsx`, `App.test.tsx`
+
+**Test results:** 104 frontend tests (was 83), all pass. +21 new tests (5 ThemeToggle, 5 DenominationSelector, 6 NoteDetailPanel, 2 store theme, 1 deposit disabled, 2 NotesList clickable).
+
+**Dependencies added:**
+- Root: `typedoc@^0.27.9`, `typedoc-plugin-markdown@^4.10.0`
+- Frontend: `vite-plugin-compression2@^1.4.0`, `vite-plugin-pwa@^0.21.2`
+
+### B13: Frontend UX Polish — Notifications, Retry, Skeletons, Responsive — COMPLETE (2026-02-27 16:05)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| B13-1 | Reactive transaction toasts | **Done** | Moved `addTx` + `showToast('confirmed')` from `handleSubmit` try block to `useEffect` watching `step === 'confirmed'`. Added info toast on `step === 'confirming'`. Prevents premature "confirmed" toast. Uses `useRef` to prevent duplicate toasts. |
+| B13-2 | Error retry UX | **Done** | When `step === 'error'`, shows `.error-actions` div with error message + "Retry" button that calls `reset()` (clears error, returns to idle). Replaces bare error text that had no action. |
+| B13-3 | Skeleton inline CSS | **Done** | Added `.skeleton-inline` rule (inline-block, 1em height, 4rem width, vertical-align middle). Inherits shimmer from `.skeleton` base class. Fixes `TokenBalance` loading placeholder having no dimensions. |
+| B13-4 | Responsive mobile layout | **Done** | `@media (max-width: 640px)` block: stacked header, centered nav, smaller nav buttons, column stats, overflow-x on tx history, full-width toasts. |
+| B13-5 | Error-actions CSS | **Done** | `.error-actions` flex row with gap, `.error-actions .error-text` margin reset. |
+| B13-6 | Tests | **Done** | 8 new tests (2 per form): error-actions + retry button render/click, no error-actions in idle. All 83 frontend tests pass (was 75). |
+
+**Files changed:**
+- 4 modified: `frontend/src/components/DepositForm.tsx`, `BorrowForm.tsx`, `RepayForm.tsx`, `WithdrawForm.tsx` — added `useEffect`/`useRef` imports, reactive toast effects, removed premature addTx/showToast from try block, error-actions div with retry button
+- 1 modified: `frontend/src/styles/index.css` — added `.skeleton-inline`, `.error-actions`, `@media (max-width: 640px)` responsive block
+- 4 modified: `frontend/tests/components/DepositForm.test.tsx`, `BorrowForm.test.tsx`, `RepayForm.test.tsx`, `WithdrawForm.test.tsx` — added error-retry and idle-state tests
+
+**Test results:** 83 frontend tests (was 75), all pass. Build clean, no type errors.
 
 ### B12: Frontend Enhancement — On-Chain Ops, Dashboard, Balances, TX History — COMPLETE (2026-02-27 15:20)
 
@@ -27,6 +69,8 @@ All core TODOs complete. Project audit-ready. Real ZK verification integrated fo
 - 6 modified tests: `frontend/tests/setup.ts`, `BorrowForm.test.tsx`, `RepayForm.test.tsx`, `WithdrawForm.test.tsx`, `DepositForm.test.tsx`, `DashboardPage.test.tsx`, `useAppStore.test.ts`
 
 **Test results:** 75 frontend tests (was 70), 69 SDK tests — all pass. Frontend build clean.
+
+**Deployment:** Commit `8241c22` pushed to `origin/main` on 2026-02-27 15:20. Railway auto-deploy will pick up changes. No contract changes — frontend-only update.
 
 ### B11: On-Chain Deposit via Wagmi — COMPLETE (2026-02-27 14:36)
 

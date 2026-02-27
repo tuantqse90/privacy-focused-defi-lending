@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import type { Note } from '@privacy-defi/sdk';
 import { useNotes } from '@privacy-defi/react';
 import { useAppStore } from '../store/useAppStore.js';
@@ -28,8 +28,25 @@ export function RepayForm() {
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
   const [amount, setAmount] = useState('');
   const [validationError, setValidationError] = useState('');
+  const toastedTxRef = useRef<string | null>(null);
 
   const notesWithDebt = activeNotes.filter((n) => n.debt > 0n);
+
+  // Fire toast reactively when tx actually confirms on-chain
+  useEffect(() => {
+    if (step === 'confirmed' && txHash && toastedTxRef.current !== txHash) {
+      toastedTxRef.current = txHash;
+      addTx({ type: 'repay', txHash, timestamp: Date.now(), status: 'confirmed' });
+      showToast('Repayment confirmed on-chain', 'success');
+    }
+  }, [step, txHash, addTx, showToast]);
+
+  // Info toast when tx submitted to mempool
+  useEffect(() => {
+    if (step === 'confirming') {
+      showToast('Transaction submitted — waiting for confirmation...', 'info');
+    }
+  }, [step, showToast]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,14 +78,6 @@ export function RepayForm() {
         secretKey: secretKey as `0x${string}`,
         maxRelayerFee: parseAmount('0.001'),
       });
-
-      addTx({
-        type: 'repay',
-        txHash: txHash ?? ('0x' as `0x${string}`),
-        timestamp: Date.now(),
-        status: 'confirmed',
-      });
-      showToast('Repayment confirmed', 'success');
     } catch {
       showToast('Repayment failed', 'error');
     }
@@ -139,7 +148,14 @@ export function RepayForm() {
       </button>
 
       {validationError && <p className="error-text" data-testid="validation-error">{validationError}</p>}
-      {error && <p className="error-text" data-testid="repay-error">{error.message}</p>}
+      {step === 'error' && error && (
+        <div className="error-actions" data-testid="error-actions">
+          <p className="error-text" data-testid="repay-error">{error.message}</p>
+          <button type="button" className="btn btn-sm" onClick={reset} data-testid="retry-btn">
+            Retry
+          </button>
+        </div>
+      )}
       {step === 'confirmed' && txHash && <TxStatus txHash={txHash} status="confirmed" />}
     </form>
   );

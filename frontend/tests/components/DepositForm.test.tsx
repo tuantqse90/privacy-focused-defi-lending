@@ -11,30 +11,30 @@ describe('DepositForm', () => {
     useAppStore.setState({ secretKey: '0xabc123', currentPage: 'deposit', txHistory: [], lastSyncedBlock: 0 });
   });
 
-  it('renders form inputs', async () => {
+  it('renders form inputs with denomination selector', async () => {
     renderWithProviders(<DepositForm />);
     await waitFor(() => {
       expect(screen.getByTestId('deposit-form')).toBeDefined();
-      expect(screen.getByTestId('deposit-amount')).toBeDefined();
+      expect(screen.getByTestId('denomination-selector')).toBeDefined();
       expect(screen.getByTestId('deposit-asset')).toBeDefined();
       expect(screen.getByTestId('deposit-protocol')).toBeDefined();
     });
   });
 
-  it('validates empty amount', async () => {
+  it('validates when no denomination selected', async () => {
     renderWithProviders(<DepositForm />);
     await waitFor(() => {
-      expect(screen.getByTestId('deposit-submit')).toBeDefined();
+      expect(screen.getByTestId('deposit-form')).toBeDefined();
     });
-    fireEvent.click(screen.getByTestId('deposit-submit'));
+    // Submit button is disabled when no denomination, so submit the form directly
+    fireEvent.submit(screen.getByTestId('deposit-form'));
     await waitFor(() => {
       expect(screen.getByTestId('validation-error')).toBeDefined();
-      expect(screen.getByTestId('validation-error').textContent).toContain('Amount must be greater than 0');
+      expect(screen.getByTestId('validation-error').textContent).toContain('Please select a denomination');
     });
   });
 
-  it('submits and calls writeContractAsync for approve and deposit', async () => {
-    // Make useWaitForTransactionReceipt return isSuccess so the flow completes
+  it('submits with selected denomination', async () => {
     const wagmi = await import('wagmi');
     (wagmi.useWaitForTransactionReceipt as ReturnType<typeof vi.fn>).mockReturnValue({
       data: { status: 'success' },
@@ -45,21 +45,19 @@ describe('DepositForm', () => {
 
     renderWithProviders(<DepositForm />);
     await waitFor(() => {
-      expect(screen.getByTestId('deposit-amount')).toBeDefined();
+      expect(screen.getByTestId('denom-btn-1')).toBeDefined();
     });
 
-    fireEvent.change(screen.getByTestId('deposit-amount'), { target: { value: '1.0' } });
+    // Select 1 ETH denomination
+    fireEvent.click(screen.getByTestId('denom-btn-1'));
     fireEvent.click(screen.getByTestId('deposit-submit'));
 
-    // The flow runs: proof gen → approve → deposit → confirming → confirmed
     await waitFor(() => {
-      // After the mock completes, writeContractAsync should have been called (approve + deposit)
       const { useWriteContract } = wagmi;
       const mockResult = (useWriteContract as ReturnType<typeof vi.fn>)();
       expect(mockResult.writeContractAsync).toBeDefined();
     });
 
-    // Reset mock
     (wagmi.useWaitForTransactionReceipt as ReturnType<typeof vi.fn>).mockReturnValue({
       data: undefined, isLoading: false, isSuccess: false, error: null,
     });
@@ -69,10 +67,10 @@ describe('DepositForm', () => {
     useAppStore.setState({ secretKey: '' });
     renderWithProviders(<DepositForm />);
     await waitFor(() => {
-      expect(screen.getByTestId('deposit-submit')).toBeDefined();
+      expect(screen.getByTestId('denom-btn-0')).toBeDefined();
     });
 
-    fireEvent.change(screen.getByTestId('deposit-amount'), { target: { value: '1.0' } });
+    fireEvent.click(screen.getByTestId('denom-btn-0'));
     fireEvent.click(screen.getByTestId('deposit-submit'));
 
     await waitFor(() => {
@@ -81,17 +79,16 @@ describe('DepositForm', () => {
   });
 
   it('shows spinner in button when depositing', async () => {
-    // Make deposit hang so we can observe loading state
     const { PrivacyClient } = await import('@privacy-defi/sdk');
     const origDeposit = PrivacyClient.prototype.deposit;
     PrivacyClient.prototype.deposit = () => new Promise(() => {});
 
     renderWithProviders(<DepositForm />);
     await waitFor(() => {
-      expect(screen.getByTestId('deposit-amount')).toBeDefined();
+      expect(screen.getByTestId('denom-btn-1')).toBeDefined();
     });
 
-    fireEvent.change(screen.getByTestId('deposit-amount'), { target: { value: '1.0' } });
+    fireEvent.click(screen.getByTestId('denom-btn-1'));
     fireEvent.click(screen.getByTestId('deposit-submit'));
 
     await waitFor(() => {
@@ -99,5 +96,49 @@ describe('DepositForm', () => {
     });
 
     PrivacyClient.prototype.deposit = origDeposit;
+  });
+
+  it('shows error-actions with retry button on error', async () => {
+    const { PrivacyClient } = await import('@privacy-defi/sdk');
+    const origDeposit = PrivacyClient.prototype.deposit;
+    PrivacyClient.prototype.deposit = async () => { throw new Error('Test deposit error'); };
+
+    renderWithProviders(<DepositForm />);
+    await waitFor(() => {
+      expect(screen.getByTestId('denom-btn-1')).toBeDefined();
+    });
+
+    fireEvent.click(screen.getByTestId('denom-btn-1'));
+    fireEvent.click(screen.getByTestId('deposit-submit'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('error-actions')).toBeDefined();
+      expect(screen.getByTestId('deposit-error')).toBeDefined();
+      expect(screen.getByTestId('retry-btn')).toBeDefined();
+    });
+
+    fireEvent.click(screen.getByTestId('retry-btn'));
+    await waitFor(() => {
+      expect(screen.queryByTestId('error-actions')).toBeNull();
+    });
+
+    PrivacyClient.prototype.deposit = origDeposit;
+  });
+
+  it('does not show error-actions in idle state', async () => {
+    renderWithProviders(<DepositForm />);
+    await waitFor(() => {
+      expect(screen.getByTestId('deposit-form')).toBeDefined();
+    });
+    expect(screen.queryByTestId('error-actions')).toBeNull();
+    expect(screen.queryByTestId('retry-btn')).toBeNull();
+  });
+
+  it('disables submit button when no denomination selected', async () => {
+    renderWithProviders(<DepositForm />);
+    await waitFor(() => {
+      expect(screen.getByTestId('deposit-submit')).toBeDefined();
+    });
+    expect((screen.getByTestId('deposit-submit') as HTMLButtonElement).disabled).toBe(true);
   });
 });

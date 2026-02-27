@@ -5,11 +5,14 @@
     "build": "turbo run build",
     "test": "turbo run test",
     "dev": "turbo run dev",
-    "lint": "turbo run lint"
+    "lint": "turbo run lint",
+    "docs:api": "typedoc"
   },
   "devDependencies": {
     "circomlibjs": "^0.1.7",
-    "turbo": "^2.3.0"
+    "turbo": "^2.3.0",
+    "typedoc": "^0.27.9",
+    "typedoc-plugin-markdown": "^4.10.0"
   },
   "packageManager": "pnpm@9.15.0"
 }

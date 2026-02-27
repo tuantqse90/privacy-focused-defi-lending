@@ -34,6 +34,28 @@
   --radius: 8px;
 }
 
+[data-theme="light"] {
+  --bg: #F5F3FA;
+  --surface: #FFFFFF;
+  --border: #DDD6F0;
+  --text: #1A1230;
+  --text-muted: #6B5F8A;
+  --primary: #6E54FF;
+  --primary-hover: #5A42E0;
+  --danger: #dc2626;
+  --success: #16a34a;
+  --warning: #d97706;
+}
+
+[data-theme="light"] .connect-form {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+[data-theme="light"] .skeleton {
+  background: linear-gradient(90deg, #EDE9F6 25%, #DDD6F0 50%, #EDE9F6 75%);
+  background-size: 200% 100%;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -207,6 +229,17 @@ select.input-field {
   color: var(--danger);
   font-size: 0.875rem;
   margin-top: 0.5rem;
+}
+
+.error-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.error-actions .error-text {
+  margin: 0;
 }
 
 .dashboard-stats {
@@ -483,6 +516,13 @@ select.input-field {
   width: 60%;
 }
 
+.skeleton-inline {
+  display: inline-block;
+  height: 1em;
+  width: 4rem;
+  vertical-align: middle;
+}
+
 /* Proof progress bar */
 .proof-progress {
   margin: 0.75rem 0;
@@ -693,6 +733,47 @@ select.input-field {
   border: 1px solid rgba(34, 197, 94, 0.3);
 }
 
+/* Denomination selector */
+.denomination-selector {
+  margin-bottom: 1rem;
+}
+
+.denomination-selector label {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+
+.denomination-buttons {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.denomination-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+.denomination-btn:hover {
+  border-color: var(--primary);
+}
+
+.denomination-btn-selected {
+  border-color: var(--primary);
+  background: rgba(110, 84, 255, 0.1);
+  box-shadow: 0 0 0 2px rgba(110, 84, 255, 0.2);
+  color: var(--text);
+}
+
 /* Note detail panel */
 .note-detail-panel {
   margin-top: 1rem;
@@ -700,6 +781,75 @@ select.input-field {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+}
+
+.note-detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.note-detail-header h4 {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.note-detail-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 1.25rem;
+  line-height: 1;
+  padding: 0.25rem;
+}
+
+.note-detail-close:hover {
+  color: var(--text);
+}
+
+.note-detail-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.875rem;
+}
+
+.note-detail-row:last-child {
+  border-bottom: none;
+}
+
+.note-detail-row dt {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.note-detail-row dd {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  text-align: right;
+  word-break: break-all;
+  max-width: 60%;
+}
+
+.mono {
+  font-family: var(--mono);
+}
+
+/* Clickable note rows */
+.note-row-clickable {
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.note-row-clickable:hover {
+  background: rgba(110, 84, 255, 0.05);
+}
+
+.note-row-selected {
+  background: rgba(110, 84, 255, 0.1);
 }
 
 /* Section header with action button */
@@ -728,4 +878,38 @@ select.input-field {
 
 .app-footer a:hover {
   color: var(--accent-cyan);
+}
+
+/* Responsive / Mobile */
+@media (max-width: 640px) {
+  .app-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+  .app-nav {
+    justify-content: center;
+  }
+  .nav-btn {
+    font-size: 0.75rem;
+    padding: 0.35rem 0.6rem;
+  }
+  .connection-status {
+    margin-left: 0;
+    text-align: center;
+  }
+  .dashboard-stats {
+    flex-direction: column;
+  }
+  .stat-card {
+    min-width: unset;
+  }
+  .tx-history-list {
+    overflow-x: auto;
+  }
+  .toast-container {
+    left: 1rem;
+    right: 1rem;
+    max-width: unset;
+  }
 }

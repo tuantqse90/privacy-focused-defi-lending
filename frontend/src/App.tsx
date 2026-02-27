@@ -1,13 +1,27 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { Layout } from './components/Layout.js';
-import { DashboardPage } from './pages/DashboardPage.js';
-import { DepositPage } from './pages/DepositPage.js';
-import { BorrowPage } from './pages/BorrowPage.js';
-import { RepayPage } from './pages/RepayPage.js';
-import { WithdrawPage } from './pages/WithdrawPage.js';
-import { SettingsPage } from './pages/SettingsPage.js';
 import { useAppStore } from './store/useAppStore.js';
 import { ToastProvider } from './context/ToastContext.js';
+import { Spinner } from './components/Spinner.js';
+
+const DashboardPage = React.lazy(() =>
+  import('./pages/DashboardPage.js').then((m) => ({ default: m.DashboardPage })),
+);
+const DepositPage = React.lazy(() =>
+  import('./pages/DepositPage.js').then((m) => ({ default: m.DepositPage })),
+);
+const BorrowPage = React.lazy(() =>
+  import('./pages/BorrowPage.js').then((m) => ({ default: m.BorrowPage })),
+);
+const RepayPage = React.lazy(() =>
+  import('./pages/RepayPage.js').then((m) => ({ default: m.RepayPage })),
+);
+const WithdrawPage = React.lazy(() =>
+  import('./pages/WithdrawPage.js').then((m) => ({ default: m.WithdrawPage })),
+);
+const SettingsPage = React.lazy(() =>
+  import('./pages/SettingsPage.js').then((m) => ({ default: m.SettingsPage })),
+);
 
 function PageRouter() {
   const { currentPage } = useAppStore();
@@ -32,7 +46,9 @@ export function App() {
   return (
     <ToastProvider>
       <Layout>
-        <PageRouter />
+        <Suspense fallback={<div style={{ textAlign: 'center', padding: '2rem' }}><Spinner /></div>}>
+          <PageRouter />
+        </Suspense>
       </Layout>
     </ToastProvider>
   );

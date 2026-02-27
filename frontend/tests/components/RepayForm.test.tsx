@@ -55,4 +55,56 @@ describe('RepayForm', () => {
     const btn = screen.getByTestId('repay-submit');
     expect(btn.textContent).toContain('Repay');
   });
+
+  it('shows error-actions with retry button on error', async () => {
+    const sdk = await import('@privacy-defi/sdk');
+    const origGetNotes = sdk.PrivacyClient.prototype.getNotes;
+    const origRepay = sdk.PrivacyClient.prototype.repay;
+    const mockNote = {
+      commitment: '0x5678',
+      amount: 2000000000000000000n,
+      debt: 1000000000000000000n,
+      asset: '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2' as `0x${string}`,
+      debtAsset: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48' as `0x${string}`,
+      status: 'active',
+      protocolId: 0,
+      secretKey: '0xabc',
+      nullifier: '0xdef',
+      leafIndex: 0,
+    };
+    sdk.PrivacyClient.prototype.getNotes = () => [mockNote];
+    sdk.PrivacyClient.prototype.repay = async () => { throw new Error('Test repay error'); };
+
+    renderWithProviders(<RepayForm />);
+    await waitFor(() => {
+      expect(screen.getByTestId('repay-note-select')).toBeDefined();
+    });
+
+    fireEvent.change(screen.getByTestId('repay-note-select'), { target: { value: '0x5678' } });
+    fireEvent.change(screen.getByTestId('repay-amount'), { target: { value: '0.5' } });
+    fireEvent.click(screen.getByTestId('repay-submit'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('error-actions')).toBeDefined();
+      expect(screen.getByTestId('repay-error')).toBeDefined();
+      expect(screen.getByTestId('retry-btn')).toBeDefined();
+    });
+
+    fireEvent.click(screen.getByTestId('retry-btn'));
+    await waitFor(() => {
+      expect(screen.queryByTestId('error-actions')).toBeNull();
+    });
+
+    sdk.PrivacyClient.prototype.getNotes = origGetNotes;
+    sdk.PrivacyClient.prototype.repay = origRepay;
+  });
+
+  it('does not show error-actions in idle state', async () => {
+    renderWithProviders(<RepayForm />);
+    await waitFor(() => {
+      expect(screen.getByTestId('repay-form')).toBeDefined();
+    });
+    expect(screen.queryByTestId('error-actions')).toBeNull();
+    expect(screen.queryByTestId('retry-btn')).toBeNull();
+  });
 });

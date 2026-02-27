@@ -5,6 +5,7 @@ import { formatAmount, shortenHex } from '../utils/format.js';
 export interface NotesListProps {
   notes: Note[];
   onSelect?: (note: Note) => void;
+  selectedCommitment?: string;
 }
 
 function getStatusBadgeClass(status: string): string {
@@ -20,7 +21,7 @@ function getStatusBadgeClass(status: string): string {
   }
 }
 
-export function NotesList({ notes, onSelect }: NotesListProps) {
+export function NotesList({ notes, onSelect, selectedCommitment }: NotesListProps) {
   if (notes.length === 0) {
     return (
       <div className="notes-empty" data-testid="notes-empty">
@@ -28,6 +29,17 @@ export function NotesList({ notes, onSelect }: NotesListProps) {
       </div>
     );
   }
+
+  const handleRowClick = (note: Note) => {
+    if (onSelect) onSelect(note);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent, note: Note) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (onSelect) onSelect(note);
+    }
+  };
 
   return (
     <table className="notes-table" data-testid="notes-list">
@@ -38,12 +50,19 @@ export function NotesList({ notes, onSelect }: NotesListProps) {
           <th>Amount</th>
           <th>Debt</th>
           <th>Status</th>
-          <th>Actions</th>
         </tr>
       </thead>
       <tbody>
         {notes.map((note) => (
-          <tr key={note.commitment} data-testid="note-row">
+          <tr
+            key={note.commitment}
+            data-testid="note-row"
+            className={`note-row-clickable ${selectedCommitment === note.commitment ? 'note-row-selected' : ''}`}
+            onClick={() => handleRowClick(note)}
+            onKeyDown={(e) => handleKeyDown(e, note)}
+            role="button"
+            tabIndex={0}
+          >
             <td>{shortenHex(note.commitment)}</td>
             <td>{shortenHex(note.asset)}</td>
             <td>{formatAmount(note.amount)}</td>
@@ -52,17 +71,6 @@ export function NotesList({ notes, onSelect }: NotesListProps) {
               <span className={`status-badge ${getStatusBadgeClass(note.status)}`}>
                 {note.status}
               </span>
-            </td>
-            <td>
-              {note.status === 'active' && onSelect && (
-                <button
-                  className="btn btn-sm"
-                  onClick={() => onSelect(note)}
-                  data-testid="select-note-btn"
-                >
-                  Select
-                </button>
-              )}
             </td>
           </tr>
         ))}

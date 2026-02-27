@@ -13,6 +13,11 @@
       "cache": false,
       "persistent": true
     },
-    "lint": {}
+    "lint": {},
+    "docs": {
+      "dependsOn": ["build"],
+      "outputs": ["docs/api/**"],
+      "cache": false
+    }
   }
 }

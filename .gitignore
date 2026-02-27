@@ -62,3 +62,6 @@ htmlcov/
 
 # Gas benchmark results
 tests/performance/gas_results*.json
+
+# Generated API docs
+docs/api/

@@ -65,6 +65,38 @@ vi.mock('@privacy-defi/sdk', () => ({
     { type: 'function', name: 'approve', inputs: [], outputs: [], stateMutability: 'nonpayable' },
     { type: 'function', name: 'balanceOf', inputs: [{ name: 'account', type: 'address' }], outputs: [{ name: '', type: 'uint256' }], stateMutability: 'view' },
   ],
+  AssetClass: { ETH: 'ETH', STABLECOIN: 'STABLECOIN', ERC20: 'ERC20' },
+  ETH_DENOMINATIONS: [
+    100000000000000000n,
+    1000000000000000000n,
+    10000000000000000000n,
+    100000000000000000000n,
+  ],
+  STABLECOIN_DENOMINATIONS: [
+    100000000n,
+    1000000000n,
+    10000000000n,
+    100000000000n,
+  ],
+  ERC20_DENOMINATIONS: [
+    100000000000000000n,
+    1000000000000000000n,
+    10000000000000000000n,
+    100000000000000000000n,
+  ],
+  DENOMINATION_SETS: {
+    ETH: [100000000000000000n, 1000000000000000000n, 10000000000000000000n, 100000000000000000000n],
+    STABLECOIN: [100000000n, 1000000000n, 10000000000n, 100000000000n],
+    ERC20: [100000000000000000n, 1000000000000000000n, 10000000000000000000n, 100000000000000000000n],
+  },
+  isValidDenomination: (amount: bigint, assetClass: string) => {
+    const sets: Record<string, readonly bigint[]> = {
+      ETH: [100000000000000000n, 1000000000000000000n, 10000000000000000000n, 100000000000000000000n],
+      STABLECOIN: [100000000n, 1000000000n, 10000000000n, 100000000000n],
+      ERC20: [100000000000000000n, 1000000000000000000n, 10000000000000000000n, 100000000000000000000n],
+    };
+    return (sets[assetClass] ?? []).includes(amount);
+  },
 }));
 
 // Mock wagmi

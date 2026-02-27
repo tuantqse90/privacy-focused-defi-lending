@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import type { Note } from '@privacy-defi/sdk';
 import { useNotes } from '@privacy-defi/react';
 import { useAppStore } from '../store/useAppStore.js';
@@ -28,6 +28,23 @@ export function BorrowForm() {
   const [amount, setAmount] = useState('');
   const [recipient, setRecipient] = useState('');
   const [validationError, setValidationError] = useState('');
+  const toastedTxRef = useRef<string | null>(null);
+
+  // Fire toast reactively when tx actually confirms on-chain
+  useEffect(() => {
+    if (step === 'confirmed' && txHash && toastedTxRef.current !== txHash) {
+      toastedTxRef.current = txHash;
+      addTx({ type: 'borrow', txHash, timestamp: Date.now(), status: 'confirmed' });
+      showToast('Borrow confirmed on-chain', 'success');
+    }
+  }, [step, txHash, addTx, showToast]);
+
+  // Info toast when tx submitted to mempool
+  useEffect(() => {
+    if (step === 'confirming') {
+      showToast('Transaction submitted — waiting for confirmation...', 'info');
+    }
+  }, [step, showToast]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,14 +75,6 @@ export function BorrowForm() {
         secretKey: secretKey as `0x${string}`,
         maxRelayerFee: parseAmount('0.001'),
       });
-
-      addTx({
-        type: 'borrow',
-        txHash: txHash ?? ('0x' as `0x${string}`),
-        timestamp: Date.now(),
-        status: 'confirmed',
-      });
-      showToast('Borrow confirmed', 'success');
     } catch {
       showToast('Borrow failed', 'error');
     }
@@ -132,7 +141,14 @@ export function BorrowForm() {
       </button>
 
       {validationError && <p className="error-text" data-testid="validation-error">{validationError}</p>}
-      {error && <p className="error-text" data-testid="borrow-error">{error.message}</p>}
+      {step === 'error' && error && (
+        <div className="error-actions" data-testid="error-actions">
+          <p className="error-text" data-testid="borrow-error">{error.message}</p>
+          <button type="button" className="btn btn-sm" onClick={reset} data-testid="retry-btn">
+            Retry
+          </button>
+        </div>
+      )}
       {step === 'confirmed' && txHash && <TxStatus txHash={txHash} status="confirmed" />}
     </form>
   );

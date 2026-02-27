@@ -49,11 +49,33 @@ describe('NotesList', () => {
     expect(badges).toHaveLength(2);
   });
 
-  it('calls onSelect when action button clicked', () => {
+  it('calls onSelect when row is clicked', () => {
     const onSelect = vi.fn();
     render(<NotesList notes={mockNotes} onSelect={onSelect} />);
-    const btn = screen.getByTestId('select-note-btn');
-    fireEvent.click(btn);
+    const rows = screen.getAllByTestId('note-row');
+    fireEvent.click(rows[0]);
+    expect(onSelect).toHaveBeenCalledWith(mockNotes[0]);
+  });
+
+  it('highlights selected row', () => {
+    const onSelect = vi.fn();
+    render(
+      <NotesList
+        notes={mockNotes}
+        onSelect={onSelect}
+        selectedCommitment={mockNotes[0].commitment}
+      />,
+    );
+    const rows = screen.getAllByTestId('note-row');
+    expect(rows[0].className).toContain('note-row-selected');
+    expect(rows[1].className).not.toContain('note-row-selected');
+  });
+
+  it('supports keyboard navigation with Enter', () => {
+    const onSelect = vi.fn();
+    render(<NotesList notes={mockNotes} onSelect={onSelect} />);
+    const rows = screen.getAllByTestId('note-row');
+    fireEvent.keyDown(rows[0], { key: 'Enter' });
     expect(onSelect).toHaveBeenCalledWith(mockNotes[0]);
   });
 });

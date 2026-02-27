@@ -10,17 +10,21 @@ export interface TxHistoryEntry {
   status: 'pending' | 'confirmed' | 'failed';
 }
 
+export type Theme = 'dark' | 'light';
+
 export interface AppState {
   secretKey: string;
   walletAddress: string | null;
   currentPage: Page;
   txHistory: TxHistoryEntry[];
   lastSyncedBlock: number;
+  theme: Theme;
   setSecretKey: (key: string) => void;
   clearSecretKey: () => void;
   setWalletAddress: (address: string) => void;
   clearWallet: () => void;
   setPage: (page: Page) => void;
+  toggleTheme: () => void;
   addTx: (entry: TxHistoryEntry) => void;
   updateTxStatus: (txHash: string, status: TxHistoryEntry['status']) => void;
   setLastSyncedBlock: (block: number) => void;
@@ -34,12 +38,14 @@ export const useAppStore = create<AppState>()(
       currentPage: 'dashboard',
       txHistory: [],
       lastSyncedBlock: 0,
+      theme: 'dark',
 
       setSecretKey: (key: string) => set({ secretKey: key }),
       clearSecretKey: () => set({ secretKey: '' }),
       setWalletAddress: (address: string) => set({ walletAddress: address }),
       clearWallet: () => set({ secretKey: '', walletAddress: null }),
       setPage: (page: Page) => set({ currentPage: page }),
+      toggleTheme: () => set((state) => ({ theme: state.theme === 'dark' ? 'light' : 'dark' })),
 
       addTx: (entry: TxHistoryEntry) =>
         set((state) => ({
@@ -62,6 +68,7 @@ export const useAppStore = create<AppState>()(
       partialize: (state) => ({
         txHistory: state.txHistory,
         lastSyncedBlock: state.lastSyncedBlock,
+        theme: state.theme,
       }),
     },
   ),

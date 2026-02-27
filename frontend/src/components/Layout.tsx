@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import type { Page } from '../store/useAppStore.js';
 import { useAppStore } from '../store/useAppStore.js';
 import { WalletButton } from './WalletButton.js';
+import { ThemeToggle } from './ThemeToggle.js';
 
 const NAV_ITEMS: { page: Page; label: string }[] = [
   { page: 'dashboard', label: 'Dashboard' },
@@ -13,7 +14,11 @@ const NAV_ITEMS: { page: Page; label: string }[] = [
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  const { currentPage, setPage } = useAppStore();
+  const { currentPage, setPage, theme } = useAppStore();
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
 
   return (
     <div className="app-layout">
@@ -30,6 +35,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </button>
           ))}
         </nav>
+        <ThemeToggle />
         <div className="connection-status">
           <WalletButton compact />
         </div>

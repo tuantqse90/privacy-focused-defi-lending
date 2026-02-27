@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import type { Note } from '@privacy-defi/sdk';
 import { useNotes, useAnonymitySet, usePrivacyClient } from '@privacy-defi/react';
 import { NotesList } from '../components/NotesList.js';
-import { NoteCard } from '../components/NoteCard.js';
+import { NoteDetailPanel } from '../components/NoteDetailPanel.js';
 import { AnonymityIndicator } from '../components/AnonymityIndicator.js';
 import { ConnectForm } from '../components/ConnectForm.js';
 import { TokenBalance } from '../components/TokenBalance.js';
@@ -61,6 +61,10 @@ export function DashboardPage() {
   const totalCollateral = activeNotes.reduce((sum, n) => sum + n.amount, 0n);
   const totalDebt = activeNotes.reduce((sum, n) => sum + n.debt, 0n);
 
+  const handleSelectNote = (note: Note) => {
+    setSelectedNote(selectedNote?.commitment === note.commitment ? null : note);
+  };
+
   return (
     <div className="dashboard-page" data-testid="dashboard-page">
       <h2>Dashboard</h2>
@@ -100,11 +104,13 @@ export function DashboardPage() {
         <h3>Your Notes</h3>
         <button className="btn btn-sm" onClick={syncAndRefresh} data-testid="refresh-notes">Refresh</button>
       </div>
-      <NotesList notes={notes} onSelect={setSelectedNote} />
+      <NotesList
+        notes={notes}
+        onSelect={handleSelectNote}
+        selectedCommitment={selectedNote?.commitment}
+      />
       {selectedNote && (
-        <div className="note-detail-panel" data-testid="note-detail-panel">
-          <NoteCard note={selectedNote} />
-        </div>
+        <NoteDetailPanel note={selectedNote} onClose={() => setSelectedNote(null)} />
       )}
       <div className="section-header">
         <h3>Transaction History</h3>
