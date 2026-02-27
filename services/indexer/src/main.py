@@ -27,8 +27,8 @@ _indexer_service: IndexerService | None = None
 _indexer_task: asyncio.Task | None = None
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
+async def _deferred_init(app: FastAPI) -> None:
+    """Heavy initialization deferred to background task so /health responds immediately."""
     global _indexer_service, _indexer_task
 
     # Create tables if they don't exist (dev convenience)
@@ -66,9 +66,17 @@ async def lifespan(app: FastAPI):
     else:
         logger.warning("indexer_skipped", reason="vault/position_manager addresses not configured")
 
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Defer heavy init (DB tables, merkle tree rebuild) to background
+    # so /health endpoint responds immediately for Railway healthcheck
+    init_task = asyncio.create_task(_deferred_init(app))
+
     yield
 
-    # Shutdown
+    # Shutdown: cancel init if still running, then cancel indexer
+    init_task.cancel()
     if _indexer_task is not None:
         _indexer_task.cancel()
         try:
