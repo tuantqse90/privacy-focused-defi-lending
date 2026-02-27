@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAppStore } from '../store/useAppStore.js';
 import { AssetClass } from '@privacy-defi/sdk';
+import { parseAmount, formatAmount } from '../utils/format.js';
 import { useToast } from '../context/ToastContext.js';
 import { TxStatus } from './TxStatus.js';
 import { ProofProgressBar } from './ProofProgressBar.js';
@@ -32,16 +33,30 @@ export function DepositForm() {
     reset,
   } = useOnChainDeposit();
   const { showToast } = useToast();
+  const [amount, setAmount] = useState('');
   const [selectedDenom, setSelectedDenom] = useState<bigint | null>(null);
   const [asset, setAsset] = useState(WETH_ADDRESS);
   const [protocol, setProtocol] = useState(0);
   const [validationError, setValidationError] = useState('');
   const toastedTxRef = useRef<string | null>(null);
 
-  // Reset denomination when asset changes
+  // Reset denomination + amount when asset changes
   useEffect(() => {
     setSelectedDenom(null);
+    setAmount('');
   }, [asset]);
+
+  // When user clicks a denomination button, fill the text input
+  const handleDenomSelect = (denom: bigint) => {
+    setSelectedDenom(denom);
+    setAmount(formatAmount(denom));
+  };
+
+  // When user types in amount field, deselect denomination button
+  const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setAmount(e.target.value);
+    setSelectedDenom(null);
+  };
 
   // Fire toast reactively when tx actually confirms on-chain
   useEffect(() => {
@@ -68,15 +83,28 @@ export function DepositForm() {
       return;
     }
 
-    if (selectedDenom === null) {
-      setValidationError('Please select a denomination');
-      return;
+    // Use denomination if selected, otherwise parse typed amount
+    let depositAmount: bigint;
+    if (selectedDenom !== null) {
+      depositAmount = selectedDenom;
+    } else {
+      const trimmedAmount = amount.trim();
+      if (!trimmedAmount || trimmedAmount === '0') {
+        setValidationError('Amount must be greater than 0');
+        return;
+      }
+      try {
+        depositAmount = parseAmount(trimmedAmount);
+      } catch {
+        setValidationError('Invalid amount');
+        return;
+      }
     }
 
     try {
       await executeDeposit({
         asset: asset as `0x${string}`,
-        amount: selectedDenom,
+        amount: depositAmount,
         protocolId: protocol,
         secretKey: secretKey as `0x${string}`,
       });
@@ -112,8 +140,21 @@ export function DepositForm() {
       <DenominationSelector
         assetClass={getAssetClass(asset)}
         selectedAmount={selectedDenom}
-        onSelect={setSelectedDenom}
+        onSelect={handleDenomSelect}
       />
+
+      <div className="form-group">
+        <label htmlFor="deposit-amount">Or enter custom amount</label>
+        <input
+          id="deposit-amount"
+          type="text"
+          placeholder="0.0"
+          value={amount}
+          onChange={handleAmountChange}
+          className="input-field"
+          data-testid="deposit-amount"
+        />
+      </div>
 
       <div className="form-group">
         <label htmlFor="deposit-protocol">Protocol</label>
@@ -135,7 +176,7 @@ export function DepositForm() {
       <button
         type="submit"
         className="btn btn-primary"
-        disabled={isLoading || selectedDenom === null}
+        disabled={isLoading}
         data-testid="deposit-submit"
       >
         {isLoading ? <><Spinner size="sm" /> {stepLabel}</> : 'Deposit'}

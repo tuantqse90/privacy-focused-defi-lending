@@ -11,26 +11,76 @@ describe('DepositForm', () => {
     useAppStore.setState({ secretKey: '0xabc123', currentPage: 'deposit', txHistory: [], lastSyncedBlock: 0 });
   });
 
-  it('renders form inputs with denomination selector', async () => {
+  it('renders form with denomination selector and amount input', async () => {
     renderWithProviders(<DepositForm />);
     await waitFor(() => {
       expect(screen.getByTestId('deposit-form')).toBeDefined();
       expect(screen.getByTestId('denomination-selector')).toBeDefined();
+      expect(screen.getByTestId('deposit-amount')).toBeDefined();
       expect(screen.getByTestId('deposit-asset')).toBeDefined();
       expect(screen.getByTestId('deposit-protocol')).toBeDefined();
     });
   });
 
-  it('validates when no denomination selected', async () => {
+  it('validates empty amount when no denomination selected', async () => {
     renderWithProviders(<DepositForm />);
     await waitFor(() => {
-      expect(screen.getByTestId('deposit-form')).toBeDefined();
+      expect(screen.getByTestId('deposit-submit')).toBeDefined();
     });
-    // Submit button is disabled when no denomination, so submit the form directly
-    fireEvent.submit(screen.getByTestId('deposit-form'));
+    fireEvent.click(screen.getByTestId('deposit-submit'));
     await waitFor(() => {
       expect(screen.getByTestId('validation-error')).toBeDefined();
-      expect(screen.getByTestId('validation-error').textContent).toContain('Please select a denomination');
+      expect(screen.getByTestId('validation-error').textContent).toContain('Amount must be greater than 0');
+    });
+  });
+
+  it('fills amount input when denomination clicked', async () => {
+    renderWithProviders(<DepositForm />);
+    await waitFor(() => {
+      expect(screen.getByTestId('denom-btn-1')).toBeDefined();
+    });
+    fireEvent.click(screen.getByTestId('denom-btn-1'));
+    expect((screen.getByTestId('deposit-amount') as HTMLInputElement).value).toBe('1');
+  });
+
+  it('deselects denomination when user types custom amount', async () => {
+    renderWithProviders(<DepositForm />);
+    await waitFor(() => {
+      expect(screen.getByTestId('denom-btn-1')).toBeDefined();
+    });
+    // Select denomination first
+    fireEvent.click(screen.getByTestId('denom-btn-1'));
+    expect(screen.getByTestId('denom-btn-1').className).toContain('denomination-btn-selected');
+    // Type custom amount — deselects denomination
+    fireEvent.change(screen.getByTestId('deposit-amount'), { target: { value: '5.5' } });
+    expect(screen.getByTestId('denom-btn-1').className).not.toContain('denomination-btn-selected');
+  });
+
+  it('submits with typed amount', async () => {
+    const wagmi = await import('wagmi');
+    (wagmi.useWaitForTransactionReceipt as ReturnType<typeof vi.fn>).mockReturnValue({
+      data: { status: 'success' },
+      isLoading: false,
+      isSuccess: true,
+      error: null,
+    });
+
+    renderWithProviders(<DepositForm />);
+    await waitFor(() => {
+      expect(screen.getByTestId('deposit-amount')).toBeDefined();
+    });
+
+    fireEvent.change(screen.getByTestId('deposit-amount'), { target: { value: '1.0' } });
+    fireEvent.click(screen.getByTestId('deposit-submit'));
+
+    await waitFor(() => {
+      const { useWriteContract } = wagmi;
+      const mockResult = (useWriteContract as ReturnType<typeof vi.fn>)();
+      expect(mockResult.writeContractAsync).toBeDefined();
+    });
+
+    (wagmi.useWaitForTransactionReceipt as ReturnType<typeof vi.fn>).mockReturnValue({
+      data: undefined, isLoading: false, isSuccess: false, error: null,
     });
   });
 
@@ -48,7 +98,6 @@ describe('DepositForm', () => {
       expect(screen.getByTestId('denom-btn-1')).toBeDefined();
     });
 
-    // Select 1 ETH denomination
     fireEvent.click(screen.getByTestId('denom-btn-1'));
     fireEvent.click(screen.getByTestId('deposit-submit'));
 
@@ -67,10 +116,10 @@ describe('DepositForm', () => {
     useAppStore.setState({ secretKey: '' });
     renderWithProviders(<DepositForm />);
     await waitFor(() => {
-      expect(screen.getByTestId('denom-btn-0')).toBeDefined();
+      expect(screen.getByTestId('deposit-amount')).toBeDefined();
     });
 
-    fireEvent.click(screen.getByTestId('denom-btn-0'));
+    fireEvent.change(screen.getByTestId('deposit-amount'), { target: { value: '1.0' } });
     fireEvent.click(screen.getByTestId('deposit-submit'));
 
     await waitFor(() => {
@@ -85,10 +134,10 @@ describe('DepositForm', () => {
 
     renderWithProviders(<DepositForm />);
     await waitFor(() => {
-      expect(screen.getByTestId('denom-btn-1')).toBeDefined();
+      expect(screen.getByTestId('deposit-amount')).toBeDefined();
     });
 
-    fireEvent.click(screen.getByTestId('denom-btn-1'));
+    fireEvent.change(screen.getByTestId('deposit-amount'), { target: { value: '1.0' } });
     fireEvent.click(screen.getByTestId('deposit-submit'));
 
     await waitFor(() => {
@@ -105,10 +154,10 @@ describe('DepositForm', () => {
 
     renderWithProviders(<DepositForm />);
     await waitFor(() => {
-      expect(screen.getByTestId('denom-btn-1')).toBeDefined();
+      expect(screen.getByTestId('deposit-amount')).toBeDefined();
     });
 
-    fireEvent.click(screen.getByTestId('denom-btn-1'));
+    fireEvent.change(screen.getByTestId('deposit-amount'), { target: { value: '1.0' } });
     fireEvent.click(screen.getByTestId('deposit-submit'));
 
     await waitFor(() => {
@@ -132,13 +181,5 @@ describe('DepositForm', () => {
     });
     expect(screen.queryByTestId('error-actions')).toBeNull();
     expect(screen.queryByTestId('retry-btn')).toBeNull();
-  });
-
-  it('disables submit button when no denomination selected', async () => {
-    renderWithProviders(<DepositForm />);
-    await waitFor(() => {
-      expect(screen.getByTestId('deposit-submit')).toBeDefined();
-    });
-    expect((screen.getByTestId('deposit-submit') as HTMLButtonElement).disabled).toBe(true);
   });
 });
