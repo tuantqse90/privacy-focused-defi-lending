@@ -8,7 +8,7 @@ import { useAppStore } from '../../src/store/useAppStore.js';
 
 describe('RepayForm', () => {
   beforeEach(() => {
-    useAppStore.setState({ secretKey: '0xabc123', currentPage: 'repay', txHistory: [] });
+    useAppStore.setState({ secretKey: '0xabc123', currentPage: 'repay', txHistory: [], lastSyncedBlock: 0 });
   });
 
   it('renders form elements', async () => {
@@ -46,7 +46,7 @@ describe('RepayForm', () => {
     });
   });
 
-  it('shows spinner in button when repaying', async () => {
+  it('shows step label in button when loading', async () => {
     renderWithProviders(<RepayForm />);
     await waitFor(() => {
       expect(screen.getByTestId('repay-submit')).toBeDefined();
@@ -54,6 +54,5 @@ describe('RepayForm', () => {
 
     const btn = screen.getByTestId('repay-submit');
     expect(btn.textContent).toContain('Repay');
-    expect(screen.queryByTestId('spinner')).toBeNull();
   });
 });

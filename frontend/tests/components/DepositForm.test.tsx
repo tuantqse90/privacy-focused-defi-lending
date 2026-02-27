@@ -8,7 +8,7 @@ import { useAppStore } from '../../src/store/useAppStore.js';
 
 describe('DepositForm', () => {
   beforeEach(() => {
-    useAppStore.setState({ secretKey: '0xabc123', currentPage: 'deposit', txHistory: [] });
+    useAppStore.setState({ secretKey: '0xabc123', currentPage: 'deposit', txHistory: [], lastSyncedBlock: 0 });
   });
 
   it('renders form inputs', async () => {

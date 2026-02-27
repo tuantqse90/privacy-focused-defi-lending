@@ -13,7 +13,7 @@ const CONNECTED_STATE = {
 
 describe('DashboardPage', () => {
   beforeEach(() => {
-    useAppStore.setState({ secretKey: '', walletAddress: null, currentPage: 'dashboard', txHistory: [] });
+    useAppStore.setState({ secretKey: '', walletAddress: null, currentPage: 'dashboard', txHistory: [], lastSyncedBlock: 0 });
   });
 
   it('shows connect form when not connected', () => {
@@ -66,6 +66,39 @@ describe('DashboardPage', () => {
 
     await waitFor(() => {
       expect(screen.getByTestId('refresh-notes')).toBeDefined();
+    });
+  });
+
+  it('shows wallet balance cards', async () => {
+    useAppStore.setState(CONNECTED_STATE);
+    renderWithProviders(<DashboardPage />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('wallet-balances')).toBeDefined();
+    });
+  });
+
+  it('shows transaction history section', async () => {
+    useAppStore.setState(CONNECTED_STATE);
+    renderWithProviders(<DashboardPage />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('tx-history-list')).toBeDefined();
+    });
+  });
+
+  it('shows tx history entries when present', async () => {
+    useAppStore.setState({
+      ...CONNECTED_STATE,
+      txHistory: [
+        { type: 'deposit', txHash: '0xabc123', timestamp: Date.now(), status: 'confirmed' },
+      ],
+    });
+    renderWithProviders(<DashboardPage />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('tx-history-list')).toBeDefined();
+      expect(screen.getByTestId('tx-history-row')).toBeDefined();
     });
   });
 });

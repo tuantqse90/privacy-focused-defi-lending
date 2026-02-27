@@ -272,7 +272,6 @@ export class PrivacyClient {
    */
   async borrow(params: BorrowParams): Promise<OperationResult> {
     this.ensureConnected();
-    this.ensureRelayer();
 
     const merklePath = await this.getMerklePath(params.note.leafIndex!);
     const newNonce = BigInt(Math.floor(Math.random() * Number.MAX_SAFE_INTEGER));
@@ -304,12 +303,16 @@ export class PrivacyClient {
       ? await this.workerProofGenerator.generateBorrowProof(borrowInput, params.onProofProgress)
       : await this.proofGenerator.generateBorrowProof(borrowInput);
 
-    const response = await this.relayerClient!.relay(
-      OperationType.Borrow,
-      proofResult.proof,
-      proofResult.publicInputs,
-      params.maxRelayerFee,
-    );
+    let txHash: `0x${string}` = '0x' as `0x${string}`;
+    if (this.relayerClient) {
+      const response = await this.relayerClient.relay(
+        OperationType.Borrow,
+        proofResult.proof,
+        proofResult.publicInputs,
+        params.maxRelayerFee,
+      );
+      txHash = response.txHash as `0x${string}`;
+    }
 
     // Mark old note spent, create new note
     this.noteManager.spendNote(params.note.commitment);
@@ -362,7 +365,9 @@ export class PrivacyClient {
     }
 
     return {
-      txHash: response.txHash as `0x${string}`,
+      txHash,
+      proof: proofResult.proof,
+      publicInputs: proofResult.publicInputs,
       newNote,
       nullifiedCommitment: params.note.commitment,
       encryptedData,
@@ -376,7 +381,6 @@ export class PrivacyClient {
    */
   async repay(params: RepayParams): Promise<OperationResult> {
     this.ensureConnected();
-    this.ensureRelayer();
 
     const merklePath = await this.getMerklePath(params.note.leafIndex!);
     const newNonce = BigInt(Math.floor(Math.random() * Number.MAX_SAFE_INTEGER));
@@ -404,12 +408,16 @@ export class PrivacyClient {
       ? await this.workerProofGenerator.generateRepayProof(repayInput, params.onProofProgress)
       : await this.proofGenerator.generateRepayProof(repayInput);
 
-    const response = await this.relayerClient!.relay(
-      OperationType.Repay,
-      proofResult.proof,
-      proofResult.publicInputs,
-      params.maxRelayerFee,
-    );
+    let txHash: `0x${string}` = '0x' as `0x${string}`;
+    if (this.relayerClient) {
+      const response = await this.relayerClient.relay(
+        OperationType.Repay,
+        proofResult.proof,
+        proofResult.publicInputs,
+        params.maxRelayerFee,
+      );
+      txHash = response.txHash as `0x${string}`;
+    }
 
     this.noteManager.spendNote(params.note.commitment);
     const newDebt = params.note.debt - params.repayAmount;
@@ -463,7 +471,9 @@ export class PrivacyClient {
     }
 
     return {
-      txHash: response.txHash as `0x${string}`,
+      txHash,
+      proof: proofResult.proof,
+      publicInputs: proofResult.publicInputs,
       newNote,
       nullifiedCommitment: params.note.commitment,
       encryptedData,
@@ -477,7 +487,6 @@ export class PrivacyClient {
    */
   async withdraw(params: WithdrawParams): Promise<OperationResult> {
     this.ensureConnected();
-    this.ensureRelayer();
 
     const merklePath = await this.getMerklePath(params.note.leafIndex!);
     const newNonce = BigInt(Math.floor(Math.random() * Number.MAX_SAFE_INTEGER));
@@ -511,12 +520,16 @@ export class PrivacyClient {
       ? await this.workerProofGenerator.generateWithdrawProof(withdrawInput, params.onProofProgress)
       : await this.proofGenerator.generateWithdrawProof(withdrawInput);
 
-    const response = await this.relayerClient!.relay(
-      OperationType.Withdraw,
-      proofResult.proof,
-      proofResult.publicInputs,
-      params.maxRelayerFee,
-    );
+    let txHash: `0x${string}` = '0x' as `0x${string}`;
+    if (this.relayerClient) {
+      const response = await this.relayerClient.relay(
+        OperationType.Withdraw,
+        proofResult.proof,
+        proofResult.publicInputs,
+        params.maxRelayerFee,
+      );
+      txHash = response.txHash as `0x${string}`;
+    }
 
     this.noteManager.spendNote(params.note.commitment);
     let newNote: Note | undefined;
@@ -571,7 +584,9 @@ export class PrivacyClient {
     }
 
     return {
-      txHash: response.txHash as `0x${string}`,
+      txHash,
+      proof: proofResult.proof,
+      publicInputs: proofResult.publicInputs,
       newNote,
       nullifiedCommitment: params.note.commitment,
       encryptedData,

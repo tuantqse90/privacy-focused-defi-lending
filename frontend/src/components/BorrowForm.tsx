@@ -1,17 +1,28 @@
 import React, { useState } from 'react';
 import type { Note } from '@privacy-defi/sdk';
-import { useBorrow, useNotes } from '@privacy-defi/react';
+import { useNotes } from '@privacy-defi/react';
 import { useAppStore } from '../store/useAppStore.js';
 import { parseAmount, formatAmount, shortenHex } from '../utils/format.js';
 import { useToast } from '../context/ToastContext.js';
 import { TxStatus } from './TxStatus.js';
 import { ProofProgressBar } from './ProofProgressBar.js';
 import { Spinner } from './Spinner.js';
+import { useOnChainBorrow } from '../hooks/useOnChainBorrow.js';
 
 export function BorrowForm() {
   const { secretKey, addTx } = useAppStore();
   const { activeNotes } = useNotes();
-  const { borrow, isBorrowing, result, error, proofProgress, estimatedTimeRemaining, reset } = useBorrow();
+  const {
+    executeBorrow,
+    step,
+    stepLabel,
+    txHash,
+    error,
+    proofProgress,
+    estimatedTimeRemaining,
+    isLoading,
+    reset,
+  } = useOnChainBorrow();
   const { showToast } = useToast();
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
   const [amount, setAmount] = useState('');
@@ -40,7 +51,7 @@ export function BorrowForm() {
     }
 
     try {
-      const res = await borrow({
+      await executeBorrow({
         note: selectedNote,
         borrowAmount: parseAmount(amount),
         recipient: recipient.trim() as `0x${string}`,
@@ -50,7 +61,7 @@ export function BorrowForm() {
 
       addTx({
         type: 'borrow',
-        txHash: res.txHash,
+        txHash: txHash ?? ('0x' as `0x${string}`),
         timestamp: Date.now(),
         status: 'confirmed',
       });
@@ -114,15 +125,15 @@ export function BorrowForm() {
       <button
         type="submit"
         className="btn btn-primary"
-        disabled={isBorrowing}
+        disabled={isLoading}
         data-testid="borrow-submit"
       >
-        {isBorrowing ? <><Spinner size="sm" /> Borrowing...</> : 'Borrow'}
+        {isLoading ? <><Spinner size="sm" /> {stepLabel}</> : 'Borrow'}
       </button>
 
       {validationError && <p className="error-text" data-testid="validation-error">{validationError}</p>}
       {error && <p className="error-text" data-testid="borrow-error">{error.message}</p>}
-      {result && <TxStatus txHash={result.txHash} status="confirmed" />}
+      {step === 'confirmed' && txHash && <TxStatus txHash={txHash} status="confirmed" />}
     </form>
   );
 }

@@ -1,17 +1,29 @@
 import React, { useState } from 'react';
 import type { Note } from '@privacy-defi/sdk';
-import { useRepay, useNotes } from '@privacy-defi/react';
+import { useNotes } from '@privacy-defi/react';
 import { useAppStore } from '../store/useAppStore.js';
 import { parseAmount, formatAmount, shortenHex } from '../utils/format.js';
 import { useToast } from '../context/ToastContext.js';
 import { TxStatus } from './TxStatus.js';
 import { ProofProgressBar } from './ProofProgressBar.js';
 import { Spinner } from './Spinner.js';
+import { TokenBalance } from './TokenBalance.js';
+import { useOnChainRepay } from '../hooks/useOnChainRepay.js';
 
 export function RepayForm() {
   const { secretKey, addTx } = useAppStore();
   const { activeNotes } = useNotes();
-  const { repay, isRepaying, result, error, proofProgress, estimatedTimeRemaining, reset } = useRepay();
+  const {
+    executeRepay,
+    step,
+    stepLabel,
+    txHash,
+    error,
+    proofProgress,
+    estimatedTimeRemaining,
+    isLoading,
+    reset,
+  } = useOnChainRepay();
   const { showToast } = useToast();
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
   const [amount, setAmount] = useState('');
@@ -43,7 +55,7 @@ export function RepayForm() {
     }
 
     try {
-      const res = await repay({
+      await executeRepay({
         note: selectedNote,
         repayAmount,
         secretKey: secretKey as `0x${string}`,
@@ -52,7 +64,7 @@ export function RepayForm() {
 
       addTx({
         type: 'repay',
-        txHash: res.txHash,
+        txHash: txHash ?? ('0x' as `0x${string}`),
         timestamp: Date.now(),
         status: 'confirmed',
       });
@@ -85,6 +97,13 @@ export function RepayForm() {
         </select>
       </div>
 
+      {selectedNote && (
+        <div className="form-group" data-testid="repay-balance">
+          <span className="balance-label">Wallet balance: </span>
+          <TokenBalance tokenAddress={selectedNote.debtAsset} symbol="debt token" />
+        </div>
+      )}
+
       <div className="form-group">
         <label htmlFor="repay-amount">Repay Amount</label>
         <input
@@ -113,15 +132,15 @@ export function RepayForm() {
       <button
         type="submit"
         className="btn btn-primary"
-        disabled={isRepaying}
+        disabled={isLoading}
         data-testid="repay-submit"
       >
-        {isRepaying ? <><Spinner size="sm" /> Repaying...</> : 'Repay'}
+        {isLoading ? <><Spinner size="sm" /> {stepLabel}</> : 'Repay'}
       </button>
 
       {validationError && <p className="error-text" data-testid="validation-error">{validationError}</p>}
       {error && <p className="error-text" data-testid="repay-error">{error.message}</p>}
-      {result && <TxStatus txHash={result.txHash} status="confirmed" />}
+      {step === 'confirmed' && txHash && <TxStatus txHash={txHash} status="confirmed" />}
     </form>
   );
 }

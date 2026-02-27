@@ -8,6 +8,7 @@ describe('useAppStore', () => {
       secretKey: '',
       currentPage: 'dashboard',
       txHistory: [],
+      lastSyncedBlock: 0,
     });
   });
 
@@ -43,5 +44,28 @@ describe('useAppStore', () => {
 
     useAppStore.getState().updateTxStatus('0xaaa', 'confirmed');
     expect(useAppStore.getState().txHistory[0].status).toBe('confirmed');
+  });
+
+  it('deduplicates txHistory entries by txHash', () => {
+    useAppStore.getState().addTx({
+      type: 'deposit',
+      txHash: '0xaaa',
+      timestamp: 1000,
+      status: 'confirmed',
+    });
+    useAppStore.getState().addTx({
+      type: 'deposit',
+      txHash: '0xaaa',
+      timestamp: 2000,
+      status: 'confirmed',
+    });
+    expect(useAppStore.getState().txHistory).toHaveLength(1);
+  });
+
+  it('manages lastSyncedBlock', () => {
+    expect(useAppStore.getState().lastSyncedBlock).toBe(0);
+
+    useAppStore.getState().setLastSyncedBlock(42);
+    expect(useAppStore.getState().lastSyncedBlock).toBe(42);
   });
 });

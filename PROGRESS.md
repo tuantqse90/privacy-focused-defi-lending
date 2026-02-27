@@ -2,7 +2,31 @@
 
 ## Next Steps Roadmap (Post-TODO Completion)
 
-All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. On-chain deposit via wagmi implemented.**
+All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history.**
+
+### B12: Frontend Enhancement — On-Chain Ops, Dashboard, Balances, TX History — COMPLETE (2026-02-27 15:20)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| B12-1 | Make relayer optional in SDK | **Done** | Removed `ensureRelayer()` from `borrow()`, `repay()`, `withdraw()` — relay conditional on `this.relayerClient`, always returns `proof`+`publicInputs` |
+| B12-2 | On-chain borrow hook | **Done** | `frontend/src/hooks/useOnChainBorrow.ts`: proof gen → vault.borrow → wait receipt |
+| B12-3 | On-chain repay hook | **Done** | `frontend/src/hooks/useOnChainRepay.ts`: proof gen → ERC20.approve → vault.repay → wait receipt |
+| B12-4 | On-chain withdraw hook | **Done** | `frontend/src/hooks/useOnChainWithdraw.ts`: proof gen → vault.withdraw → wait receipt |
+| B12-5 | Token balance hook + component | **Done** | `useTokenBalance` (wagmi `useReadContract` + ERC20 balanceOf), `TokenBalance` component |
+| B12-6 | TX history hook + component | **Done** | `useTxHistory` (MerkleTreeClient events, dedup by txHash), `TxHistoryList` component |
+| B12-7 | Store update | **Done** | Added zustand `persist` middleware (localStorage), `lastSyncedBlock`, txHash dedup in `addTx` |
+| B12-8 | Update forms | **Done** | BorrowForm/RepayForm/WithdrawForm → on-chain hooks with step labels. DepositForm/RepayForm → token balance display |
+| B12-9 | Update dashboard | **Done** | `syncNotes()` on mount + 30s poll, WETH/USDC balance cards, TxHistoryList section |
+| B12-10 | Update tests | **Done** | Added `useReadContract` mock, `MerkleTreeClient.getEvents` mock, updated all form/dashboard/store tests |
+
+**Files changed:**
+- 5 new: `frontend/src/hooks/useOnChainBorrow.ts`, `useOnChainRepay.ts`, `useOnChainWithdraw.ts`, `useTokenBalance.ts`, `useTxHistory.ts`
+- 2 new: `frontend/src/components/TokenBalance.tsx`, `TxHistoryList.tsx`
+- 6 modified: `packages/sdk/src/privacy-client.ts`, `frontend/src/store/useAppStore.ts`, `frontend/src/components/BorrowForm.tsx`, `RepayForm.tsx`, `WithdrawForm.tsx`, `DepositForm.tsx`
+- 1 modified: `frontend/src/pages/DashboardPage.tsx`
+- 6 modified tests: `frontend/tests/setup.ts`, `BorrowForm.test.tsx`, `RepayForm.test.tsx`, `WithdrawForm.test.tsx`, `DepositForm.test.tsx`, `DashboardPage.test.tsx`, `useAppStore.test.ts`
+
+**Test results:** 75 frontend tests (was 70), 69 SDK tests — all pass. Frontend build clean.
 
 ### B11: On-Chain Deposit via Wagmi — COMPLETE (2026-02-27 14:36)
 

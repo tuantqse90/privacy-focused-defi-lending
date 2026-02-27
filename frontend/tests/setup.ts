@@ -6,6 +6,7 @@ vi.mock('@privacy-defi/sdk', () => ({
     async connect() {}
     get isConnected() { return true; }
     getNotes() { return []; }
+    async syncNotes() {}
     async deposit() {
       return {
         txHash: '0x' as `0x${string}`,
@@ -15,12 +16,36 @@ vi.mock('@privacy-defi/sdk', () => ({
         newNote: {},
       };
     }
-    async borrow() { return { txHash: '0xmock', newNote: {}, nullifiedCommitment: '0x0' }; }
-    async repay() { return { txHash: '0xmock', newNote: {}, nullifiedCommitment: '0x0' }; }
-    async withdraw() { return { txHash: '0xmock', nullifiedCommitment: '0x0' }; }
+    async borrow() {
+      return {
+        txHash: '0x' as `0x${string}`,
+        proof: '0xdeadbeef' as `0x${string}`,
+        publicInputs: ['0x' + '00'.repeat(32)] as `0x${string}`[],
+        newNote: {},
+        nullifiedCommitment: '0x0',
+      };
+    }
+    async repay() {
+      return {
+        txHash: '0x' as `0x${string}`,
+        proof: '0xdeadbeef' as `0x${string}`,
+        publicInputs: ['0x' + '00'.repeat(32)] as `0x${string}`[],
+        newNote: {},
+        nullifiedCommitment: '0x0',
+      };
+    }
+    async withdraw() {
+      return {
+        txHash: '0x' as `0x${string}`,
+        proof: '0xdeadbeef' as `0x${string}`,
+        publicInputs: ['0x' + '00'.repeat(32)] as `0x${string}`[],
+        nullifiedCommitment: '0x0',
+      };
+    }
   },
   MerkleTreeClient: class {
     async getLeafCount() { return 0; }
+    async getEvents() { return []; }
   },
   NoteStatus: { Active: 'active', Spent: 'spent', Pending: 'pending' },
   computeHealthFactor: (c: bigint, pc: bigint, d: bigint, pd: bigint, lt: bigint) => {
@@ -30,8 +55,16 @@ vi.mock('@privacy-defi/sdk', () => ({
     const hf = Number((num * 10000n) / den) / 10000;
     return { numerator: num, denominator: den, healthFactor: hf, isHealthy: num >= den };
   },
-  PRIVACY_VAULT_ABI: [{ type: 'function', name: 'deposit', inputs: [], outputs: [], stateMutability: 'nonpayable' }],
-  ERC20_ABI: [{ type: 'function', name: 'approve', inputs: [], outputs: [], stateMutability: 'nonpayable' }],
+  PRIVACY_VAULT_ABI: [
+    { type: 'function', name: 'deposit', inputs: [], outputs: [], stateMutability: 'nonpayable' },
+    { type: 'function', name: 'borrow', inputs: [], outputs: [], stateMutability: 'nonpayable' },
+    { type: 'function', name: 'repay', inputs: [], outputs: [], stateMutability: 'nonpayable' },
+    { type: 'function', name: 'withdraw', inputs: [], outputs: [], stateMutability: 'nonpayable' },
+  ],
+  ERC20_ABI: [
+    { type: 'function', name: 'approve', inputs: [], outputs: [], stateMutability: 'nonpayable' },
+    { type: 'function', name: 'balanceOf', inputs: [{ name: 'account', type: 'address' }], outputs: [{ name: '', type: 'uint256' }], stateMutability: 'view' },
+  ],
 }));
 
 // Mock wagmi
@@ -60,6 +93,11 @@ vi.mock('wagmi', () => {
     isSuccess: false,
     error: null,
   }));
+  const mockUseReadContract = vi.fn(() => ({
+    data: undefined,
+    isLoading: false,
+    error: null,
+  }));
   return {
     useAccount: mockUseAccount,
     useSignMessage: mockUseSignMessage,
@@ -68,6 +106,7 @@ vi.mock('wagmi', () => {
     useChainId: vi.fn(() => 143),
     useWriteContract: mockUseWriteContract,
     useWaitForTransactionReceipt: mockUseWaitForTransactionReceipt,
+    useReadContract: mockUseReadContract,
     WagmiProvider: ({ children }: { children: React.ReactNode }) => children,
     createConfig: vi.fn(),
     http: vi.fn(),

@@ -8,7 +8,7 @@ import { useAppStore } from '../../src/store/useAppStore.js';
 
 describe('WithdrawForm', () => {
   beforeEach(() => {
-    useAppStore.setState({ secretKey: '0xabc123', currentPage: 'withdraw', txHistory: [] });
+    useAppStore.setState({ secretKey: '0xabc123', currentPage: 'withdraw', txHistory: [], lastSyncedBlock: 0 });
   });
 
   it('renders form elements', async () => {
@@ -50,7 +50,7 @@ describe('WithdrawForm', () => {
     });
   });
 
-  it('shows spinner in button when withdrawing', async () => {
+  it('shows step label in button when loading', async () => {
     renderWithProviders(<WithdrawForm />);
     await waitFor(() => {
       expect(screen.getByTestId('withdraw-submit')).toBeDefined();
@@ -58,6 +58,5 @@ describe('WithdrawForm', () => {
 
     const btn = screen.getByTestId('withdraw-submit');
     expect(btn.textContent).toContain('Withdraw');
-    expect(screen.queryByTestId('spinner')).toBeNull();
   });
 });

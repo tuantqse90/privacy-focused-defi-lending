@@ -1,25 +1,45 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import type { Note } from '@privacy-defi/sdk';
-import { useNotes, useAnonymitySet } from '@privacy-defi/react';
+import { useNotes, useAnonymitySet, usePrivacyClient } from '@privacy-defi/react';
 import { NotesList } from '../components/NotesList.js';
 import { NoteCard } from '../components/NoteCard.js';
 import { AnonymityIndicator } from '../components/AnonymityIndicator.js';
 import { ConnectForm } from '../components/ConnectForm.js';
+import { TokenBalance } from '../components/TokenBalance.js';
+import { TxHistoryList } from '../components/TxHistoryList.js';
 import { useAppStore } from '../store/useAppStore.js';
+import { useTxHistory } from '../hooks/useTxHistory.js';
 import { formatAmount } from '../utils/format.js';
+
+const WETH_ADDRESS = '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2' as `0x${string}`;
+const USDC_ADDRESS = '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48' as `0x${string}`;
 
 export function DashboardPage() {
   const { secretKey, walletAddress } = useAppStore();
   const { notes, activeNotes, isLoading, refetch } = useNotes();
   const { size, strength } = useAnonymitySet();
+  const client = usePrivacyClient();
+  const { txHistory, fetchEvents } = useTxHistory();
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
+
+  const syncAndRefresh = useCallback(async () => {
+    if (client) {
+      try {
+        await client.syncNotes();
+      } catch {
+        // Indexer may be unavailable
+      }
+    }
+    refetch();
+    fetchEvents();
+  }, [client, refetch, fetchEvents]);
 
   useEffect(() => {
     if (!secretKey) return;
-    refetch();
-    const interval = setInterval(refetch, 30000);
+    syncAndRefresh();
+    const interval = setInterval(syncAndRefresh, 30000);
     return () => clearInterval(interval);
-  }, [secretKey, refetch]);
+  }, [secretKey, syncAndRefresh]);
 
   if (!walletAddress || !secretKey) {
     return <ConnectForm />;
@@ -62,9 +82,23 @@ export function DashboardPage() {
           <AnonymityIndicator strength={strength} size={size} />
         </div>
       </div>
+      <div className="dashboard-stats" data-testid="wallet-balances">
+        <div className="stat-card">
+          <span className="stat-label">WETH Balance</span>
+          <span className="stat-value">
+            <TokenBalance tokenAddress={WETH_ADDRESS} symbol="WETH" />
+          </span>
+        </div>
+        <div className="stat-card">
+          <span className="stat-label">USDC Balance</span>
+          <span className="stat-value">
+            <TokenBalance tokenAddress={USDC_ADDRESS} symbol="USDC" decimals={2} />
+          </span>
+        </div>
+      </div>
       <div className="section-header">
         <h3>Your Notes</h3>
-        <button className="btn btn-sm" onClick={refetch} data-testid="refresh-notes">Refresh</button>
+        <button className="btn btn-sm" onClick={syncAndRefresh} data-testid="refresh-notes">Refresh</button>
       </div>
       <NotesList notes={notes} onSelect={setSelectedNote} />
       {selectedNote && (
@@ -72,6 +106,10 @@ export function DashboardPage() {
           <NoteCard note={selectedNote} />
         </div>
       )}
+      <div className="section-header">
+        <h3>Transaction History</h3>
+      </div>
+      <TxHistoryList entries={txHistory} />
     </div>
   );
 }

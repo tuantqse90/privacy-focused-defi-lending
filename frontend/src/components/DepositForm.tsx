@@ -5,6 +5,7 @@ import { useToast } from '../context/ToastContext.js';
 import { TxStatus } from './TxStatus.js';
 import { ProofProgressBar } from './ProofProgressBar.js';
 import { Spinner } from './Spinner.js';
+import { TokenBalance } from './TokenBalance.js';
 import { useOnChainDeposit } from '../hooks/useOnChainDeposit.js';
 
 export function DepositForm() {
@@ -76,6 +77,14 @@ export function DepositForm() {
           <option value="0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2">WETH</option>
           <option value="0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48">USDC</option>
         </select>
+      </div>
+
+      <div className="form-group" data-testid="deposit-balance">
+        <span className="balance-label">Wallet balance: </span>
+        <TokenBalance
+          tokenAddress={asset as `0x${string}`}
+          symbol={asset === '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2' ? 'WETH' : 'USDC'}
+        />
       </div>
 
       <div className="form-group">

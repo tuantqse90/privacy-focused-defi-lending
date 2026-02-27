@@ -1,17 +1,28 @@
 import React, { useState } from 'react';
 import type { Note } from '@privacy-defi/sdk';
-import { useWithdraw, useNotes } from '@privacy-defi/react';
+import { useNotes } from '@privacy-defi/react';
 import { useAppStore } from '../store/useAppStore.js';
 import { parseAmount, formatAmount, shortenHex } from '../utils/format.js';
 import { useToast } from '../context/ToastContext.js';
 import { TxStatus } from './TxStatus.js';
 import { ProofProgressBar } from './ProofProgressBar.js';
 import { Spinner } from './Spinner.js';
+import { useOnChainWithdraw } from '../hooks/useOnChainWithdraw.js';
 
 export function WithdrawForm() {
   const { secretKey, addTx } = useAppStore();
   const { activeNotes } = useNotes();
-  const { withdraw, isWithdrawing, result, error, proofProgress, estimatedTimeRemaining, reset } = useWithdraw();
+  const {
+    executeWithdraw,
+    step,
+    stepLabel,
+    txHash,
+    error,
+    proofProgress,
+    estimatedTimeRemaining,
+    isLoading,
+    reset,
+  } = useOnChainWithdraw();
   const { showToast } = useToast();
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
   const [amount, setAmount] = useState('');
@@ -46,7 +57,7 @@ export function WithdrawForm() {
     }
 
     try {
-      const res = await withdraw({
+      await executeWithdraw({
         note: selectedNote,
         withdrawAmount,
         recipient: recipient.trim() as `0x${string}`,
@@ -56,7 +67,7 @@ export function WithdrawForm() {
 
       addTx({
         type: 'withdraw',
-        txHash: res.txHash,
+        txHash: txHash ?? ('0x' as `0x${string}`),
         timestamp: Date.now(),
         status: 'confirmed',
       });
@@ -120,15 +131,15 @@ export function WithdrawForm() {
       <button
         type="submit"
         className="btn btn-primary"
-        disabled={isWithdrawing}
+        disabled={isLoading}
         data-testid="withdraw-submit"
       >
-        {isWithdrawing ? <><Spinner size="sm" /> Withdrawing...</> : 'Withdraw'}
+        {isLoading ? <><Spinner size="sm" /> {stepLabel}</> : 'Withdraw'}
       </button>
 
       {validationError && <p className="error-text" data-testid="validation-error">{validationError}</p>}
       {error && <p className="error-text" data-testid="withdraw-error">{error.message}</p>}
-      {result && <TxStatus txHash={result.txHash} status="confirmed" />}
+      {step === 'confirmed' && txHash && <TxStatus txHash={txHash} status="confirmed" />}
     </form>
   );
 }

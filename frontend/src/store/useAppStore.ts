@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 
 export type Page = 'dashboard' | 'deposit' | 'borrow' | 'repay' | 'withdraw' | 'settings';
 
@@ -14,6 +15,7 @@ export interface AppState {
   walletAddress: string | null;
   currentPage: Page;
   txHistory: TxHistoryEntry[];
+  lastSyncedBlock: number;
   setSecretKey: (key: string) => void;
   clearSecretKey: () => void;
   setWalletAddress: (address: string) => void;
@@ -21,27 +23,46 @@ export interface AppState {
   setPage: (page: Page) => void;
   addTx: (entry: TxHistoryEntry) => void;
   updateTxStatus: (txHash: string, status: TxHistoryEntry['status']) => void;
+  setLastSyncedBlock: (block: number) => void;
 }
 
-export const useAppStore = create<AppState>((set) => ({
-  secretKey: '',
-  walletAddress: null,
-  currentPage: 'dashboard',
-  txHistory: [],
+export const useAppStore = create<AppState>()(
+  persist(
+    (set) => ({
+      secretKey: '',
+      walletAddress: null,
+      currentPage: 'dashboard',
+      txHistory: [],
+      lastSyncedBlock: 0,
 
-  setSecretKey: (key: string) => set({ secretKey: key }),
-  clearSecretKey: () => set({ secretKey: '' }),
-  setWalletAddress: (address: string) => set({ walletAddress: address }),
-  clearWallet: () => set({ secretKey: '', walletAddress: null }),
-  setPage: (page: Page) => set({ currentPage: page }),
+      setSecretKey: (key: string) => set({ secretKey: key }),
+      clearSecretKey: () => set({ secretKey: '' }),
+      setWalletAddress: (address: string) => set({ walletAddress: address }),
+      clearWallet: () => set({ secretKey: '', walletAddress: null }),
+      setPage: (page: Page) => set({ currentPage: page }),
 
-  addTx: (entry: TxHistoryEntry) =>
-    set((state) => ({ txHistory: [entry, ...state.txHistory] })),
+      addTx: (entry: TxHistoryEntry) =>
+        set((state) => ({
+          txHistory: state.txHistory.some((tx) => tx.txHash === entry.txHash)
+            ? state.txHistory
+            : [entry, ...state.txHistory],
+        })),
 
-  updateTxStatus: (txHash: string, status: TxHistoryEntry['status']) =>
-    set((state) => ({
-      txHistory: state.txHistory.map((tx) =>
-        tx.txHash === txHash ? { ...tx, status } : tx,
-      ),
-    })),
-}));
+      updateTxStatus: (txHash: string, status: TxHistoryEntry['status']) =>
+        set((state) => ({
+          txHistory: state.txHistory.map((tx) =>
+            tx.txHash === txHash ? { ...tx, status } : tx,
+          ),
+        })),
+
+      setLastSyncedBlock: (block: number) => set({ lastSyncedBlock: block }),
+    }),
+    {
+      name: 'privacy-defi-app',
+      partialize: (state) => ({
+        txHistory: state.txHistory,
+        lastSyncedBlock: state.lastSyncedBlock,
+      }),
+    },
+  ),
+);
