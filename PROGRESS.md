@@ -2,7 +2,24 @@
 
 ## Next Steps Roadmap (Post-TODO Completion)
 
-All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deploy-ready for Vercel. Monad branding applied. Wallet connect integration complete.**
+All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deploy-ready for Vercel. Monad branding applied. Wallet connect integration complete. On-chain deposit via wagmi implemented.**
+
+### B11: On-Chain Deposit via Wagmi — COMPLETE (2026-02-27 14:36)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| B11-1 | Extend OperationResult | **Done** | Added `proof`, `publicInputs`, `commitment` optional fields to `OperationResult` in `packages/core/src/types/operations.ts` |
+| B11-2 | Return proof data from SDK | **Done** | `PrivacyClient.deposit()` now returns proof, publicInputs, commitment for frontend on-chain submission |
+| B11-3 | Create useOnChainDeposit hook | **Done** | `frontend/src/hooks/useOnChainDeposit.ts`: orchestrates proof gen → ERC20.approve → vault.deposit → wait receipt |
+| B11-4 | Update DepositForm | **Done** | Uses `useOnChainDeposit` with multi-step status (generating-proof → approving → depositing → confirming → confirmed) |
+| B11-5 | Update test mocks | **Done** | Added `useWriteContract`, `useWaitForTransactionReceipt` to wagmi mock, SDK mock returns proof data |
+| B11-6 | Update tests | **Done** | DepositForm tests updated for new multi-step flow, 70/70 frontend tests pass |
+
+**Files changed:**
+- 1 new: `frontend/src/hooks/useOnChainDeposit.ts`
+- 4 modified: `packages/core/src/types/operations.ts`, `packages/sdk/src/privacy-client.ts`, `frontend/src/components/DepositForm.tsx`, `frontend/tests/setup.ts`, `frontend/tests/components/DepositForm.test.tsx`
+
+**Deposit flow:** PrivacyClient generates ZK proof → `useOnChainDeposit` calls `writeContractAsync` for ERC20.approve (MetaMask popup #1) → `writeContractAsync` for vault.deposit (MetaMask popup #2) → `useWaitForTransactionReceipt` confirms on-chain.
 
 ### B10: Wallet Connect Integration — COMPLETE (2026-02-27 14:00)
 

@@ -192,7 +192,10 @@ export class PrivacyClient {
     }
 
     return {
-      txHash: proofResult.proof, // Placeholder — in production, call VaultClient.deposit()
+      txHash: '0x' as `0x${string}`, // Placeholder — frontend submits on-chain via wagmi
+      proof: proofResult.proof,
+      publicInputs: proofResult.publicInputs,
+      commitment,
       newNote: note,
       encryptedData,
       encryptedDataHash,

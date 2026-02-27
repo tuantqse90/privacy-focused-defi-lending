@@ -6,7 +6,15 @@ vi.mock('@privacy-defi/sdk', () => ({
     async connect() {}
     get isConnected() { return true; }
     getNotes() { return []; }
-    async deposit() { return { txHash: '0xmock', newNote: {} }; }
+    async deposit() {
+      return {
+        txHash: '0x' as `0x${string}`,
+        proof: '0xdeadbeef' as `0x${string}`,
+        publicInputs: ['0x' + '00'.repeat(32)] as `0x${string}`[],
+        commitment: '0x' + 'ab'.repeat(32) as `0x${string}`,
+        newNote: {},
+      };
+    }
     async borrow() { return { txHash: '0xmock', newNote: {}, nullifiedCommitment: '0x0' }; }
     async repay() { return { txHash: '0xmock', newNote: {}, nullifiedCommitment: '0x0' }; }
     async withdraw() { return { txHash: '0xmock', nullifiedCommitment: '0x0' }; }
@@ -22,6 +30,8 @@ vi.mock('@privacy-defi/sdk', () => ({
     const hf = Number((num * 10000n) / den) / 10000;
     return { numerator: num, denominator: den, healthFactor: hf, isHealthy: num >= den };
   },
+  PRIVACY_VAULT_ABI: [{ type: 'function', name: 'deposit', inputs: [], outputs: [], stateMutability: 'nonpayable' }],
+  ERC20_ABI: [{ type: 'function', name: 'approve', inputs: [], outputs: [], stateMutability: 'nonpayable' }],
 }));
 
 // Mock wagmi
@@ -37,12 +47,27 @@ vi.mock('wagmi', () => {
   const mockUseDisconnect = vi.fn(() => ({
     disconnect: vi.fn(),
   }));
+  const mockWriteContractAsync = vi.fn(async () => '0xmocktxhash' as `0x${string}`);
+  const mockUseWriteContract = vi.fn(() => ({
+    writeContractAsync: mockWriteContractAsync,
+    data: undefined,
+    isPending: false,
+    error: null,
+  }));
+  const mockUseWaitForTransactionReceipt = vi.fn(() => ({
+    data: undefined,
+    isLoading: false,
+    isSuccess: false,
+    error: null,
+  }));
   return {
     useAccount: mockUseAccount,
     useSignMessage: mockUseSignMessage,
     useDisconnect: mockUseDisconnect,
     useConnect: vi.fn(() => ({ connect: vi.fn(), connectors: [] })),
     useChainId: vi.fn(() => 143),
+    useWriteContract: mockUseWriteContract,
+    useWaitForTransactionReceipt: mockUseWaitForTransactionReceipt,
     WagmiProvider: ({ children }: { children: React.ReactNode }) => children,
     createConfig: vi.fn(),
     http: vi.fn(),

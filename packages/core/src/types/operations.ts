@@ -78,4 +78,10 @@ export interface OperationResult {
   encryptedDataHash?: `0x${string}`;
   /** View-key-encrypted position metadata (hex-encoded, if view key seed was configured). */
   viewKeyEncryptedData?: `0x${string}`;
+  /** ZK proof bytes (hex-encoded). Available after proof generation for client-side submission. */
+  proof?: `0x${string}`;
+  /** Public inputs for the ZK proof. Available after proof generation for client-side submission. */
+  publicInputs?: `0x${string}`[];
+  /** Note commitment (bytes32). Available after proof generation for client-side submission. */
+  commitment?: `0x${string}`;
 }

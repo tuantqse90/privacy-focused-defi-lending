@@ -1,15 +1,25 @@
 import React, { useState } from 'react';
-import { useDeposit } from '@privacy-defi/react';
 import { useAppStore } from '../store/useAppStore.js';
 import { parseAmount } from '../utils/format.js';
 import { useToast } from '../context/ToastContext.js';
 import { TxStatus } from './TxStatus.js';
 import { ProofProgressBar } from './ProofProgressBar.js';
 import { Spinner } from './Spinner.js';
+import { useOnChainDeposit } from '../hooks/useOnChainDeposit.js';
 
 export function DepositForm() {
   const { secretKey, addTx } = useAppStore();
-  const { deposit, isDepositing, txHash, error, proofProgress, estimatedTimeRemaining, reset } = useDeposit();
+  const {
+    executeDeposit,
+    step,
+    stepLabel,
+    txHash,
+    error,
+    proofProgress,
+    estimatedTimeRemaining,
+    isLoading,
+    reset,
+  } = useOnChainDeposit();
   const { showToast } = useToast();
   const [amount, setAmount] = useState('');
   const [asset, setAsset] = useState('0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2'); // WETH
@@ -33,7 +43,7 @@ export function DepositForm() {
 
     try {
       const parsedAmount = parseAmount(trimmedAmount);
-      const result = await deposit({
+      await executeDeposit({
         asset: asset as `0x${string}`,
         amount: parsedAmount,
         protocolId: protocol,
@@ -42,7 +52,7 @@ export function DepositForm() {
 
       addTx({
         type: 'deposit',
-        txHash: result.txHash,
+        txHash: txHash ?? ('0x' as `0x${string}`),
         timestamp: Date.now(),
         status: 'confirmed',
       });
@@ -101,15 +111,15 @@ export function DepositForm() {
       <button
         type="submit"
         className="btn btn-primary"
-        disabled={isDepositing}
+        disabled={isLoading}
         data-testid="deposit-submit"
       >
-        {isDepositing ? <><Spinner size="sm" /> Depositing...</> : 'Deposit'}
+        {isLoading ? <><Spinner size="sm" /> {stepLabel}</> : 'Deposit'}
       </button>
 
       {validationError && <p className="error-text" data-testid="validation-error">{validationError}</p>}
       {error && <p className="error-text" data-testid="deposit-error">{error.message}</p>}
-      {txHash && <TxStatus txHash={txHash} status="confirmed" />}
+      {step === 'confirmed' && txHash && <TxStatus txHash={txHash} status="confirmed" />}
     </form>
   );
 }
