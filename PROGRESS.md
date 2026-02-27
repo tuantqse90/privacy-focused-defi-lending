@@ -2,7 +2,31 @@
 
 ## Next Steps Roadmap (Post-TODO Completion)
 
-All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deploy-ready for Vercel. Monad branding applied.**
+All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deploy-ready for Vercel. Monad branding applied. Wallet connect integration complete.**
+
+### B10: Wallet Connect Integration — COMPLETE (2026-02-27 14:00)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| B10-1 | Install dependencies | **Done** | wagmi v2, @rainbow-me/rainbowkit, @tanstack/react-query, viem |
+| B10-2 | Wagmi config | **Done** | `frontend/src/wagmi.ts`: Monad (143) + Monad Testnet (10143) chains, RainbowKit `getDefaultConfig()` |
+| B10-3 | Privacy key derivation hook | **Done** | `frontend/src/hooks/usePrivacyKey.ts`: `personal_sign` → `keccak256(sig)` → deterministic secretKey, auto-derive on connect |
+| B10-4 | WalletButton component | **Done** | `frontend/src/components/WalletButton.tsx`: RainbowKit `ConnectButton.Custom` with Monad styling, compact mode for header |
+| B10-5 | Provider wrappers | **Done** | `frontend/src/main.tsx`: WagmiProvider + QueryClientProvider + RainbowKitProvider (dark theme, purple accent) |
+| B10-6 | Store update | **Done** | `useAppStore`: added `walletAddress`, `setWalletAddress()`, `clearWallet()` |
+| B10-7 | ConnectForm rewrite | **Done** | Replaced manual key input with WalletButton + derivation status (signing/error/success) |
+| B10-8 | Layout header | **Done** | Replaced "Connected/Not Connected" text with compact WalletButton |
+| B10-9 | Page gates | **Done** | All 5 pages (Dashboard, Deposit, Borrow, Repay, Withdraw) gate on `walletAddress && secretKey` |
+| B10-10 | Settings page | **Done** | Wallet disconnect button, connected address display, manual key override for dev/testing |
+| B10-11 | Styles | **Done** | Wallet button, derivation status, connected dot, wrong network styles |
+| B10-12 | Tests | **Done** | Mocked wagmi/RainbowKit/react-query/viem in setup.ts, 70/70 tests pass |
+
+**Files changed:**
+- 3 new: `frontend/src/wagmi.ts`, `frontend/src/hooks/usePrivacyKey.ts`, `frontend/src/components/WalletButton.tsx`
+- 9 modified: `frontend/package.json`, `frontend/src/main.tsx`, `frontend/src/store/useAppStore.ts`, `frontend/src/components/Layout.tsx`, `frontend/src/components/ConnectForm.tsx`, `frontend/src/pages/SettingsPage.tsx`, `frontend/src/styles/index.css`, `frontend/tests/setup.ts`, `frontend/tests/App.test.tsx`
+- 1 modified: `frontend/tests/pages/DashboardPage.test.tsx` (gate on walletAddress)
+
+**Privacy key derivation:** `keccak256(personal_sign("ShadowLend Privacy Key v1\nChain: {chainId}\nAddress: {address}"))` — deterministic, same wallet+chain = same key, different chain = different key.
 
 ### B9: Monad Branding + Tailwind CSS — COMPLETE (2026-02-26 16:00)
 

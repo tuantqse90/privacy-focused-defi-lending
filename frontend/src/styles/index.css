@@ -597,6 +597,102 @@ select.input-field {
   word-break: break-word;
 }
 
+/* Wallet button */
+.wallet-button {
+  padding: 0.5rem 1.25rem;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+}
+
+.wallet-button-connect {
+  background: linear-gradient(135deg, var(--primary), #8B6FFF);
+  color: #fff;
+}
+
+.wallet-button-connect:hover {
+  background: linear-gradient(135deg, var(--primary-hover), var(--primary));
+  box-shadow: 0 0 20px rgba(110, 84, 255, 0.35);
+}
+
+.wallet-button-connected {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.wallet-button-connected:hover {
+  border-color: var(--primary);
+}
+
+.wallet-button-chain {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  padding: 0.4rem 0.75rem;
+}
+
+.wallet-button-chain:hover {
+  border-color: var(--primary);
+  color: var(--text);
+}
+
+.wallet-button-wrong-network {
+  background: var(--danger);
+  color: #fff;
+}
+
+.wallet-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+  display: inline-block;
+}
+
+.wallet-connected-info {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+/* Derivation status */
+.derivation-status {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  margin-top: 1rem;
+}
+
+.derivation-signing {
+  background: rgba(110, 84, 255, 0.1);
+  border: 1px solid rgba(110, 84, 255, 0.3);
+  color: var(--text);
+}
+
+.derivation-error {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.derivation-success {
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
 /* Note detail panel */
 .note-detail-panel {
   margin-top: 1rem;

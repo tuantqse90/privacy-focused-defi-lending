@@ -11,10 +11,13 @@ export interface TxHistoryEntry {
 
 export interface AppState {
   secretKey: string;
+  walletAddress: string | null;
   currentPage: Page;
   txHistory: TxHistoryEntry[];
   setSecretKey: (key: string) => void;
   clearSecretKey: () => void;
+  setWalletAddress: (address: string) => void;
+  clearWallet: () => void;
   setPage: (page: Page) => void;
   addTx: (entry: TxHistoryEntry) => void;
   updateTxStatus: (txHash: string, status: TxHistoryEntry['status']) => void;
@@ -22,11 +25,14 @@ export interface AppState {
 
 export const useAppStore = create<AppState>((set) => ({
   secretKey: '',
+  walletAddress: null,
   currentPage: 'dashboard',
   txHistory: [],
 
   setSecretKey: (key: string) => set({ secretKey: key }),
   clearSecretKey: () => set({ secretKey: '' }),
+  setWalletAddress: (address: string) => set({ walletAddress: address }),
+  clearWallet: () => set({ secretKey: '', walletAddress: null }),
   setPage: (page: Page) => set({ currentPage: page }),
 
   addTx: (entry: TxHistoryEntry) =>

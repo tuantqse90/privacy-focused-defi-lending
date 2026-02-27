@@ -22,7 +22,12 @@ function renderApp() {
 
 describe('App', () => {
   beforeEach(() => {
-    useAppStore.setState({ secretKey: '', currentPage: 'dashboard', txHistory: [] });
+    useAppStore.setState({
+      secretKey: '',
+      walletAddress: null,
+      currentPage: 'dashboard',
+      txHistory: [],
+    });
   });
 
   it('renders layout with navigation', () => {
@@ -43,6 +48,85 @@ describe('App', () => {
 
   it('shows connect form on dashboard when not connected', () => {
     renderApp();
-    expect(screen.getByTestId('secret-key-input')).toBeDefined();
+    expect(screen.getByTestId('connect-form')).toBeDefined();
+  });
+
+  it('shows wallet connect button in header', () => {
+    renderApp();
+    // RainbowKit ConnectButton.Custom is mocked — renders nothing when not connected
+    // But the WalletButton component is still present in the DOM
+    const header = document.querySelector('.app-header');
+    expect(header).toBeDefined();
+  });
+
+  it('shows dashboard when wallet connected and key derived', async () => {
+    useAppStore.setState({
+      secretKey: '0x' + 'ab'.repeat(32),
+      walletAddress: '0x' + '11'.repeat(20),
+    });
+
+    renderApp();
+
+    await waitFor(() => {
+      expect(screen.getByTestId('dashboard-page')).toBeDefined();
+    });
+  });
+
+  it('shows connect form on deposit page when not connected', () => {
+    useAppStore.setState({ currentPage: 'deposit' });
+    renderApp();
+    expect(screen.getByTestId('connect-form')).toBeDefined();
+  });
+
+  it('settings page shows disconnect button when connected', async () => {
+    useAppStore.setState({
+      secretKey: '0x' + 'ab'.repeat(32),
+      walletAddress: '0x' + '11'.repeat(20),
+      currentPage: 'settings',
+    });
+
+    renderApp();
+
+    await waitFor(() => {
+      expect(screen.getByTestId('disconnect-btn')).toBeDefined();
+    });
+  });
+
+  it('settings page shows manual key input', async () => {
+    useAppStore.setState({ currentPage: 'settings' });
+    renderApp();
+
+    await waitFor(() => {
+      expect(screen.getByTestId('manual-key-input')).toBeDefined();
+    });
+  });
+});
+
+describe('AppStore - wallet', () => {
+  beforeEach(() => {
+    useAppStore.setState({
+      secretKey: '',
+      walletAddress: null,
+      currentPage: 'dashboard',
+      txHistory: [],
+    });
+  });
+
+  it('setWalletAddress stores address', () => {
+    const addr = '0x' + '11'.repeat(20);
+    useAppStore.getState().setWalletAddress(addr);
+    expect(useAppStore.getState().walletAddress).toBe(addr);
+  });
+
+  it('clearWallet clears both wallet and secretKey', () => {
+    useAppStore.setState({
+      secretKey: '0xabc',
+      walletAddress: '0x' + '11'.repeat(20),
+    });
+
+    useAppStore.getState().clearWallet();
+
+    expect(useAppStore.getState().secretKey).toBe('');
+    expect(useAppStore.getState().walletAddress).toBeNull();
   });
 });

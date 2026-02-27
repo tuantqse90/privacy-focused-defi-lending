@@ -6,18 +6,23 @@ import { renderWithProviders } from '../helpers.js';
 import { DashboardPage } from '../../src/pages/DashboardPage.js';
 import { useAppStore } from '../../src/store/useAppStore.js';
 
+const CONNECTED_STATE = {
+  secretKey: '0xabc',
+  walletAddress: '0x' + '11'.repeat(20),
+};
+
 describe('DashboardPage', () => {
   beforeEach(() => {
-    useAppStore.setState({ secretKey: '', currentPage: 'dashboard', txHistory: [] });
+    useAppStore.setState({ secretKey: '', walletAddress: null, currentPage: 'dashboard', txHistory: [] });
   });
 
   it('shows connect form when not connected', () => {
     renderWithProviders(<DashboardPage />);
-    expect(screen.getByTestId('secret-key-input')).toBeDefined();
+    expect(screen.getByTestId('connect-form')).toBeDefined();
   });
 
   it('shows dashboard when connected', async () => {
-    useAppStore.setState({ secretKey: '0xabc' });
+    useAppStore.setState(CONNECTED_STATE);
     renderWithProviders(<DashboardPage />);
 
     await waitFor(() => {
@@ -26,7 +31,7 @@ describe('DashboardPage', () => {
   });
 
   it('shows notes summary', async () => {
-    useAppStore.setState({ secretKey: '0xabc' });
+    useAppStore.setState(CONNECTED_STATE);
     renderWithProviders(<DashboardPage />);
 
     await waitFor(() => {
@@ -37,7 +42,7 @@ describe('DashboardPage', () => {
   });
 
   it('shows empty state for no notes', async () => {
-    useAppStore.setState({ secretKey: '0xabc' });
+    useAppStore.setState(CONNECTED_STATE);
     renderWithProviders(<DashboardPage />);
 
     await waitFor(() => {
@@ -46,7 +51,7 @@ describe('DashboardPage', () => {
   });
 
   it('shows anonymity indicator', async () => {
-    useAppStore.setState({ secretKey: '0xabc' });
+    useAppStore.setState(CONNECTED_STATE);
     renderWithProviders(<DashboardPage />);
 
     await waitFor(() => {
@@ -56,7 +61,7 @@ describe('DashboardPage', () => {
   });
 
   it('shows refresh button', async () => {
-    useAppStore.setState({ secretKey: '0xabc' });
+    useAppStore.setState(CONNECTED_STATE);
     renderWithProviders(<DashboardPage />);
 
     await waitFor(() => {

@@ -9,7 +9,7 @@ import { useAppStore } from '../store/useAppStore.js';
 import { formatAmount } from '../utils/format.js';
 
 export function DashboardPage() {
-  const { secretKey } = useAppStore();
+  const { secretKey, walletAddress } = useAppStore();
   const { notes, activeNotes, isLoading, refetch } = useNotes();
   const { size, strength } = useAnonymitySet();
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
@@ -21,7 +21,7 @@ export function DashboardPage() {
     return () => clearInterval(interval);
   }, [secretKey, refetch]);
 
-  if (!secretKey) {
+  if (!walletAddress || !secretKey) {
     return <ConnectForm />;
   }
 

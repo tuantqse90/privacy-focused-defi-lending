@@ -4,9 +4,9 @@ import { ConnectForm } from '../components/ConnectForm.js';
 import { useAppStore } from '../store/useAppStore.js';
 
 export function DepositPage() {
-  const { secretKey } = useAppStore();
+  const { secretKey, walletAddress } = useAppStore();
 
-  if (!secretKey) {
+  if (!walletAddress || !secretKey) {
     return <ConnectForm />;
   }
 

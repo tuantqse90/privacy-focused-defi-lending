@@ -1,43 +1,47 @@
-import React, { useState } from 'react';
-import { useAppStore } from '../store/useAppStore.js';
+import React from 'react';
+import { WalletButton } from './WalletButton.js';
+import { usePrivacyKey } from '../hooks/usePrivacyKey.js';
 
 export function ConnectForm() {
-  const { setSecretKey } = useAppStore();
-  const [input, setInput] = useState('');
-  const [error, setError] = useState('');
-
-  const handleConnect = () => {
-    const trimmed = input.trim();
-    if (!trimmed) {
-      setError('Secret key is required');
-      return;
-    }
-    if (!/^0x[0-9a-fA-F]+$/.test(trimmed)) {
-      setError('Invalid hex format. Must start with 0x');
-      return;
-    }
-    setError('');
-    setSecretKey(trimmed);
-  };
+  const { status, error, deriveKey, isConnected } = usePrivacyKey();
 
   return (
-    <div className="connect-form">
+    <div className="connect-form" data-testid="connect-form">
       <h2>Connect Wallet</h2>
-      <p>Enter your secret key to access your private positions.</p>
-      <div className="form-group">
-        <input
-          type="password"
-          placeholder="0x..."
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          className="input-field"
-          data-testid="secret-key-input"
-        />
-        <button onClick={handleConnect} className="btn btn-primary" data-testid="connect-btn">
-          Connect
-        </button>
-      </div>
-      {error && <p className="error-text" data-testid="connect-error">{error}</p>}
+      <p>Connect your wallet to access your private positions on ShadowLend.</p>
+
+      {status === 'idle' && !isConnected && (
+        <WalletButton />
+      )}
+
+      {status === 'signing' && (
+        <div className="derivation-status derivation-signing" data-testid="derivation-signing">
+          <div className="spinner spinner-sm" />
+          <span>Sign the message in your wallet to derive your privacy key...</span>
+        </div>
+      )}
+
+      {status === 'error' && (
+        <div className="derivation-status derivation-error" data-testid="derivation-error">
+          <p className="error-text">{error ?? 'Failed to derive privacy key'}</p>
+          <button onClick={deriveKey} className="btn btn-primary" data-testid="retry-derive-btn">
+            Retry Signing
+          </button>
+        </div>
+      )}
+
+      {status === 'derived' && (
+        <div className="derivation-status derivation-success" data-testid="derivation-success">
+          <span className="status-connected">Privacy key derived successfully</span>
+        </div>
+      )}
+
+      {isConnected && status === 'idle' && (
+        <div className="derivation-status">
+          <p>Wallet connected. Deriving privacy key...</p>
+          <div className="spinner spinner-sm" />
+        </div>
+      )}
     </div>
   );
 }

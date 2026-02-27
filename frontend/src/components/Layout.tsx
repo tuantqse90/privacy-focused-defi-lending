@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Page } from '../store/useAppStore.js';
 import { useAppStore } from '../store/useAppStore.js';
+import { WalletButton } from './WalletButton.js';
 
 const NAV_ITEMS: { page: Page; label: string }[] = [
   { page: 'dashboard', label: 'Dashboard' },
@@ -12,7 +13,7 @@ const NAV_ITEMS: { page: Page; label: string }[] = [
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  const { currentPage, setPage, secretKey } = useAppStore();
+  const { currentPage, setPage } = useAppStore();
 
   return (
     <div className="app-layout">
@@ -30,11 +31,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           ))}
         </nav>
         <div className="connection-status">
-          {secretKey ? (
-            <span className="status-connected">Connected</span>
-          ) : (
-            <span className="status-disconnected">Not Connected</span>
-          )}
+          <WalletButton compact />
         </div>
       </header>
       <main className="app-main">{children}</main>
