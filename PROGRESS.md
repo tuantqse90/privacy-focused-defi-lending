@@ -2,7 +2,15 @@
 
 ## Next Steps Roadmap (Post-TODO Completion)
 
-All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Latest session 2026-02-27 18:30.**
+All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Vietnamese user tutorial added. Latest session 2026-02-27.**
+
+### B15: Vietnamese User Tutorial — COMPLETE (2026-02-27 19:00)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| B15-1 | Vietnamese tutorial | **Done** | `docs/TUTORIAL_VI.md` — 12 sections: intro, core concepts, getting started, UI overview, deposit, borrow, repay, withdraw, dashboard, settings, security tips, FAQ |
+
+**File created:** `docs/TUTORIAL_VI.md` — comprehensive Vietnamese-language end-user tutorial for ShadowLend dApp. Covers all operations (deposit/borrow/repay/withdraw), UI walkthrough (denomination selector, note detail panel, theme toggle, wallet connect), privacy concepts (notes, commitments, nullifiers, ZK proofs, Merkle tree, anonymity set), security best practices, and FAQ.
 
 ### B14: Frontend Improvements + SDK Docs + Performance — COMPLETE (2026-02-27 18:30)
 
