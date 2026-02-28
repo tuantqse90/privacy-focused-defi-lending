@@ -53,7 +53,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <div className={`flex items-center h-16 border-b border-monad-border px-4 ${sidebarCollapsed ? 'justify-center' : 'gap-3'}`}>
           <ShadowLogo size={32} className="shrink-0" />
           {!sidebarCollapsed && (
-            <span className="text-lg font-bold text-gradient whitespace-nowrap">ShadowLend</span>
+            <span className="text-lg font-bold text-monad-text whitespace-nowrap">ShadowLend</span>
           )}
         </div>
 
