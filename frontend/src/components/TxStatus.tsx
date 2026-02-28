@@ -6,22 +6,20 @@ export interface TxStatusProps {
   status: 'pending' | 'confirmed' | 'failed';
 }
 
-function getStatusClass(status: TxStatusProps['status']): string {
-  switch (status) {
-    case 'confirmed':
-      return 'tx-confirmed';
-    case 'failed':
-      return 'tx-failed';
-    default:
-      return 'tx-pending';
-  }
-}
+const STATUS_STYLES: Record<string, string> = {
+  confirmed: 'bg-monad-success/10 text-monad-success',
+  failed: 'bg-monad-danger/10 text-monad-danger',
+  pending: 'bg-monad-warning/10 text-monad-warning',
+};
 
 export function TxStatus({ txHash, status }: TxStatusProps) {
   return (
-    <div className={`tx-status ${getStatusClass(status)}`} data-testid="tx-status">
-      <span className="tx-hash">{shortenHex(txHash)}</span>
-      <span className="tx-state">{status}</span>
+    <div
+      className={`inline-flex gap-2 px-3 py-1.5 rounded-lg text-xs font-mono mt-2 ${STATUS_STYLES[status] ?? STATUS_STYLES.pending}`}
+      data-testid="tx-status"
+    >
+      <span>{shortenHex(txHash)}</span>
+      <span>{status}</span>
     </div>
   );
 }

@@ -13,6 +13,9 @@ import { useOnChainDeposit } from '../hooks/useOnChainDeposit.js';
 const WETH_ADDRESS = '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2';
 const USDC_ADDRESS = '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48';
 
+const INPUT = 'w-full max-w-lg px-3 py-2 bg-monad-surface border border-monad-border rounded-lg text-monad-text font-mono text-sm focus:outline-none focus:border-monad-purple focus:ring-2 focus:ring-monad-purple/15';
+const BTN_PRIMARY = 'px-5 py-2 rounded-lg font-medium text-sm text-white bg-gradient-to-r from-monad-purple to-[#8B6FFF] hover:shadow-lg hover:shadow-monad-purple/35 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-all';
+
 function getAssetClass(asset: string): AssetClass {
   if (asset === WETH_ADDRESS) return AssetClass.ETH;
   if (asset === USDC_ADDRESS) return AssetClass.STABLECOIN;
@@ -40,25 +43,21 @@ export function DepositForm() {
   const [validationError, setValidationError] = useState('');
   const toastedTxRef = useRef<string | null>(null);
 
-  // Reset denomination + amount when asset changes
   useEffect(() => {
     setSelectedDenom(null);
     setAmount('');
   }, [asset]);
 
-  // When user clicks a denomination button, fill the text input
   const handleDenomSelect = (denom: bigint) => {
     setSelectedDenom(denom);
     setAmount(formatAmount(denom));
   };
 
-  // When user types in amount field, deselect denomination button
   const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setAmount(e.target.value);
     setSelectedDenom(null);
   };
 
-  // Fire toast reactively when tx actually confirms on-chain
   useEffect(() => {
     if (step === 'confirmed' && txHash && toastedTxRef.current !== txHash) {
       toastedTxRef.current = txHash;
@@ -67,7 +66,6 @@ export function DepositForm() {
     }
   }, [step, txHash, addTx, showToast]);
 
-  // Info toast when tx submitted to mempool
   useEffect(() => {
     if (step === 'confirming') {
       showToast('Transaction submitted — waiting for confirmation...', 'info');
@@ -83,7 +81,6 @@ export function DepositForm() {
       return;
     }
 
-    // Use denomination if selected, otherwise parse typed amount
     let depositAmount: bigint;
     if (selectedDenom !== null) {
       depositAmount = selectedDenom;
@@ -114,14 +111,14 @@ export function DepositForm() {
   };
 
   return (
-    <form className="deposit-form" onSubmit={handleSubmit} data-testid="deposit-form">
-      <div className="form-group">
-        <label htmlFor="deposit-asset">Asset</label>
+    <form className="glass-card p-6 max-w-lg space-y-4" onSubmit={handleSubmit} data-testid="deposit-form">
+      <div>
+        <label htmlFor="deposit-asset" className="block text-sm text-monad-muted mb-1">Asset</label>
         <select
           id="deposit-asset"
           value={asset}
           onChange={(e) => setAsset(e.target.value)}
-          className="input-field"
+          className={`${INPUT} cursor-pointer`}
           data-testid="deposit-asset"
         >
           <option value={WETH_ADDRESS}>WETH</option>
@@ -129,8 +126,8 @@ export function DepositForm() {
         </select>
       </div>
 
-      <div className="form-group" data-testid="deposit-balance">
-        <span className="balance-label">Wallet balance: </span>
+      <div className="text-sm text-monad-muted" data-testid="deposit-balance">
+        <span>Wallet balance: </span>
         <TokenBalance
           tokenAddress={asset as `0x${string}`}
           symbol={asset === WETH_ADDRESS ? 'WETH' : 'USDC'}
@@ -143,26 +140,26 @@ export function DepositForm() {
         onSelect={handleDenomSelect}
       />
 
-      <div className="form-group">
-        <label htmlFor="deposit-amount">Or enter custom amount</label>
+      <div>
+        <label htmlFor="deposit-amount" className="block text-sm text-monad-muted mb-1">Or enter custom amount</label>
         <input
           id="deposit-amount"
           type="text"
           placeholder="0.0"
           value={amount}
           onChange={handleAmountChange}
-          className="input-field"
+          className={INPUT}
           data-testid="deposit-amount"
         />
       </div>
 
-      <div className="form-group">
-        <label htmlFor="deposit-protocol">Protocol</label>
+      <div>
+        <label htmlFor="deposit-protocol" className="block text-sm text-monad-muted mb-1">Protocol</label>
         <select
           id="deposit-protocol"
           value={protocol}
           onChange={(e) => setProtocol(Number(e.target.value))}
-          className="input-field"
+          className={`${INPUT} cursor-pointer`}
           data-testid="deposit-protocol"
         >
           <option value={0}>Morpho V2</option>
@@ -175,18 +172,18 @@ export function DepositForm() {
 
       <button
         type="submit"
-        className="btn btn-primary"
+        className={`${BTN_PRIMARY} inline-flex items-center gap-2`}
         disabled={isLoading}
         data-testid="deposit-submit"
       >
         {isLoading ? <><Spinner size="sm" /> {stepLabel}</> : 'Deposit'}
       </button>
 
-      {validationError && <p className="error-text" data-testid="validation-error">{validationError}</p>}
+      {validationError && <p className="text-monad-danger text-sm mt-2" data-testid="validation-error">{validationError}</p>}
       {step === 'error' && error && (
-        <div className="error-actions" data-testid="error-actions">
-          <p className="error-text" data-testid="deposit-error">{error.message}</p>
-          <button type="button" className="btn btn-sm" onClick={reset} data-testid="retry-btn">
+        <div className="flex items-center gap-3 mt-2" data-testid="error-actions">
+          <p className="text-monad-danger text-sm" data-testid="deposit-error">{error.message}</p>
+          <button type="button" className="px-3 py-1 rounded text-xs bg-monad-surface border border-monad-border text-monad-text hover:border-monad-purple transition-colors" onClick={reset} data-testid="retry-btn">
             Retry
           </button>
         </div>

@@ -19,12 +19,14 @@ export interface AppState {
   txHistory: TxHistoryEntry[];
   lastSyncedBlock: number;
   theme: Theme;
+  sidebarCollapsed: boolean;
   setSecretKey: (key: string) => void;
   clearSecretKey: () => void;
   setWalletAddress: (address: string) => void;
   clearWallet: () => void;
   setPage: (page: Page) => void;
   toggleTheme: () => void;
+  toggleSidebar: () => void;
   addTx: (entry: TxHistoryEntry) => void;
   updateTxStatus: (txHash: string, status: TxHistoryEntry['status']) => void;
   setLastSyncedBlock: (block: number) => void;
@@ -39,6 +41,7 @@ export const useAppStore = create<AppState>()(
       txHistory: [],
       lastSyncedBlock: 0,
       theme: 'dark',
+      sidebarCollapsed: false,
 
       setSecretKey: (key: string) => set({ secretKey: key }),
       clearSecretKey: () => set({ secretKey: '' }),
@@ -46,6 +49,7 @@ export const useAppStore = create<AppState>()(
       clearWallet: () => set({ secretKey: '', walletAddress: null }),
       setPage: (page: Page) => set({ currentPage: page }),
       toggleTheme: () => set((state) => ({ theme: state.theme === 'dark' ? 'light' : 'dark' })),
+      toggleSidebar: () => set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
 
       addTx: (entry: TxHistoryEntry) =>
         set((state) => ({

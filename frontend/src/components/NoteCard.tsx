@@ -12,9 +12,9 @@ export function NoteCard({ note }: NoteCardProps) {
   const { healthFactor, isHealthy } = useHealthFactor(note);
 
   return (
-    <div className="note-card" data-testid="note-card">
-      <div className="note-commitment">{shortenHex(note.commitment)}</div>
-      <div className="note-details">
+    <div className="glass-card p-4 mb-3" data-testid="note-card">
+      <div className="font-mono text-xs text-monad-muted">{shortenHex(note.commitment)}</div>
+      <div className="flex gap-4 mt-2 text-sm">
         <span>Collateral: {formatAmount(note.amount)} ETH</span>
         <span>Debt: {formatAmount(note.debt)}</span>
         <span>Status: {note.status}</span>

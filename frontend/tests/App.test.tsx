@@ -33,8 +33,8 @@ describe('App', () => {
   it('renders layout with navigation', () => {
     renderApp();
     expect(screen.getAllByText('ShadowLend').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText('Dashboard')).toBeDefined();
-    expect(screen.getByText('Deposit')).toBeDefined();
+    expect(screen.getAllByText('Dashboard').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Deposit').length).toBeGreaterThanOrEqual(1);
   });
 
   it('navigates between pages', async () => {
@@ -55,7 +55,7 @@ describe('App', () => {
     renderApp();
     // RainbowKit ConnectButton.Custom is mocked — renders nothing when not connected
     // But the WalletButton component is still present in the DOM
-    const header = document.querySelector('.app-header');
+    const header = screen.getByTestId('app-header');
     expect(header).toBeDefined();
   });
 

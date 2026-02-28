@@ -12,7 +12,7 @@ export function TokenBalance({ tokenAddress, symbol, decimals = 4 }: TokenBalanc
   const { balance, isLoading } = useTokenBalance(tokenAddress, symbol);
 
   return (
-    <span className="token-balance" data-testid="token-balance">
+    <span className="font-mono text-sm" data-testid="token-balance">
       {isLoading ? (
         <span className="skeleton skeleton-inline" />
       ) : (

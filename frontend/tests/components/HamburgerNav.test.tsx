@@ -52,7 +52,7 @@ describe('HamburgerNav', () => {
     render(<HamburgerNav items={NAV_ITEMS} currentPage="explorer" onNavigate={onNavigate} />);
     fireEvent.click(screen.getByTestId('hamburger-btn'));
     const explorerItem = screen.getByTestId('hamburger-item-explorer');
-    expect(explorerItem.classList.contains('hamburger-item-active')).toBe(true);
+    expect(explorerItem.getAttribute('data-active')).toBe('true');
   });
 
   it('toggles closed on second button click', () => {

@@ -11,9 +11,9 @@ export function BorrowPage() {
   }
 
   return (
-    <div className="borrow-page" data-testid="borrow-page">
-      <h2>Borrow</h2>
-      <p>Borrow against your collateral. The loan is processed privately through a relayer.</p>
+    <div data-testid="borrow-page">
+      <h2 className="text-2xl font-semibold mb-2">Borrow</h2>
+      <p className="text-monad-muted text-sm mb-6">Borrow against your collateral. The loan is processed privately through a relayer.</p>
       <BorrowForm />
     </div>
   );

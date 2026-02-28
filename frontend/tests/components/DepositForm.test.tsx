@@ -50,10 +50,10 @@ describe('DepositForm', () => {
     });
     // Select denomination first
     fireEvent.click(screen.getByTestId('denom-btn-1'));
-    expect(screen.getByTestId('denom-btn-1').className).toContain('denomination-btn-selected');
+    expect(screen.getByTestId('denom-btn-1').getAttribute('data-selected')).toBe('true');
     // Type custom amount — deselects denomination
     fireEvent.change(screen.getByTestId('deposit-amount'), { target: { value: '5.5' } });
-    expect(screen.getByTestId('denom-btn-1').className).not.toContain('denomination-btn-selected');
+    expect(screen.getByTestId('denom-btn-1').getAttribute('data-selected')).toBeNull();
   });
 
   it('submits with typed amount', async () => {

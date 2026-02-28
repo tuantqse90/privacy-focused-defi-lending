@@ -1,6 +1,12 @@
 import React from 'react';
 import type { ToastItem } from '../context/ToastContext.js';
 
+const VARIANT_BORDER: Record<string, string> = {
+  success: 'border-l-monad-success',
+  error: 'border-l-monad-danger',
+  info: 'border-l-monad-purple',
+};
+
 interface ToastProps {
   toast: ToastItem;
   onDismiss: (id: number) => void;
@@ -8,10 +14,16 @@ interface ToastProps {
 
 export function Toast({ toast, onDismiss }: ToastProps) {
   return (
-    <div className={`toast toast-${toast.variant}`} data-testid="toast" role="alert">
-      <span>{toast.message}</span>
+    <div
+      className={`glass-card flex items-center gap-2 px-4 py-3 text-sm border-l-4 ${VARIANT_BORDER[toast.variant] ?? 'border-l-monad-purple'}`}
+      style={{ animation: 'toast-in 0.25s ease-out' }}
+      data-testid="toast"
+      data-variant={toast.variant}
+      role="alert"
+    >
+      <span className="flex-1">{toast.message}</span>
       <button
-        className="toast-dismiss"
+        className="ml-auto text-monad-muted hover:text-monad-text text-base leading-none px-1 transition-colors"
         onClick={() => onDismiss(toast.id)}
         aria-label="Dismiss"
         data-testid="toast-dismiss"
@@ -31,7 +43,7 @@ export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
   if (toasts.length === 0) return null;
 
   return (
-    <div className="toast-container" data-testid="toast-container">
+    <div className="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 flex flex-col gap-2 z-[9999] max-w-sm" data-testid="toast-container">
       {toasts.map((t) => (
         <Toast key={t.id} toast={t} onDismiss={onDismiss} />
       ))}

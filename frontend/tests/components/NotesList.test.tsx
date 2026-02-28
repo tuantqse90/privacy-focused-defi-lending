@@ -45,7 +45,7 @@ describe('NotesList', () => {
 
   it('displays status badges', () => {
     render(<NotesList notes={mockNotes} />);
-    const badges = document.querySelectorAll('.status-badge');
+    const badges = screen.getAllByTestId('status-badge');
     expect(badges).toHaveLength(2);
   });
 
@@ -67,8 +67,8 @@ describe('NotesList', () => {
       />,
     );
     const rows = screen.getAllByTestId('note-row');
-    expect(rows[0].className).toContain('note-row-selected');
-    expect(rows[1].className).not.toContain('note-row-selected');
+    expect(rows[0].getAttribute('data-selected')).toBe('true');
+    expect(rows[1].getAttribute('data-selected')).toBeNull();
   });
 
   it('supports keyboard navigation with Enter', () => {

@@ -14,39 +14,45 @@ const TYPE_LABELS: Record<string, string> = {
   liquidate: 'Liquidate',
 };
 
+const STATUS_STYLES: Record<string, string> = {
+  confirmed: 'text-monad-success',
+  failed: 'text-monad-danger',
+  pending: 'text-monad-warning',
+};
+
 export function TxHistoryList({ entries }: TxHistoryListProps) {
   if (entries.length === 0) {
     return (
-      <div className="tx-history-empty" data-testid="tx-history-list">
+      <div className="text-monad-muted text-sm" data-testid="tx-history-list">
         <p>No transactions yet</p>
       </div>
     );
   }
 
   return (
-    <div className="tx-history-list" data-testid="tx-history-list">
-      <table className="tx-table">
+    <div className="overflow-x-auto" data-testid="tx-history-list">
+      <table className="w-full border-collapse">
         <thead>
           <tr>
-            <th>Type</th>
-            <th>Tx Hash</th>
-            <th>Status</th>
-            <th>Time</th>
+            <th className="text-left px-3 py-2 text-sm text-monad-muted font-medium border-b border-monad-border">Type</th>
+            <th className="text-left px-3 py-2 text-sm text-monad-muted font-medium border-b border-monad-border">Tx Hash</th>
+            <th className="text-left px-3 py-2 text-sm text-monad-muted font-medium border-b border-monad-border">Status</th>
+            <th className="text-left px-3 py-2 text-sm text-monad-muted font-medium border-b border-monad-border">Time</th>
           </tr>
         </thead>
         <tbody>
           {entries.map((entry, i) => (
-            <tr key={`${entry.txHash}-${i}`} data-testid="tx-history-row">
-              <td>
-                <span className={`badge badge-${entry.type}`}>
+            <tr key={`${entry.txHash}-${i}`} data-testid="tx-history-row" className="hover:bg-monad-purple/5 transition-colors">
+              <td className="px-3 py-2 border-b border-monad-border text-xs">
+                <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-monad-surface border border-monad-border">
                   {TYPE_LABELS[entry.type] ?? entry.type}
                 </span>
               </td>
-              <td className="mono">{shortenHex(entry.txHash)}</td>
-              <td>
-                <span className={`status status-${entry.status}`}>{entry.status}</span>
+              <td className="px-3 py-2 border-b border-monad-border font-mono text-xs">{shortenHex(entry.txHash)}</td>
+              <td className="px-3 py-2 border-b border-monad-border text-xs">
+                <span className={`font-medium ${STATUS_STYLES[entry.status] ?? ''}`}>{entry.status}</span>
               </td>
-              <td>{new Date(entry.timestamp).toLocaleTimeString()}</td>
+              <td className="px-3 py-2 border-b border-monad-border text-xs">{new Date(entry.timestamp).toLocaleTimeString()}</td>
             </tr>
           ))}
         </tbody>

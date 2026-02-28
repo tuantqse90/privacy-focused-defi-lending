@@ -24,16 +24,16 @@ export function ProofProgressBar({ progress, estimatedTimeRemaining }: ProofProg
   const percent = Math.min(100, Math.max(0, progress.percent));
 
   return (
-    <div className="proof-progress" data-testid="proof-progress">
-      <div className="proof-progress-label">
+    <div className="my-3 max-w-lg" data-testid="proof-progress">
+      <div className="flex justify-between text-xs text-monad-muted mb-1">
         <span data-testid="proof-stage">{label}</span>
         {estimatedTimeRemaining != null && estimatedTimeRemaining > 0 && (
           <span data-testid="proof-time">{formatTime(estimatedTimeRemaining)}</span>
         )}
       </div>
-      <div className="proof-progress-track">
+      <div className="h-1.5 bg-monad-surface border border-monad-border rounded-full overflow-hidden">
         <div
-          className="proof-progress-fill"
+          className="h-full bg-gradient-to-r from-monad-purple to-monad-cyan rounded-full transition-all duration-300"
           style={{ width: `${percent}%` }}
           data-testid="proof-fill"
         />

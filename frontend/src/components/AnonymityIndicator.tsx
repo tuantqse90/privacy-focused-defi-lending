@@ -6,20 +6,15 @@ export interface AnonymityIndicatorProps {
   size: number;
 }
 
-function getStrengthClass(strength: AnonymityStrength): string {
-  switch (strength) {
-    case 'Strong':
-      return 'strength-strong';
-    case 'Moderate':
-      return 'strength-moderate';
-    case 'Weak':
-      return 'strength-weak';
-  }
-}
+const STRENGTH_STYLES: Record<string, string> = {
+  Strong: 'bg-monad-success/15 text-monad-success',
+  Moderate: 'bg-monad-warning/15 text-monad-warning',
+  Weak: 'bg-monad-danger/15 text-monad-danger',
+};
 
 export function AnonymityIndicator({ strength, size }: AnonymityIndicatorProps) {
   return (
-    <span className={`anonymity-badge ${getStrengthClass(strength)}`} data-testid="anonymity-indicator">
+    <span className={`px-3 py-1 rounded-full text-xs font-medium ${STRENGTH_STYLES[strength] ?? ''}`} data-testid="anonymity-indicator">
       Anonymity: {strength} ({size} deposits)
     </span>
   );

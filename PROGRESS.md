@@ -2,7 +2,38 @@
 
 ## Next Steps Roadmap (Post-TODO Completion)
 
-All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Vietnamese user tutorial added. Explorer page + mobile hamburger nav added. Monitoring dashboard (Prometheus + Grafana) added. SDK packages prepared for npm publish. TheGraph subgraph for decentralized event indexing. Frontend SEO, performance, accessibility & security hardening applied. SDK SubgraphClient + Explorer subgraph integration with fallback. Subgraph CI, Docker Compose, SDK docs updated. Subgraph matchstick-as tests + Error Boundary UI improved. CI hardened (type-check, CodeQL, Dependabot). Docker healthchecks + restart policies. GitHub community files added. SDK liquidate() + useViewKey hook. Frontend page tests + SettingsPage polished. English user tutorial. Hook tests (usePrivacyKey, useTokenBalance, useExplorerData). SDK docs updated with liquidate + React hooks sections. Latest session 2026-02-28.**
+All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Vietnamese user tutorial added. Explorer page + mobile hamburger nav added. Monitoring dashboard (Prometheus + Grafana) added. SDK packages prepared for npm publish. TheGraph subgraph for decentralized event indexing. Frontend SEO, performance, accessibility & security hardening applied. SDK SubgraphClient + Explorer subgraph integration with fallback. Subgraph CI, Docker Compose, SDK docs updated. Subgraph matchstick-as tests + Error Boundary UI improved. CI hardened (type-check, CodeQL, Dependabot). Docker healthchecks + restart policies. GitHub community files added. SDK liquidate() + useViewKey hook. Frontend page tests + SettingsPage polished. English user tutorial. Hook tests. SDK docs updated. Tailwind UI overhaul: sidebar nav, glass-morphism cards, mobile bottom nav. Latest session 2026-02-28.**
+
+### B28: Tailwind UI Overhaul — COMPLETE (2026-02-28 23:30)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| B28-0 | Foundation — CSS rewrite + lucide-react | **Done** | index.css 1,261→~80 lines, @theme block, glass-card utility, lucide-react installed |
+| B28-1 | Layout — Sidebar navigation | **Done** | Desktop sidebar (256px/72px collapsible), mobile bottom nav (5 items), sticky top bar, HamburgerNav overflow |
+| B28-2 | Shared UI components | **Done** | Spinner (data-size), ProofProgressBar, Toast (data-variant), TxStatus, ErrorBoundary, ConnectForm |
+| B28-3 | Form components | **Done** | DepositForm, BorrowForm, RepayForm, WithdrawForm, DenominationSelector (data-selected), TokenBalance |
+| B28-4 | Data display components | **Done** | NotesList (data-selected), NoteCard, NoteDetailPanel, AnonymityIndicator, HealthDisplay (data-health), EventsTable, TxHistoryList, CommitmentLookup |
+| B28-5 | Pages | **Done** | All 7 pages: DashboardPage (grid stats), ExplorerPage (grid cards), SettingsPage (glass-card sections), 4 operation pages |
+| B28-6 | Test updates + polish | **Done** | 8 test files updated: className→data-* attribute assertions. 176/176 tests pass |
+
+**New dependency:** `lucide-react` ^0.575.0 (tree-shakeable icons for sidebar nav)
+
+**Files modified (~40):**
+- CSS: `index.css` (complete rewrite)
+- Layout: `Layout.tsx`, `HamburgerNav.tsx`, `ThemeToggle.tsx`, `WalletButton.tsx`, `useAppStore.ts`
+- Shared: `Spinner.tsx`, `ProofProgressBar.tsx`, `Toast.tsx`, `TxStatus.tsx`, `ErrorBoundary.tsx`, `ConnectForm.tsx`
+- Forms: `DepositForm.tsx`, `BorrowForm.tsx`, `RepayForm.tsx`, `WithdrawForm.tsx`, `DenominationSelector.tsx`, `TokenBalance.tsx`
+- Data: `NotesList.tsx`, `NoteCard.tsx`, `NoteDetailPanel.tsx`, `AnonymityIndicator.tsx`, `HealthDisplay.tsx`, `EventsTable.tsx`, `TxHistoryList.tsx`, `CommitmentLookup.tsx`
+- Pages: `DashboardPage.tsx`, `DepositPage.tsx`, `BorrowPage.tsx`, `RepayPage.tsx`, `WithdrawPage.tsx`, `ExplorerPage.tsx`, `SettingsPage.tsx`
+- Tests: `App.test.tsx`, `DenominationSelector.test.tsx`, `DepositForm.test.tsx`, `HamburgerNav.test.tsx`, `Spinner.test.tsx`, `NotesList.test.tsx`, `HealthDisplay.test.tsx`, `Toast.test.tsx`
+
+**Key patterns:**
+- Glass-morphism: `bg-monad-surface/60 backdrop-blur-xl border border-monad-border rounded-xl`
+- Test selectors: `data-selected`, `data-active`, `data-size`, `data-health`, `data-variant` (replacing CSS class assertions)
+- Shared constants: `INPUT`, `BTN_PRIMARY`, `BTN_SECONDARY` per form component
+- Sidebar: lucide-react icons (LayoutDashboard, ArrowDownToLine, HandCoins, etc.)
+
+**Test counts:** Frontend 176/176 passing (unchanged count, 8 test files updated for data-* attributes)
 
 ### B27: English Tutorial, Hook Tests, SDK Docs Update — COMPLETE (2026-02-28 16:25)
 

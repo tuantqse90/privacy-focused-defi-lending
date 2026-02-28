@@ -11,9 +11,9 @@ export function RepayPage() {
   }
 
   return (
-    <div className="repay-page" data-testid="repay-page">
-      <h2>Repay Debt</h2>
-      <p>Repay outstanding debt on your private positions.</p>
+    <div data-testid="repay-page">
+      <h2 className="text-2xl font-semibold mb-2">Repay Debt</h2>
+      <p className="text-monad-muted text-sm mb-6">Repay outstanding debt on your private positions.</p>
       <RepayForm />
     </div>
   );

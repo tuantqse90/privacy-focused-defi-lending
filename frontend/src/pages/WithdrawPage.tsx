@@ -11,9 +11,9 @@ export function WithdrawPage() {
   }
 
   return (
-    <div className="withdraw-page" data-testid="withdraw-page">
-      <h2>Withdraw Collateral</h2>
-      <p>Withdraw collateral from your private positions to any address.</p>
+    <div data-testid="withdraw-page">
+      <h2 className="text-2xl font-semibold mb-2">Withdraw Collateral</h2>
+      <p className="text-monad-muted text-sm mb-6">Withdraw collateral from your private positions to any address.</p>
       <WithdrawForm />
     </div>
   );

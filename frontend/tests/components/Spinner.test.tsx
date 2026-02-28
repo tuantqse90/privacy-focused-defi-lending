@@ -9,17 +9,15 @@ describe('Spinner', () => {
     render(<Spinner />);
     const el = screen.getByTestId('spinner');
     expect(el).toBeDefined();
-    expect(el.className).toContain('spinner');
-    expect(el.className).not.toContain('spinner-sm');
-    expect(el.className).not.toContain('spinner-lg');
+    expect(el.getAttribute('data-size')).toBe('md');
   });
 
   it('renders with sm and lg sizes', () => {
     const { unmount } = render(<Spinner size="sm" />);
-    expect(screen.getByTestId('spinner').className).toContain('spinner-sm');
+    expect(screen.getByTestId('spinner').getAttribute('data-size')).toBe('sm');
     unmount();
 
     render(<Spinner size="lg" />);
-    expect(screen.getByTestId('spinner').className).toContain('spinner-lg');
+    expect(screen.getByTestId('spinner').getAttribute('data-size')).toBe('lg');
   });
 });

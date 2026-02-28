@@ -4,20 +4,26 @@ import { EventsTable } from '../components/EventsTable.js';
 import { CommitmentLookup } from '../components/CommitmentLookup.js';
 import { shortenHex } from '../utils/format.js';
 
-const TREE_CAPACITY = 2 ** 20; // depth 20
+const TREE_CAPACITY = 2 ** 20;
 
 const BAR_COLORS: Record<string, string> = {
-  Deposit: 'var(--success)',
-  Borrow: 'var(--accent-cyan)',
-  Repay: 'var(--accent-orange)',
-  Withdraw: 'var(--accent-pink)',
-  Liquidate: 'var(--danger)',
+  Deposit: 'var(--color-monad-success)',
+  Borrow: 'var(--color-monad-cyan)',
+  Repay: 'var(--color-monad-orange)',
+  Withdraw: 'var(--color-monad-pink)',
+  Liquidate: 'var(--color-monad-danger)',
+};
+
+const STRENGTH_STYLES: Record<string, string> = {
+  Strong: 'bg-monad-success/15 text-monad-success',
+  Moderate: 'bg-monad-warning/15 text-monad-warning',
+  Weak: 'bg-monad-danger/15 text-monad-danger',
 };
 
 function strengthLabel(active: number): { label: string; cls: string } {
-  if (active >= 100) return { label: 'Strong', cls: 'strength-strong' };
-  if (active >= 10) return { label: 'Moderate', cls: 'strength-moderate' };
-  return { label: 'Weak', cls: 'strength-weak' };
+  if (active >= 100) return { label: 'Strong', cls: 'Strong' };
+  if (active >= 10) return { label: 'Moderate', cls: 'Moderate' };
+  return { label: 'Weak', cls: 'Weak' };
 }
 
 export function ExplorerPage() {
@@ -37,13 +43,13 @@ export function ExplorerPage() {
   if (isLoading && !merkleTree) {
     return (
       <div data-testid="explorer-page">
-        <h2>Explorer</h2>
-        <div className="explorer-cards" data-testid="explorer-loading">
+        <h2 className="text-2xl font-semibold mb-4">Explorer</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4" data-testid="explorer-loading">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="explorer-card">
-              <div className="skeleton skeleton-text" style={{ width: '40%', marginBottom: '0.5rem' }} />
+            <div key={i} className="glass-card p-5">
+              <div className="skeleton skeleton-text mb-2" style={{ width: '40%' }} />
               <div className="skeleton skeleton-text" style={{ width: '80%' }} />
-              <div className="skeleton skeleton-text" style={{ width: '60%', marginTop: '0.5rem' }} />
+              <div className="skeleton skeleton-text mt-2" style={{ width: '60%' }} />
             </div>
           ))}
         </div>
@@ -54,10 +60,14 @@ export function ExplorerPage() {
   if (error && !merkleTree) {
     return (
       <div data-testid="explorer-page">
-        <h2>Explorer</h2>
-        <div className="notes-empty" data-testid="explorer-error">
-          <p className="error-text">{error}</p>
-          <button className="btn btn-primary" onClick={refresh} data-testid="explorer-retry" style={{ marginTop: '0.75rem' }}>
+        <h2 className="text-2xl font-semibold mb-4">Explorer</h2>
+        <div className="text-monad-muted py-8 text-center bg-monad-surface rounded-xl" data-testid="explorer-error">
+          <p className="text-monad-danger mb-3">{error}</p>
+          <button
+            className="px-5 py-2 rounded-lg font-medium text-sm text-white bg-gradient-to-r from-monad-purple to-[#8B6FFF] hover:shadow-lg hover:shadow-monad-purple/35 active:scale-[0.98] transition-all"
+            onClick={refresh}
+            data-testid="explorer-retry"
+          >
             Retry
           </button>
         </div>
@@ -71,97 +81,93 @@ export function ExplorerPage() {
 
   return (
     <div data-testid="explorer-page">
-      <div className="section-header">
-        <h2>Explorer</h2>
-        <button className="btn btn-sm btn-primary" onClick={refresh} data-testid="explorer-refresh">
+      <div className="flex items-center gap-3 mb-4">
+        <h2 className="text-2xl font-semibold">Explorer</h2>
+        <button
+          className="px-3 py-1.5 rounded-lg text-xs font-medium text-white bg-gradient-to-r from-monad-purple to-[#8B6FFF] hover:shadow-lg hover:shadow-monad-purple/35 active:scale-[0.98] transition-all"
+          onClick={refresh}
+          data-testid="explorer-refresh"
+        >
           Refresh
         </button>
         {lastUpdated && (
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+          <span className="text-xs text-monad-muted">
             Updated {lastUpdated.toLocaleTimeString()} via {dataSource}
           </span>
         )}
       </div>
 
-      <div className="explorer-cards">
-        {/* A: Merkle Tree */}
-        <div className="explorer-card" data-testid="merkle-card">
-          <h3 style={{ margin: '0 0 0.75rem' }}>Merkle Tree</h3>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        {/* Merkle Tree */}
+        <div className="glass-card p-5 hover:border-monad-purple transition-colors" data-testid="merkle-card">
+          <h3 className="text-base font-semibold mb-3">Merkle Tree</h3>
           {merkleTree && (
             <>
-              <div className="explorer-stat-row">
-                <span className="stat-label">Root</span>
-                <span className="mono" style={{ fontSize: '0.8rem' }} data-testid="merkle-root">
-                  {shortenHex(merkleTree.root)}
-                </span>
-              </div>
-              <div className="explorer-stat-row">
-                <span className="stat-label">Leaves</span>
-                <span className="mono" data-testid="merkle-leaves">
-                  {merkleTree.leafCount.toLocaleString()} / {TREE_CAPACITY.toLocaleString()}
-                </span>
-              </div>
-              <div className="explorer-stat-row">
-                <span className="stat-label">Depth</span>
-                <span className="mono" data-testid="merkle-depth">{merkleTree.depth}</span>
-              </div>
-              <div className="explorer-stat-row">
-                <span className="stat-label">Fill</span>
-                <span className="mono" data-testid="merkle-fill">{fillPct.toFixed(4)}%</span>
-              </div>
-              <div className="tree-fill-bar" data-testid="tree-fill-bar">
-                <div className="tree-fill-track">
-                  <div className="tree-fill-progress" style={{ width: `${Math.max(fillPct, 0.5)}%` }} />
+              {[
+                { label: 'Root', value: shortenHex(merkleTree.root), testId: 'merkle-root' },
+                { label: 'Leaves', value: `${merkleTree.leafCount.toLocaleString()} / ${TREE_CAPACITY.toLocaleString()}`, testId: 'merkle-leaves' },
+                { label: 'Depth', value: merkleTree.depth, testId: 'merkle-depth' },
+                { label: 'Fill', value: `${fillPct.toFixed(4)}%`, testId: 'merkle-fill' },
+              ].map((row) => (
+                <div key={row.label} className="flex justify-between items-center py-1 text-sm">
+                  <span className="text-monad-muted">{row.label}</span>
+                  <span className="font-mono text-xs" data-testid={row.testId}>{row.value}</span>
+                </div>
+              ))}
+              <div className="mt-3" data-testid="tree-fill-bar">
+                <div className="h-2 bg-monad-border rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-monad-purple to-monad-cyan rounded-full transition-all duration-500"
+                    style={{ width: `${Math.max(fillPct, 0.5)}%` }}
+                  />
                 </div>
               </div>
             </>
           )}
         </div>
 
-        {/* B: Anonymity Set */}
-        <div className="explorer-card" data-testid="anonymity-card">
-          <h3 style={{ margin: '0 0 0.75rem' }}>Anonymity Set</h3>
-          <div className="explorer-stat-row">
-            <span className="stat-label">Active Notes</span>
-            <span className="mono" data-testid="anon-active">{anonymity.active}</span>
-          </div>
-          <div className="explorer-stat-row">
-            <span className="stat-label">Nullified</span>
-            <span className="mono" data-testid="anon-nullified">{anonymity.nullified}</span>
-          </div>
-          <div className="explorer-stat-row">
-            <span className="stat-label">Total</span>
-            <span className="mono" data-testid="anon-total">{anonymity.total}</span>
-          </div>
-          <div style={{ marginTop: '0.75rem' }}>
-            <span className={`anonymity-badge ${strength.cls}`} data-testid="anon-strength">
+        {/* Anonymity Set */}
+        <div className="glass-card p-5 hover:border-monad-purple transition-colors" data-testid="anonymity-card">
+          <h3 className="text-base font-semibold mb-3">Anonymity Set</h3>
+          {[
+            { label: 'Active Notes', value: anonymity.active, testId: 'anon-active' },
+            { label: 'Nullified', value: anonymity.nullified, testId: 'anon-nullified' },
+            { label: 'Total', value: anonymity.total, testId: 'anon-total' },
+          ].map((row) => (
+            <div key={row.label} className="flex justify-between items-center py-1 text-sm">
+              <span className="text-monad-muted">{row.label}</span>
+              <span className="font-mono" data-testid={row.testId}>{row.value}</span>
+            </div>
+          ))}
+          <div className="mt-3">
+            <span className={`px-3 py-1 rounded-full text-xs font-medium ${STRENGTH_STYLES[strength.cls] ?? ''}`} data-testid="anon-strength">
               {strength.label}
             </span>
           </div>
         </div>
 
-        {/* C: Protocol Activity */}
-        <div className="explorer-card explorer-card-wide" data-testid="activity-card">
-          <h3 style={{ margin: '0 0 0.75rem' }}>Protocol Activity</h3>
+        {/* Protocol Activity */}
+        <div className="glass-card p-5 md:col-span-2 hover:border-monad-purple transition-colors" data-testid="activity-card">
+          <h3 className="text-base font-semibold mb-3">Protocol Activity</h3>
           {Object.keys(eventCounts).length === 0 ? (
-            <div className="notes-empty" style={{ padding: '1rem' }}>No activity yet</div>
+            <div className="text-monad-muted py-4 text-center text-sm">No activity yet</div>
           ) : (
-            <div className="activity-chart">
+            <div className="space-y-2">
               {Object.entries(eventCounts)
                 .sort(([, a], [, b]) => b - a)
                 .map(([type, count]) => (
-                  <div className="activity-row" key={type} data-testid={`activity-row-${type}`}>
-                    <span className="activity-label">{type}</span>
-                    <div className="bar-track">
+                  <div className="flex items-center gap-3 text-sm" key={type} data-testid={`activity-row-${type}`}>
+                    <span className="w-20 shrink-0 text-monad-muted">{type}</span>
+                    <div className="flex-1 h-5 bg-monad-border rounded overflow-hidden">
                       <div
-                        className="bar-fill"
+                        className="h-full rounded transition-all duration-500 min-w-1"
                         style={{
                           width: `${(count / maxCount) * 100}%`,
-                          background: BAR_COLORS[type] ?? 'var(--primary)',
+                          background: BAR_COLORS[type] ?? 'var(--color-monad-purple)',
                         }}
                       />
                     </div>
-                    <span className="activity-count mono">{count}</span>
+                    <span className="w-10 text-right text-xs font-mono">{count}</span>
                   </div>
                 ))}
             </div>
@@ -169,12 +175,10 @@ export function ExplorerPage() {
         </div>
       </div>
 
-      {/* D: Recent Events */}
-      <h3>Recent Events</h3>
+      <h3 className="text-lg font-semibold mb-3">Recent Events</h3>
       <EventsTable events={recentEvents} />
 
-      {/* E: Commitment Lookup */}
-      <h3>Commitment Lookup</h3>
+      <h3 className="text-lg font-semibold mt-6 mb-3">Commitment Lookup</h3>
       <CommitmentLookup onSearch={lookupCommitment} />
     </div>
   );

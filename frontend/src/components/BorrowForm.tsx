@@ -9,6 +9,9 @@ import { ProofProgressBar } from './ProofProgressBar.js';
 import { Spinner } from './Spinner.js';
 import { useOnChainBorrow } from '../hooks/useOnChainBorrow.js';
 
+const INPUT = 'w-full max-w-lg px-3 py-2 bg-monad-surface border border-monad-border rounded-lg text-monad-text font-mono text-sm focus:outline-none focus:border-monad-purple focus:ring-2 focus:ring-monad-purple/15';
+const BTN_PRIMARY = 'px-5 py-2 rounded-lg font-medium text-sm text-white bg-gradient-to-r from-monad-purple to-[#8B6FFF] hover:shadow-lg hover:shadow-monad-purple/35 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-all';
+
 export function BorrowForm() {
   const { secretKey, addTx } = useAppStore();
   const { activeNotes } = useNotes();
@@ -30,7 +33,6 @@ export function BorrowForm() {
   const [validationError, setValidationError] = useState('');
   const toastedTxRef = useRef<string | null>(null);
 
-  // Fire toast reactively when tx actually confirms on-chain
   useEffect(() => {
     if (step === 'confirmed' && txHash && toastedTxRef.current !== txHash) {
       toastedTxRef.current = txHash;
@@ -39,7 +41,6 @@ export function BorrowForm() {
     }
   }, [step, txHash, addTx, showToast]);
 
-  // Info toast when tx submitted to mempool
   useEffect(() => {
     if (step === 'confirming') {
       showToast('Transaction submitted — waiting for confirmation...', 'info');
@@ -81,9 +82,9 @@ export function BorrowForm() {
   };
 
   return (
-    <form className="borrow-form" onSubmit={handleSubmit} data-testid="borrow-form">
-      <div className="form-group">
-        <label htmlFor="borrow-note">Select Note</label>
+    <form className="glass-card p-6 max-w-lg space-y-4" onSubmit={handleSubmit} data-testid="borrow-form">
+      <div>
+        <label htmlFor="borrow-note" className="block text-sm text-monad-muted mb-1">Select Note</label>
         <select
           id="borrow-note"
           value={selectedNote?.commitment ?? ''}
@@ -91,7 +92,7 @@ export function BorrowForm() {
             const note = activeNotes.find((n) => n.commitment === e.target.value);
             setSelectedNote(note ?? null);
           }}
-          className="input-field"
+          className={`${INPUT} cursor-pointer`}
           data-testid="borrow-note-select"
         >
           <option value="">-- Select a note --</option>
@@ -103,28 +104,28 @@ export function BorrowForm() {
         </select>
       </div>
 
-      <div className="form-group">
-        <label htmlFor="borrow-amount">Borrow Amount</label>
+      <div>
+        <label htmlFor="borrow-amount" className="block text-sm text-monad-muted mb-1">Borrow Amount</label>
         <input
           id="borrow-amount"
           type="text"
           placeholder="0.0"
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
-          className="input-field"
+          className={INPUT}
           data-testid="borrow-amount"
         />
       </div>
 
-      <div className="form-group">
-        <label htmlFor="borrow-recipient">Recipient Address</label>
+      <div>
+        <label htmlFor="borrow-recipient" className="block text-sm text-monad-muted mb-1">Recipient Address</label>
         <input
           id="borrow-recipient"
           type="text"
           placeholder="0x..."
           value={recipient}
           onChange={(e) => setRecipient(e.target.value)}
-          className="input-field"
+          className={INPUT}
           data-testid="borrow-recipient"
         />
       </div>
@@ -133,18 +134,18 @@ export function BorrowForm() {
 
       <button
         type="submit"
-        className="btn btn-primary"
+        className={`${BTN_PRIMARY} inline-flex items-center gap-2`}
         disabled={isLoading}
         data-testid="borrow-submit"
       >
         {isLoading ? <><Spinner size="sm" /> {stepLabel}</> : 'Borrow'}
       </button>
 
-      {validationError && <p className="error-text" data-testid="validation-error">{validationError}</p>}
+      {validationError && <p className="text-monad-danger text-sm mt-2" data-testid="validation-error">{validationError}</p>}
       {step === 'error' && error && (
-        <div className="error-actions" data-testid="error-actions">
-          <p className="error-text" data-testid="borrow-error">{error.message}</p>
-          <button type="button" className="btn btn-sm" onClick={reset} data-testid="retry-btn">
+        <div className="flex items-center gap-3 mt-2" data-testid="error-actions">
+          <p className="text-monad-danger text-sm" data-testid="borrow-error">{error.message}</p>
+          <button type="button" className="px-3 py-1 rounded text-xs bg-monad-surface border border-monad-border text-monad-text hover:border-monad-purple transition-colors" onClick={reset} data-testid="retry-btn">
             Retry
           </button>
         </div>

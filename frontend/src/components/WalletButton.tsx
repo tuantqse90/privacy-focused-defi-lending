@@ -21,7 +21,7 @@ export function WalletButton({ compact = false }: WalletButtonProps) {
             {!connected ? (
               <button
                 onClick={openConnectModal}
-                className="wallet-button wallet-button-connect"
+                className="px-5 py-2 rounded-lg font-medium text-sm text-white bg-gradient-to-r from-monad-purple to-[#8B6FFF] hover:shadow-lg hover:shadow-monad-purple/35 active:scale-[0.98] transition-all"
                 data-testid="wallet-connect-btn"
                 type="button"
               >
@@ -30,7 +30,7 @@ export function WalletButton({ compact = false }: WalletButtonProps) {
             ) : chain.unsupported ? (
               <button
                 onClick={openChainModal}
-                className="wallet-button wallet-button-wrong-network"
+                className="px-4 py-2 rounded-lg font-medium text-sm text-white bg-monad-danger hover:bg-red-600 transition-colors"
                 data-testid="wallet-wrong-network"
                 type="button"
               >
@@ -39,18 +39,18 @@ export function WalletButton({ compact = false }: WalletButtonProps) {
             ) : compact ? (
               <button
                 onClick={openAccountModal}
-                className="wallet-button wallet-button-connected"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-monad-surface border border-monad-border text-monad-text hover:border-monad-purple transition-colors"
                 data-testid="wallet-account-btn"
                 type="button"
               >
-                <span className="wallet-dot" />
+                <span className="w-2 h-2 rounded-full bg-monad-success" />
                 {account.displayName}
               </button>
             ) : (
-              <div className="wallet-connected-info">
+              <div className="flex items-center gap-2">
                 <button
                   onClick={openChainModal}
-                  className="wallet-button wallet-button-chain"
+                  className="px-3 py-2 rounded-lg text-xs font-medium bg-monad-surface border border-monad-border text-monad-muted hover:border-monad-purple hover:text-monad-text transition-colors"
                   data-testid="wallet-chain-btn"
                   type="button"
                 >
@@ -58,11 +58,11 @@ export function WalletButton({ compact = false }: WalletButtonProps) {
                 </button>
                 <button
                   onClick={openAccountModal}
-                  className="wallet-button wallet-button-connected"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-monad-surface border border-monad-border text-monad-text hover:border-monad-purple transition-colors"
                   data-testid="wallet-account-btn"
                   type="button"
                 >
-                  <span className="wallet-dot" />
+                  <span className="w-2 h-2 rounded-full bg-monad-success" />
                   {account.displayName}
                 </button>
               </div>

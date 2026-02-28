@@ -27,8 +27,8 @@ describe('DenominationSelector', () => {
   it('highlights selected denomination', () => {
     const onSelect = vi.fn();
     render(<DenominationSelector assetClass={AssetClass.ETH} selectedAmount={1000000000000000000n} onSelect={onSelect} />);
-    expect(screen.getByTestId('denom-btn-1').className).toContain('denomination-btn-selected');
-    expect(screen.getByTestId('denom-btn-0').className).not.toContain('denomination-btn-selected');
+    expect(screen.getByTestId('denom-btn-1').getAttribute('data-selected')).toBe('true');
+    expect(screen.getByTestId('denom-btn-0').getAttribute('data-selected')).toBeNull();
   });
 
   it('shows stablecoin labels', () => {

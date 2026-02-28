@@ -19,20 +19,28 @@ export function DenominationSelector({ assetClass, selectedAmount, onSelect }: D
   const labels = LABELS[assetClass];
 
   return (
-    <div className="denomination-selector" data-testid="denomination-selector">
-      <label>Amount</label>
-      <div className="denomination-buttons">
-        {denominations.map((denom, i) => (
-          <button
-            key={denom.toString()}
-            type="button"
-            className={`denomination-btn ${selectedAmount === denom ? 'denomination-btn-selected' : ''}`}
-            onClick={() => onSelect(denom)}
-            data-testid={`denom-btn-${i}`}
-          >
-            {labels[i] ?? formatAmount(denom)}
-          </button>
-        ))}
+    <div className="mb-4" data-testid="denomination-selector">
+      <label className="block text-sm text-monad-muted mb-2">Amount</label>
+      <div className="flex gap-2 flex-wrap">
+        {denominations.map((denom, i) => {
+          const isSelected = selectedAmount === denom;
+          return (
+            <button
+              key={denom.toString()}
+              type="button"
+              className={`px-4 py-2 rounded-lg font-mono text-sm border transition-all ${
+                isSelected
+                  ? 'border-monad-purple bg-monad-purple/10 shadow-[0_0_0_2px_rgba(110,84,255,0.2)] text-monad-text'
+                  : 'border-monad-border bg-monad-surface text-monad-text hover:border-monad-purple'
+              }`}
+              onClick={() => onSelect(denom)}
+              data-testid={`denom-btn-${i}`}
+              data-selected={isSelected ? 'true' : undefined}
+            >
+              {labels[i] ?? formatAmount(denom)}
+            </button>
+          );
+        })}
       </div>
     </div>
   );

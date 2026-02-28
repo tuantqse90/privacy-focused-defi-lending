@@ -5,19 +5,22 @@ export interface HealthDisplayProps {
   isHealthy: boolean;
 }
 
-function getHealthColor(hf: number): string {
-  if (hf === Infinity) return 'health-green';
-  if (hf >= 1.5) return 'health-green';
-  if (hf >= 1.0) return 'health-yellow';
-  return 'health-red';
+function getHealthInfo(hf: number): { color: string; dataHealth: string } {
+  if (hf === Infinity || hf >= 1.5) return { color: 'text-monad-success', dataHealth: 'green' };
+  if (hf >= 1.0) return { color: 'text-monad-warning', dataHealth: 'yellow' };
+  return { color: 'text-monad-danger', dataHealth: 'red' };
 }
 
 export function HealthDisplay({ healthFactor, isHealthy }: HealthDisplayProps) {
-  const colorClass = getHealthColor(healthFactor);
+  const { color, dataHealth } = getHealthInfo(healthFactor);
   const displayValue = healthFactor === Infinity ? 'Safe' : healthFactor.toFixed(2);
 
   return (
-    <span className={`health-display ${colorClass}`} data-testid="health-display">
+    <span
+      className={`font-mono font-semibold text-sm ${color}`}
+      data-testid="health-display"
+      data-health={dataHealth}
+    >
       HF: {displayValue}
     </span>
   );

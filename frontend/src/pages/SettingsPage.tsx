@@ -4,6 +4,10 @@ import { useAppStore } from '../store/useAppStore.js';
 import { DEFAULT_CONFIG } from '../config.js';
 import { WalletButton } from '../components/WalletButton.js';
 
+const INPUT = 'w-full max-w-lg px-3 py-2 bg-monad-surface border border-monad-border rounded-lg text-monad-text font-mono text-sm focus:outline-none focus:border-monad-purple focus:ring-2 focus:ring-monad-purple/15';
+const BTN_PRIMARY = 'px-5 py-2 rounded-lg font-medium text-sm text-white bg-gradient-to-r from-monad-purple to-[#8B6FFF] hover:shadow-lg hover:shadow-monad-purple/35 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-all shrink-0';
+const BTN_SECONDARY = 'px-5 py-2 rounded-lg font-medium text-sm bg-monad-surface border border-monad-border text-monad-text hover:border-monad-purple transition-colors shrink-0';
+
 export function SettingsPage() {
   const { secretKey, walletAddress, clearWallet, setSecretKey, txHistory } = useAppStore();
   const { disconnect } = useDisconnect();
@@ -35,7 +39,6 @@ export function SettingsPage() {
   };
 
   const handleExportViewKey = () => {
-    // Placeholder: in production this would call useViewKey().exportBundle()
     const bundle = {
       note: 'View key export requires a connected privacy client with viewKeySeed configured.',
       publicKey: secretKey ? `vk_${secretKey.slice(2, 18)}...` : 'N/A',
@@ -59,7 +62,6 @@ export function SettingsPage() {
       setBackupStatus('Password is required for backup encryption');
       return;
     }
-    // Placeholder: in production calls client.saveNotes(password)
     const blob = new Blob([JSON.stringify({ encrypted: true, notes: [], ts: Date.now() })], {
       type: 'application/json',
     });
@@ -89,21 +91,21 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="settings-page" data-testid="settings-page">
-      <h2>Settings</h2>
+    <div data-testid="settings-page" className="space-y-8">
+      <h2 className="text-2xl font-semibold">Settings</h2>
 
-      <section className="settings-section">
-        <h3>Wallet Connection</h3>
+      <section className="glass-card p-6">
+        <h3 className="text-base font-semibold mb-3">Wallet Connection</h3>
         {walletAddress ? (
           <div>
-            <p>
-              Status: <span className="status-connected">Connected</span>
+            <p className="text-sm">
+              Status: <span className="text-monad-success">Connected</span>
             </p>
-            <p className="config-display" style={{ marginTop: '0.5rem', marginBottom: '0.75rem' }}>
+            <p className="bg-monad-surface border border-monad-border rounded-lg p-3 font-mono text-xs mt-2 mb-3 break-all">
               {walletAddress}
             </p>
             <button
-              className="btn btn-danger"
+              className="px-5 py-2 rounded-lg font-medium text-sm text-white bg-monad-danger hover:bg-red-600 transition-colors"
               onClick={handleDisconnect}
               data-testid="disconnect-btn"
             >
@@ -112,21 +114,21 @@ export function SettingsPage() {
           </div>
         ) : (
           <div>
-            <p style={{ marginBottom: '0.75rem' }}>Not connected</p>
+            <p className="text-monad-muted text-sm mb-3">Not connected</p>
             <WalletButton />
           </div>
         )}
       </section>
 
-      <section className="settings-section">
-        <h3>View Key Export</h3>
-        <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '0.75rem' }}>
+      <section className="glass-card p-6">
+        <h3 className="text-base font-semibold mb-2">View Key Export</h3>
+        <p className="text-monad-muted text-sm mb-3">
           Export your view key bundle for auditors or compliance. This allows read-only access to your encrypted positions.
         </p>
-        <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.5rem' }}>
+        <div className="flex gap-2 mb-2">
           <button
             onClick={handleExportViewKey}
-            className="btn btn-primary"
+            className={BTN_PRIMARY}
             disabled={!secretKey}
             data-testid="export-viewkey-btn"
           >
@@ -135,7 +137,7 @@ export function SettingsPage() {
           {viewKeyExport && (
             <button
               onClick={handleCopyViewKey}
-              className="btn btn-secondary"
+              className={BTN_SECONDARY}
               data-testid="copy-viewkey-btn"
             >
               {viewKeyCopied ? 'Copied' : 'Copy'}
@@ -143,64 +145,64 @@ export function SettingsPage() {
           )}
         </div>
         {viewKeyExport && (
-          <pre className="config-display" data-testid="viewkey-export" style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all', maxHeight: '120px', overflow: 'auto' }}>
+          <pre className="bg-monad-surface border border-monad-border rounded-lg p-3 font-mono text-xs whitespace-pre-wrap break-all max-h-[120px] overflow-auto" data-testid="viewkey-export">
             {viewKeyExport}
           </pre>
         )}
       </section>
 
-      <section className="settings-section">
-        <h3>Note Backup &amp; Restore</h3>
-        <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '0.75rem' }}>
+      <section className="glass-card p-6">
+        <h3 className="text-base font-semibold mb-2">Note Backup &amp; Restore</h3>
+        <p className="text-monad-muted text-sm mb-3">
           Encrypt and download your notes for safekeeping, or restore from a previous backup.
         </p>
-        <div className="form-group" style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.5rem' }}>
+        <div className="flex gap-2 mb-2 flex-col sm:flex-row">
           <input
             type="password"
             placeholder="Backup password"
             value={backupPassword}
             onChange={(e) => setBackupPassword(e.target.value)}
-            className="input-field"
+            className={INPUT}
             data-testid="backup-password-input"
           />
-          <button onClick={handleBackupNotes} className="btn btn-primary" data-testid="backup-btn">
+          <button onClick={handleBackupNotes} className={BTN_PRIMARY} data-testid="backup-btn">
             Backup
           </button>
-          <button onClick={handleRestoreNotes} className="btn btn-secondary" data-testid="restore-btn">
+          <button onClick={handleRestoreNotes} className={BTN_SECONDARY} data-testid="restore-btn">
             Restore
           </button>
         </div>
         {backupStatus && (
-          <p className="error-text" style={{ color: backupStatus.includes('downloaded') ? 'var(--success)' : 'var(--text-muted)' }} data-testid="backup-status">
+          <p className={`text-sm mt-2 ${backupStatus.includes('downloaded') ? 'text-monad-success' : 'text-monad-muted'}`} data-testid="backup-status">
             {backupStatus}
           </p>
         )}
       </section>
 
-      <section className="settings-section">
-        <h3>Manual Key Override</h3>
-        <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '0.75rem' }}>
+      <section className="glass-card p-6">
+        <h3 className="text-base font-semibold mb-2">Manual Key Override</h3>
+        <p className="text-monad-muted text-sm mb-3">
           For development and testing. Overrides the wallet-derived privacy key.
         </p>
-        <div className="form-group" style={{ display: 'flex', gap: '0.5rem' }}>
+        <div className="flex gap-2 flex-col sm:flex-row">
           <input
             type="password"
             placeholder="0x..."
             value={manualKey}
             onChange={(e) => setManualKey(e.target.value)}
-            className="input-field"
+            className={INPUT}
             data-testid="manual-key-input"
           />
-          <button onClick={handleManualKey} className="btn btn-primary" data-testid="manual-key-btn">
+          <button onClick={handleManualKey} className={BTN_PRIMARY} data-testid="manual-key-btn">
             Set Key
           </button>
         </div>
-        {manualError && <p className="error-text" data-testid="manual-key-error">{manualError}</p>}
+        {manualError && <p className="text-monad-danger text-sm mt-2" data-testid="manual-key-error">{manualError}</p>}
       </section>
 
-      <section className="settings-section">
-        <h3>Configuration</h3>
-        <div className="config-display" data-testid="config-display">
+      <section className="glass-card p-6">
+        <h3 className="text-base font-semibold mb-3">Configuration</h3>
+        <div className="bg-monad-surface border border-monad-border rounded-lg p-3 font-mono text-xs space-y-1" data-testid="config-display">
           <p>RPC: {DEFAULT_CONFIG.privacyClient.rpcUrl}</p>
           <p>Vault: {DEFAULT_CONFIG.privacyClient.vaultAddress}</p>
           <p>Relayer: {DEFAULT_CONFIG.privacyClient.relayerUrl ?? 'Not configured'}</p>
@@ -208,14 +210,14 @@ export function SettingsPage() {
         </div>
       </section>
 
-      <section className="settings-section">
-        <h3>Transaction History</h3>
+      <section className="glass-card p-6">
+        <h3 className="text-base font-semibold mb-3">Transaction History</h3>
         {txHistory.length === 0 ? (
-          <p data-testid="no-tx-history">No transactions yet</p>
+          <p className="text-monad-muted text-sm" data-testid="no-tx-history">No transactions yet</p>
         ) : (
-          <ul className="tx-history" data-testid="tx-history">
+          <ul className="space-y-1 text-sm" data-testid="tx-history">
             {txHistory.map((tx, i) => (
-              <li key={`${tx.txHash}-${i}`}>
+              <li key={`${tx.txHash}-${i}`} className="py-1.5 border-b border-monad-border font-mono text-xs last:border-b-0">
                 {tx.type} — {tx.status} — {new Date(tx.timestamp).toLocaleString()}
               </li>
             ))}

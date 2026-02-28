@@ -15,67 +15,60 @@ const PROTOCOL_NAMES: Record<number, string> = {
   2: 'TownSquare',
 };
 
-function getStatusBadgeClass(status: string): string {
-  switch (status) {
-    case 'active':
-      return 'badge-active';
-    case 'spent':
-      return 'badge-spent';
-    case 'pending':
-      return 'badge-pending';
-    default:
-      return '';
-  }
-}
+const BADGE_STYLES: Record<string, string> = {
+  active: 'bg-monad-success/15 text-monad-success',
+  spent: 'bg-monad-danger/15 text-monad-danger',
+  pending: 'bg-monad-warning/15 text-monad-warning',
+};
 
 export function NoteDetailPanel({ note, onClose }: NoteDetailPanelProps) {
   const { healthFactor, isHealthy } = useHealthFactor(note);
 
   return (
-    <div className="note-detail-panel" data-testid="note-detail-panel">
-      <div className="note-detail-header">
-        <h4>Note Details</h4>
+    <div className="glass-card p-5 mt-4" data-testid="note-detail-panel">
+      <div className="flex justify-between items-center mb-3">
+        <h4 className="text-sm font-semibold">Note Details</h4>
         {onClose && (
-          <button className="note-detail-close" onClick={onClose} data-testid="note-detail-close" aria-label="Close">
+          <button
+            className="text-monad-muted hover:text-monad-text text-lg leading-none px-1 transition-colors"
+            onClick={onClose}
+            data-testid="note-detail-close"
+            aria-label="Close"
+          >
             x
           </button>
         )}
       </div>
       <dl>
-        <div className="note-detail-row" data-testid="detail-commitment">
-          <dt>Commitment</dt>
-          <dd className="mono">{note.commitment}</dd>
-        </div>
-        <div className="note-detail-row" data-testid="detail-asset">
-          <dt>Asset</dt>
-          <dd className="mono">{note.asset}</dd>
-        </div>
-        <div className="note-detail-row" data-testid="detail-amount">
-          <dt>Collateral</dt>
-          <dd>{formatAmount(note.amount)} ETH</dd>
-        </div>
-        <div className="note-detail-row" data-testid="detail-debt">
-          <dt>Debt</dt>
-          <dd>{note.debt > 0n ? formatAmount(note.debt) : 'None'}</dd>
-        </div>
+        {[
+          { key: 'detail-commitment', label: 'Commitment', value: <span className="font-mono">{note.commitment}</span> },
+          { key: 'detail-asset', label: 'Asset', value: <span className="font-mono">{note.asset}</span> },
+          { key: 'detail-amount', label: 'Collateral', value: `${formatAmount(note.amount)} ETH` },
+          { key: 'detail-debt', label: 'Debt', value: note.debt > 0n ? formatAmount(note.debt) : 'None' },
+        ].map((row) => (
+          <div key={row.key} className="flex justify-between py-1.5 border-b border-monad-border text-sm last:border-b-0" data-testid={row.key}>
+            <dt className="text-monad-muted font-medium">{row.label}</dt>
+            <dd className="font-mono text-xs text-right break-all max-w-[60%]">{row.value}</dd>
+          </div>
+        ))}
         {note.debt > 0n && (
-          <div className="note-detail-row" data-testid="detail-health">
-            <dt>Health Factor</dt>
+          <div className="flex justify-between py-1.5 border-b border-monad-border text-sm" data-testid="detail-health">
+            <dt className="text-monad-muted font-medium">Health Factor</dt>
             <dd><HealthDisplay healthFactor={healthFactor} isHealthy={isHealthy} /></dd>
           </div>
         )}
-        <div className="note-detail-row" data-testid="detail-protocol">
-          <dt>Protocol</dt>
+        <div className="flex justify-between py-1.5 border-b border-monad-border text-sm" data-testid="detail-protocol">
+          <dt className="text-monad-muted font-medium">Protocol</dt>
           <dd>{PROTOCOL_NAMES[note.protocol] ?? `Protocol ${note.protocol}`}</dd>
         </div>
-        <div className="note-detail-row" data-testid="detail-leaf-index">
-          <dt>Leaf Index</dt>
+        <div className="flex justify-between py-1.5 border-b border-monad-border text-sm" data-testid="detail-leaf-index">
+          <dt className="text-monad-muted font-medium">Leaf Index</dt>
           <dd>{note.leafIndex !== undefined ? note.leafIndex : 'Pending'}</dd>
         </div>
-        <div className="note-detail-row" data-testid="detail-status">
-          <dt>Status</dt>
+        <div className="flex justify-between py-1.5 text-sm" data-testid="detail-status">
+          <dt className="text-monad-muted font-medium">Status</dt>
           <dd>
-            <span className={`status-badge ${getStatusBadgeClass(note.status)}`}>
+            <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${BADGE_STYLES[note.status] ?? ''}`}>
               {note.status}
             </span>
           </dd>

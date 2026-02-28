@@ -33,7 +33,7 @@ describe('Toast', () => {
     renderWithToast(<ToastTrigger message="Error!" variant="error" />);
     fireEvent.click(screen.getByTestId('trigger'));
     const toast = screen.getByTestId('toast');
-    expect(toast.className).toContain('toast-error');
+    expect(toast.getAttribute('data-variant')).toBe('error');
   });
 
   it('dismisses on button click', () => {
