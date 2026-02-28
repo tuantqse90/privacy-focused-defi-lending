@@ -2,7 +2,27 @@
 
 ## Next Steps Roadmap (Post-TODO Completion)
 
-All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Vietnamese user tutorial added. Explorer page + mobile hamburger nav added. Monitoring dashboard (Prometheus + Grafana) added. SDK packages prepared for npm publish. TheGraph subgraph for decentralized event indexing. Frontend SEO, performance, accessibility & security hardening applied. SDK SubgraphClient + Explorer subgraph integration with fallback. Subgraph CI, Docker Compose, SDK docs updated. Latest session 2026-02-28.**
+All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Vietnamese user tutorial added. Explorer page + mobile hamburger nav added. Monitoring dashboard (Prometheus + Grafana) added. SDK packages prepared for npm publish. TheGraph subgraph for decentralized event indexing. Frontend SEO, performance, accessibility & security hardening applied. SDK SubgraphClient + Explorer subgraph integration with fallback. Subgraph CI, Docker Compose, SDK docs updated. Subgraph matchstick-as tests + Error Boundary UI improved. Latest session 2026-02-28.**
+
+### B24: Subgraph Tests + Error Boundary UI — COMPLETE (2026-02-28 15:30)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| B24-1 | Subgraph matchstick-as tests | **Done** | 26 tests across 4 files covering all 22 event handlers |
+| B24-2 | Error Boundary UI improvement | **Done** | Retry button (resets state), reload button, copy error, report link, visual polish |
+
+**Files created (4):**
+- `subgraph/tests/privacy-vault.test.ts` — 15 tests (Deposit, Borrow, Repay, Withdrawal, Liquidation, NoteCreated, NoteNullified, EncryptedNoteData/Hash, Adapter, Denomination, EncryptedDataMode)
+- `subgraph/tests/position-manager.test.ts` — 4 tests (LeafInserted, multiple inserts, NullifierMarked, idempotency)
+- `subgraph/tests/relayer.test.ts` — 3 tests (Relayed, RelayerAdded, RelayerRemoved)
+- `subgraph/tests/view-key-registry.test.ts` — 4 tests (ViewKeyRegistered, ViewKeyRevoked, ViewKeyDelegated, DepositorRegistered)
+
+**Files modified (3):**
+- `frontend/src/components/ErrorBoundary.tsx` — Retry (resets state), copy error, report issue link, error icon, improved layout
+- `frontend/src/styles/index.css` — Error boundary styles: icon, actions row, details panel with header, stack area, report link, btn-secondary
+- `frontend/tests/components/ErrorBoundary.test.tsx` — 6 tests (was 3): added retry recovery, report link, copy button
+
+**Test results:** Frontend 129/129 (was 126)
 
 ### B23: Subgraph CI, Docker Compose, SDK Docs — COMPLETE (2026-02-28 11:30)
 
