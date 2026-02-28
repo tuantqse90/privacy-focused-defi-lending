@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
 @theme {
-  --color-monad-purple: #6E54FF;
-  --color-monad-purple-dark: #5A42E0;
-  --color-monad-cyan: #85E6FF;
-  --color-monad-pink: #FF8EE4;
+  --color-monad-purple: #7C3AFF;
+  --color-monad-purple-dark: #6025D1;
+  --color-monad-cyan: #22D3EE;
+  --color-monad-pink: #FF6BD6;
   --color-monad-orange: #FFAE45;
-  --color-monad-bg: #0E091C;
-  --color-monad-surface: #1A1230;
-  --color-monad-border: #2D2248;
+  --color-monad-bg: #0B0814;
+  --color-monad-surface: #13102A;
+  --color-monad-border: #251E40;
   --color-monad-text: #E8E4F0;
   --color-monad-muted: #9B8FBF;
   --color-monad-danger: #ef4444;
   --color-monad-success: #22c55e;
   --color-monad-warning: #f59e0b;
-  --color-monad-surface-glass: rgba(26, 18, 48, 0.6);
+  --color-monad-surface-glass: rgba(19, 16, 42, 0.6);
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: 'Roboto Mono', 'JetBrains Mono', 'Fira Code', monospace;
 }
@@ -66,7 +66,7 @@
 
 /* Skeleton loading */
 .skeleton {
-  background: linear-gradient(90deg, var(--color-monad-surface) 25%, var(--color-monad-border) 50%, var(--color-monad-surface) 75%);
+  background: linear-gradient(90deg, var(--color-monad-surface) 25%, var(--color-monad-border) 37%, var(--color-monad-surface) 63%);
   background-size: 200% 100%;
   animation: skeleton-pulse 1.5s ease-in-out infinite;
   border-radius: 0.5rem;

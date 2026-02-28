@@ -16,6 +16,7 @@ import type { Page } from '../store/useAppStore.js';
 import { useAppStore } from '../store/useAppStore.js';
 import { WalletButton } from './WalletButton.js';
 import { HamburgerNav } from './HamburgerNav.js';
+import { ShadowLogo } from './ShadowLogo.js';
 
 const NAV_ITEMS: { page: Page; label: string; icon: React.ElementType }[] = [
   { page: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -50,9 +51,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         data-testid="sidebar"
       >
         <div className={`flex items-center h-16 border-b border-monad-border px-4 ${sidebarCollapsed ? 'justify-center' : 'gap-3'}`}>
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-monad-purple to-monad-cyan flex items-center justify-center text-white font-bold text-sm shrink-0">
-            S
-          </div>
+          <ShadowLogo size={32} className="shrink-0" />
           {!sidebarCollapsed && (
             <span className="text-lg font-bold text-gradient whitespace-nowrap">ShadowLend</span>
           )}
@@ -116,9 +115,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         {/* Sticky top bar */}
         <header className="sticky top-0 z-30 flex items-center justify-between h-16 px-4 sm:px-6 border-b border-monad-border bg-monad-bg/80 backdrop-blur-xl" data-testid="app-header">
           <div className="lg:hidden">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-monad-purple to-monad-cyan flex items-center justify-center text-white font-bold text-sm">
-              S
-            </div>
+            <ShadowLogo size={32} />
           </div>
           <div className="hidden lg:block text-sm text-monad-muted">
             {NAV_ITEMS.find((n) => n.page === currentPage)?.label ?? 'Dashboard'}

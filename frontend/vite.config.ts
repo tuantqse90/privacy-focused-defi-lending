@@ -33,8 +33,8 @@ export default defineConfig({
         name: 'ShadowLend',
         short_name: 'ShadowLend',
         description: 'Privacy-preserving DeFi lending on Monad',
-        theme_color: '#6E54FF',
-        background_color: '#0E091C',
+        theme_color: '#7C3AFF',
+        background_color: '#0B0814',
         display: 'standalone',
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
