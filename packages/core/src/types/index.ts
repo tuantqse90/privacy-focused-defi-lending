@@ -5,6 +5,7 @@ export type {
   BorrowParams,
   RepayParams,
   WithdrawParams,
+  LiquidateParams,
   OperationResult,
 } from './operations.js';
 export type {

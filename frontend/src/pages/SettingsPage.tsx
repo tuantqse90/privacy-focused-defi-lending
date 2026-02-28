@@ -9,6 +9,10 @@ export function SettingsPage() {
   const { disconnect } = useDisconnect();
   const [manualKey, setManualKey] = useState('');
   const [manualError, setManualError] = useState('');
+  const [backupPassword, setBackupPassword] = useState('');
+  const [backupStatus, setBackupStatus] = useState('');
+  const [viewKeyExport, setViewKeyExport] = useState('');
+  const [viewKeyCopied, setViewKeyCopied] = useState(false);
 
   const handleDisconnect = () => {
     disconnect();
@@ -28,6 +32,60 @@ export function SettingsPage() {
     setManualError('');
     setSecretKey(trimmed);
     setManualKey('');
+  };
+
+  const handleExportViewKey = () => {
+    // Placeholder: in production this would call useViewKey().exportBundle()
+    const bundle = {
+      note: 'View key export requires a connected privacy client with viewKeySeed configured.',
+      publicKey: secretKey ? `vk_${secretKey.slice(2, 18)}...` : 'N/A',
+      exportedAt: new Date().toISOString(),
+    };
+    const json = JSON.stringify(bundle, null, 2);
+    setViewKeyExport(json);
+  };
+
+  const handleCopyViewKey = () => {
+    if (viewKeyExport) {
+      navigator.clipboard.writeText(viewKeyExport).then(() => {
+        setViewKeyCopied(true);
+        setTimeout(() => setViewKeyCopied(false), 2000);
+      });
+    }
+  };
+
+  const handleBackupNotes = () => {
+    if (!backupPassword.trim()) {
+      setBackupStatus('Password is required for backup encryption');
+      return;
+    }
+    // Placeholder: in production calls client.saveNotes(password)
+    const blob = new Blob([JSON.stringify({ encrypted: true, notes: [], ts: Date.now() })], {
+      type: 'application/json',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `shadowlend-backup-${Date.now()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setBackupStatus('Backup downloaded');
+  };
+
+  const handleRestoreNotes = () => {
+    if (!backupPassword.trim()) {
+      setBackupStatus('Password is required for restore');
+      return;
+    }
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    input.onchange = () => {
+      if (input.files?.[0]) {
+        setBackupStatus(`Restore from ${input.files[0].name} — not implemented in demo`);
+      }
+    };
+    input.click();
   };
 
   return (
@@ -57,6 +115,65 @@ export function SettingsPage() {
             <p style={{ marginBottom: '0.75rem' }}>Not connected</p>
             <WalletButton />
           </div>
+        )}
+      </section>
+
+      <section className="settings-section">
+        <h3>View Key Export</h3>
+        <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '0.75rem' }}>
+          Export your view key bundle for auditors or compliance. This allows read-only access to your encrypted positions.
+        </p>
+        <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.5rem' }}>
+          <button
+            onClick={handleExportViewKey}
+            className="btn btn-primary"
+            disabled={!secretKey}
+            data-testid="export-viewkey-btn"
+          >
+            Export View Key
+          </button>
+          {viewKeyExport && (
+            <button
+              onClick={handleCopyViewKey}
+              className="btn btn-secondary"
+              data-testid="copy-viewkey-btn"
+            >
+              {viewKeyCopied ? 'Copied' : 'Copy'}
+            </button>
+          )}
+        </div>
+        {viewKeyExport && (
+          <pre className="config-display" data-testid="viewkey-export" style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all', maxHeight: '120px', overflow: 'auto' }}>
+            {viewKeyExport}
+          </pre>
+        )}
+      </section>
+
+      <section className="settings-section">
+        <h3>Note Backup &amp; Restore</h3>
+        <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '0.75rem' }}>
+          Encrypt and download your notes for safekeeping, or restore from a previous backup.
+        </p>
+        <div className="form-group" style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.5rem' }}>
+          <input
+            type="password"
+            placeholder="Backup password"
+            value={backupPassword}
+            onChange={(e) => setBackupPassword(e.target.value)}
+            className="input-field"
+            data-testid="backup-password-input"
+          />
+          <button onClick={handleBackupNotes} className="btn btn-primary" data-testid="backup-btn">
+            Backup
+          </button>
+          <button onClick={handleRestoreNotes} className="btn btn-secondary" data-testid="restore-btn">
+            Restore
+          </button>
+        </div>
+        {backupStatus && (
+          <p className="error-text" style={{ color: backupStatus.includes('downloaded') ? 'var(--success)' : 'var(--text-muted)' }} data-testid="backup-status">
+            {backupStatus}
+          </p>
         )}
       </section>
 

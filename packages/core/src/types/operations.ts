@@ -64,6 +64,34 @@ export interface WithdrawParams {
   onProofProgress?: ProgressCallback;
 }
 
+/** Parameters for a liquidation operation. */
+export interface LiquidateParams {
+  /** Note to liquidate (must be unhealthy). */
+  note: Note;
+  /** Amount of collateral to seize. */
+  liquidationAmount: bigint;
+  /** Amount of debt to cover. */
+  debtToCover: bigint;
+  /** Address of the liquidator. */
+  liquidatorAddress: `0x${string}`;
+  /** Collateral asset price (oracle). */
+  priceCollateral: bigint;
+  /** Debt asset price (oracle). */
+  priceDebt: bigint;
+  /** Liquidation threshold in basis points. */
+  liquidationThreshold: bigint;
+  /** Liquidation bonus in basis points. */
+  bonus: bigint;
+  /** Close factor in basis points. */
+  closeFactor: bigint;
+  /** User's secret key. */
+  secretKey: `0x${string}`;
+  /** Maximum relayer fee in wei. */
+  maxRelayerFee: bigint;
+  /** Callback for proof generation progress updates. */
+  onProofProgress?: ProgressCallback;
+}
+
 /** Result of any privacy operation. */
 export interface OperationResult {
   /** Transaction hash (or Celery task ID if relayed). */

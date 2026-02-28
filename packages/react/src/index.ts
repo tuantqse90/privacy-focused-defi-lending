@@ -18,3 +18,5 @@ export { useAnonymitySet } from './hooks/useAnonymitySet.js';
 export type { AnonymityStrength, UseAnonymitySetResult } from './hooks/useAnonymitySet.js';
 export { useProofProgress } from './hooks/useProofProgress.js';
 export type { UseProofProgressResult } from './hooks/useProofProgress.js';
+export { useViewKey } from './hooks/useViewKey.js';
+export type { UseViewKeyResult } from './hooks/useViewKey.js';

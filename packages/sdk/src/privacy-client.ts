@@ -12,6 +12,7 @@ import type {
   BorrowParams,
   RepayParams,
   WithdrawParams,
+  LiquidateParams,
   OperationResult,
   FeeEstimate,
   MerklePath,
@@ -31,6 +32,7 @@ import {
   ACTION_BORROW,
   ACTION_REPAY,
   ACTION_WITHDRAW,
+  ACTION_LIQUIDATE,
   ECIESEncryptor,
   bytesToHex,
   hexToBytes,
@@ -567,6 +569,120 @@ export class PrivacyClient {
         asset: params.note.asset,
         amount: (params.note.amount - params.withdrawAmount).toString(),
         debt: params.note.debt.toString(),
+        debtAsset: params.note.debtAsset,
+        protocol: params.note.protocol,
+        nonce: newNonce.toString(),
+      };
+      viewKeyEncryptedData = this._viewKeyManager.encryptForViewKey(
+        newNote.commitment,
+        viewMetadata,
+      );
+    }
+
+    let encryptedDataHash: `0x${string}` | undefined;
+    if (encryptedData && newNote && this.config.encryptedDataMode === 'offchain') {
+      encryptedDataHash = this.computeDataHash(encryptedData);
+      await this.submitEncryptedDataToIndexer(newNote.commitment, encryptedData);
+    }
+
+    return {
+      txHash,
+      proof: proofResult.proof,
+      publicInputs: proofResult.publicInputs,
+      newNote,
+      nullifiedCommitment: params.note.commitment,
+      encryptedData,
+      encryptedDataHash,
+      viewKeyEncryptedData,
+    };
+  }
+
+  /**
+   * Liquidate an unhealthy position via relayer.
+   */
+  async liquidate(params: LiquidateParams): Promise<OperationResult> {
+    this.ensureConnected();
+
+    const merklePath = await this.getMerklePath(params.note.leafIndex!);
+    const newNonce = BigInt(Math.floor(Math.random() * Number.MAX_SAFE_INTEGER));
+
+    const liquidateInput = {
+      secretKey: params.secretKey,
+      note: {
+        owner: params.note.owner,
+        asset: params.note.asset,
+        amount: params.note.amount,
+        debt: params.note.debt,
+        debtAsset: params.note.debtAsset,
+        protocol: params.note.protocol,
+        nonce: params.note.nonce,
+      },
+      newNonce,
+      actionNonce: ACTION_LIQUIDATE,
+      merklePath,
+      leafIndex: params.note.leafIndex!,
+      liquidationAmount: params.liquidationAmount,
+      debtToCover: params.debtToCover,
+      liquidatorAddress: params.liquidatorAddress,
+      priceCollateral: params.priceCollateral,
+      priceDebt: params.priceDebt,
+      liquidationThreshold: params.liquidationThreshold,
+      bonus: params.bonus,
+      closeFactor: params.closeFactor,
+    };
+    const proofResult = this.workerProofGenerator
+      ? await this.workerProofGenerator.generateLiquidateProof(liquidateInput, params.onProofProgress)
+      : await this.proofGenerator.generateLiquidateProof(liquidateInput);
+
+    let txHash: `0x${string}` = '0x' as `0x${string}`;
+    if (this.relayerClient) {
+      const response = await this.relayerClient.relay(
+        OperationType.Liquidate,
+        proofResult.proof,
+        proofResult.publicInputs,
+        params.maxRelayerFee,
+      );
+      txHash = response.txHash as `0x${string}`;
+    }
+
+    this.noteManager.spendNote(params.note.commitment);
+    const remainingAmount = params.note.amount - params.liquidationAmount;
+    const remainingDebt = params.note.debt - params.debtToCover;
+    let newNote: Note | undefined;
+    if (remainingAmount > 0n) {
+      newNote = this.noteManager.createNote({
+        secretKey: params.secretKey,
+        asset: params.note.asset,
+        amount: remainingAmount,
+        debt: remainingDebt > 0n ? remainingDebt : 0n,
+        debtAsset: params.note.debtAsset,
+        protocol: params.note.protocol,
+        nonce: newNonce,
+      });
+    }
+
+    let encryptedData: `0x${string}` | undefined;
+    if (this._encryptor && newNote) {
+      const metadata: PositionMetadata = {
+        owner: newNote.owner,
+        asset: params.note.asset,
+        amount: remainingAmount.toString(),
+        debt: (remainingDebt > 0n ? remainingDebt : 0n).toString(),
+        debtAsset: params.note.debtAsset,
+        protocol: params.note.protocol,
+        nonce: newNonce.toString(),
+      };
+      const encrypted = await this._encryptor.encryptPosition(metadata);
+      encryptedData = bytesToHex(encrypted) as `0x${string}`;
+    }
+
+    let viewKeyEncryptedData: `0x${string}` | undefined;
+    if (this._viewKeyManager && newNote) {
+      const viewMetadata: PositionMetadata = {
+        owner: newNote.owner,
+        asset: params.note.asset,
+        amount: remainingAmount.toString(),
+        debt: (remainingDebt > 0n ? remainingDebt : 0n).toString(),
         debtAsset: params.note.debtAsset,
         protocol: params.note.protocol,
         nonce: newNonce.toString(),

@@ -42,6 +42,15 @@ vi.mock('@privacy-defi/sdk', () => ({
         nullifiedCommitment: '0x0',
       };
     }
+    async liquidate() {
+      return {
+        txHash: '0x' as `0x${string}`,
+        proof: '0xdeadbeef' as `0x${string}`,
+        publicInputs: ['0x' + '00'.repeat(32)] as `0x${string}`[],
+        nullifiedCommitment: '0x0',
+      };
+    }
+    get viewKeyManager() { return null; }
   },
   MerkleTreeClient: class {
     async getLeafCount() { return 0; }

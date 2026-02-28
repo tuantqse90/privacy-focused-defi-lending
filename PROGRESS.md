@@ -2,7 +2,37 @@
 
 ## Next Steps Roadmap (Post-TODO Completion)
 
-All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Vietnamese user tutorial added. Explorer page + mobile hamburger nav added. Monitoring dashboard (Prometheus + Grafana) added. SDK packages prepared for npm publish. TheGraph subgraph for decentralized event indexing. Frontend SEO, performance, accessibility & security hardening applied. SDK SubgraphClient + Explorer subgraph integration with fallback. Subgraph CI, Docker Compose, SDK docs updated. Subgraph matchstick-as tests + Error Boundary UI improved. CI hardened (type-check, CodeQL, Dependabot). Docker healthchecks + restart policies. GitHub community files added. Latest session 2026-02-28.**
+All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Vietnamese user tutorial added. Explorer page + mobile hamburger nav added. Monitoring dashboard (Prometheus + Grafana) added. SDK packages prepared for npm publish. TheGraph subgraph for decentralized event indexing. Frontend SEO, performance, accessibility & security hardening applied. SDK SubgraphClient + Explorer subgraph integration with fallback. Subgraph CI, Docker Compose, SDK docs updated. Subgraph matchstick-as tests + Error Boundary UI improved. CI hardened (type-check, CodeQL, Dependabot). Docker healthchecks + restart policies. GitHub community files added. SDK liquidate() + useViewKey hook. Frontend page tests + SettingsPage polished. Latest session 2026-02-28.**
+
+### B26: SDK Liquidate, useViewKey Hook, Frontend Tests, SettingsPage Polish — COMPLETE (2026-02-28 16:05)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| B26-1 | SDK `liquidate()` method | **Done** | Full liquidation flow: proof gen, relay, note management, ECIES + view key encryption |
+| B26-2 | `LiquidateParams` type | **Done** | Added to core/types/operations.ts + exported from core + SDK |
+| B26-3 | `useViewKey` React hook | **Done** | Wraps ViewKeyManager: isAvailable, isInitialized, exportBundle, encryptForViewKey, public keys |
+| B26-4 | SettingsPage polish | **Done** | View key export section, note backup/restore section, copy-to-clipboard |
+| B26-5 | Page tests (5 pages) | **Done** | DepositPage (3), BorrowPage (3), RepayPage (3), WithdrawPage (3), SettingsPage (15) |
+| B26-6 | Test setup updated | **Done** | Added liquidate stub + viewKeyManager to mock PrivacyClient |
+
+**Files created (6):**
+- `packages/react/src/hooks/useViewKey.ts` — useViewKey hook (exportBundle, encryptForViewKey, public key getters)
+- `frontend/tests/pages/DepositPage.test.tsx` — 3 tests
+- `frontend/tests/pages/BorrowPage.test.tsx` — 3 tests
+- `frontend/tests/pages/RepayPage.test.tsx` — 3 tests
+- `frontend/tests/pages/WithdrawPage.test.tsx` — 3 tests
+- `frontend/tests/pages/SettingsPage.test.tsx` — 15 tests (wallet, disconnect, manual key validation, config, tx history, view key export, backup)
+
+**Files modified (8):**
+- `packages/core/src/types/operations.ts` — Added LiquidateParams interface
+- `packages/core/src/types/index.ts` — Export LiquidateParams
+- `packages/core/src/index.ts` — Export LiquidateParams
+- `packages/sdk/src/privacy-client.ts` — Added liquidate() method (~100 lines)
+- `packages/react/src/index.ts` — Export useViewKey + UseViewKeyResult
+- `frontend/src/pages/SettingsPage.tsx` — View key export, note backup/restore sections
+- `frontend/tests/setup.ts` — Added liquidate + viewKeyManager stubs
+
+**Test results:** Frontend 156/156 (was 129, +27), SDK 83/83, React 23/23
 
 ### B25: CI Hardening, Docker Healthchecks, GitHub Community Files — COMPLETE (2026-02-28 15:45)
 

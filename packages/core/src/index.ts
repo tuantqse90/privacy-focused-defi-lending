@@ -7,6 +7,7 @@ export type {
   BorrowParams,
   RepayParams,
   WithdrawParams,
+  LiquidateParams,
   OperationResult,
   PrivacyClientConfig,
   RelayerConfig,
