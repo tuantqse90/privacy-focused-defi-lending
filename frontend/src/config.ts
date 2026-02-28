@@ -3,6 +3,7 @@ import type { PrivacyClientConfig } from '@privacy-defi/sdk';
 export interface AppConfig {
   privacyClient: PrivacyClientConfig;
   indexerUrl: string;
+  subgraphUrl: string;
 }
 
 function getEnv(key: string, fallback: string): string {
@@ -29,6 +30,7 @@ export function getConfig(): AppConfig {
   );
   const relayerUrl = getEnv('VITE_RELAYER_URL', 'http://localhost:3001');
   const indexerUrl = getEnv('VITE_INDEXER_URL', 'http://localhost:4000/graphql');
+  const subgraphUrl = getEnv('VITE_SUBGRAPH_URL', '');
 
   return {
     privacyClient: {
@@ -39,6 +41,7 @@ export function getConfig(): AppConfig {
       indexerUrl,
     },
     indexerUrl,
+    subgraphUrl,
   };
 }
 

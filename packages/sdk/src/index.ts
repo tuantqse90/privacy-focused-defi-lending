@@ -10,4 +10,6 @@ export { MerkleTreeClient } from './merkle-tree-client.js';
 export type { MerkleTreeInfo, NoteEvent } from './merkle-tree-client.js';
 export { VaultClient, PositionManagerClient } from './contracts/index.js';
 export { PRIVACY_VAULT_ABI, PRIVACY_VAULT_DEPOSIT_WITH_ENCRYPTED_ABI, POSITION_MANAGER_ABI, RELAYER_ABI, ERC20_ABI } from './contracts/index.js';
+export { SubgraphClient } from './subgraph-client.js';
+export type { ProtocolEvent as SubgraphProtocolEvent, ProtocolStats as SubgraphProtocolStats, MerkleLeafEntry, NullifierEntry, EncryptedNoteEntry, SubgraphClientOptions } from './subgraph-client.js';
 export { monad, monadMainnet } from './chains.js';

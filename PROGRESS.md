@@ -2,7 +2,32 @@
 
 ## Next Steps Roadmap (Post-TODO Completion)
 
-All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Vietnamese user tutorial added. Explorer page + mobile hamburger nav added. Monitoring dashboard (Prometheus + Grafana) added. SDK packages prepared for npm publish. TheGraph subgraph for decentralized event indexing. Frontend SEO, performance, accessibility & security hardening applied. Latest session 2026-02-28.**
+All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Vietnamese user tutorial added. Explorer page + mobile hamburger nav added. Monitoring dashboard (Prometheus + Grafana) added. SDK packages prepared for npm publish. TheGraph subgraph for decentralized event indexing. Frontend SEO, performance, accessibility & security hardening applied. SDK SubgraphClient + Explorer subgraph integration with fallback. Latest session 2026-02-28.**
+
+### B22: SDK SubgraphClient + Explorer Integration — COMPLETE (2026-02-28 11:15)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| B22-1 | robots.txt + sitemap.xml | **Done** | SEO crawlability files in frontend/public |
+| B22-2 | Frontend test verification | **Done** | 126/126 tests pass after B20-B21 |
+| B22-3 | SDK SubgraphClient | **Done** | 8 query methods (getStats, getRecentEvents, getEventsByType, getMerkleLeaves, isNullified, getEncryptedNote, getNullifiers, raw query), timeout support |
+| B22-4 | SDK SubgraphClient tests | **Done** | 14 tests (stats, events, nullifiers, notes, leaves, errors, raw query) |
+| B22-5 | Explorer subgraph integration | **Done** | useExplorerData uses subgraph when VITE_SUBGRAPH_URL set, auto-fallback to Python indexer on failure |
+| B22-6 | Data source indicator | **Done** | Explorer shows "via subgraph" or "via indexer" in timestamp |
+
+**Files created (3):**
+- `frontend/public/robots.txt` — Allow all crawlers, sitemap reference
+- `frontend/public/sitemap.xml` — Single-page app sitemap
+- `packages/sdk/src/subgraph-client.ts` — SubgraphClient class (8 methods, timeout, error handling)
+- `packages/sdk/tests/subgraph-client.test.ts` — 14 unit tests
+
+**Files modified (4):**
+- `packages/sdk/src/index.ts` — Export SubgraphClient + types
+- `frontend/src/config.ts` — Added subgraphUrl config (VITE_SUBGRAPH_URL)
+- `frontend/src/hooks/useExplorerData.ts` — Dual-source: subgraph primary, indexer fallback
+- `frontend/src/pages/ExplorerPage.tsx` — Data source indicator in timestamp
+
+**Test results:** SDK 83/83 (was 69), Frontend 126/126
 
 ### B21: Frontend Performance, Accessibility & Security Hardening — COMPLETE (2026-02-28 11:00)
 

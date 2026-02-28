@@ -29,6 +29,7 @@ export function ExplorerPage() {
     isLoading,
     error,
     lastUpdated,
+    dataSource,
     refresh,
     lookupCommitment,
   } = useExplorerData();
@@ -77,7 +78,7 @@ export function ExplorerPage() {
         </button>
         {lastUpdated && (
           <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-            Updated {lastUpdated.toLocaleTimeString()}
+            Updated {lastUpdated.toLocaleTimeString()} via {dataSource}
           </span>
         )}
       </div>
