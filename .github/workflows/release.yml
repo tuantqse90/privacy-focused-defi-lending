@@ -49,7 +49,7 @@ jobs:
           cache: pnpm
 
       - name: Cache nargo
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~/.nargo
           key: nargo-${{ hashFiles('circuits/**/Nargo.toml') }}
