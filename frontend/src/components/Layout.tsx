@@ -24,6 +24,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="app-layout">
+      <a href="#main-content" className="skip-to-content">Skip to content</a>
       <header className="app-header">
         <h1 className="app-title">ShadowLend</h1>
         <nav className="app-nav desktop-nav">
@@ -43,7 +44,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <WalletButton compact />
         </div>
       </header>
-      <main className="app-main">{children}</main>
+      <main id="main-content" className="app-main">{children}</main>
       <footer className="app-footer">
         <span>ShadowLend</span>
         {' · '}

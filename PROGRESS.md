@@ -2,7 +2,26 @@
 
 ## Next Steps Roadmap (Post-TODO Completion)
 
-All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Vietnamese user tutorial added. Explorer page + mobile hamburger nav added. Monitoring dashboard (Prometheus + Grafana) added. SDK packages prepared for npm publish. TheGraph subgraph for decentralized event indexing. Frontend SEO & performance quick wins applied. Latest session 2026-02-28.**
+All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Vietnamese user tutorial added. Explorer page + mobile hamburger nav added. Monitoring dashboard (Prometheus + Grafana) added. SDK packages prepared for npm publish. TheGraph subgraph for decentralized event indexing. Frontend SEO, performance, accessibility & security hardening applied. Latest session 2026-02-28.**
+
+### B21: Frontend Performance, Accessibility & Security Hardening — COMPLETE (2026-02-28 11:00)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| B21-1 | Lazy-load RainbowKit providers | **Done** | Extracted Providers.tsx, React.lazy in main.tsx — 877K vendor-wallet no longer blocks first paint |
+| B21-2 | Web Vitals monitoring | **Done** | web-vitals v5 (CLS, LCP, INP, TTFB), dev console + configurable VITE_VITALS_ENDPOINT via sendBeacon |
+| B21-3 | Skip-to-content link | **Done** | Visually hidden, appears on Tab focus, links to #main-content |
+| B21-4 | Content-Security-Policy | **Done** | CSP header in serve.json: self scripts, inline styles for fonts, connect to Monad RPC + WalletConnect, object-src none |
+
+**Files created (2):**
+- `frontend/src/Providers.tsx` — Extracted WagmiProvider + RainbowKitProvider + QueryClientProvider + PrivacyProvider
+- `frontend/src/vitals.ts` — Web Vitals reporting (dev console + optional analytics endpoint)
+
+**Files modified (4):**
+- `frontend/src/main.tsx` — Lazy-loads Providers, imports vitals
+- `frontend/src/components/Layout.tsx` — Skip-to-content link + id="main-content" on main
+- `frontend/src/styles/index.css` — Skip-to-content CSS (hidden until focused)
+- `frontend/public/serve.json` — CSP header added
 
 ### B20: Frontend SEO & Performance Quick Wins — COMPLETE (2026-02-28 10:30)
 
