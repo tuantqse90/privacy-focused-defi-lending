@@ -3,6 +3,9 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { compression } from 'vite-plugin-compression2';
 import { VitePWA } from 'vite-plugin-pwa';
+import { visualizer } from 'rollup-plugin-visualizer';
+
+const analyze = process.env.ANALYZE === 'true';
 
 export default defineConfig({
   plugins: [
@@ -10,6 +13,9 @@ export default defineConfig({
     react(),
     compression({ algorithm: 'gzip' }),
     compression({ algorithm: 'brotliCompress' }),
+    ...(analyze
+      ? [visualizer({ filename: 'dist/stats.html', gzipSize: true, brotliSize: true, open: true })]
+      : []),
     VitePWA({
       registerType: 'autoUpdate',
       workbox: {

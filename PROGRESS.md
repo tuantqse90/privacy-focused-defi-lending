@@ -2,7 +2,24 @@
 
 ## Next Steps Roadmap (Post-TODO Completion)
 
-All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Vietnamese user tutorial added. Explorer page + mobile hamburger nav added. Monitoring dashboard (Prometheus + Grafana) added. SDK packages prepared for npm publish. TheGraph subgraph for decentralized event indexing. Latest session 2026-02-28.**
+All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Vietnamese user tutorial added. Explorer page + mobile hamburger nav added. Monitoring dashboard (Prometheus + Grafana) added. SDK packages prepared for npm publish. TheGraph subgraph for decentralized event indexing. Frontend SEO & performance quick wins applied. Latest session 2026-02-28.**
+
+### B20: Frontend SEO & Performance Quick Wins — COMPLETE (2026-02-28 10:30)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| B20-1 | Meta + OG + Twitter cards | **Done** | description, og:title/description/image, twitter:card, theme-color |
+| B20-2 | Preload directives | **Done** | dns-prefetch for fonts, modulepreload for entry point |
+| B20-3 | Bundle analyzer | **Done** | rollup-plugin-visualizer, gated by ANALYZE=true env var, `pnpm analyze` script |
+| B20-4 | Cache headers | **Done** | serve.json: 1yr immutable for hashed assets, 5min for index.html, security headers |
+
+**Files modified (3):**
+- `frontend/index.html` — Meta description, OG tags, Twitter card, theme-color, dns-prefetch, modulepreload
+- `frontend/vite.config.ts` — Conditional visualizer plugin (ANALYZE=true)
+- `frontend/package.json` — Added `analyze` script, rollup-plugin-visualizer devDep
+
+**Files created (1):**
+- `frontend/public/serve.json` — Cache-Control headers + security headers for `serve` static server
 
 ### B19: TheGraph Subgraph for ShadowLend — COMPLETE (2026-02-28 10:00)
 
