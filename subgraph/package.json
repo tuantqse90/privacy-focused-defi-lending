@@ -1,0 +1,21 @@
+{
+  "name": "shadowlend-subgraph",
+  "version": "0.1.0",
+  "description": "TheGraph subgraph for ShadowLend privacy-focused DeFi lending on Monad",
+  "license": "MIT",
+  "scripts": {
+    "codegen": "graph codegen",
+    "build": "graph build",
+    "deploy:local": "graph deploy --node http://localhost:8020/ shadowlend-subgraph",
+    "create:local": "graph create --node http://localhost:8020/ shadowlend-subgraph",
+    "remove:local": "graph remove --node http://localhost:8020/ shadowlend-subgraph",
+    "deploy:studio": "graph deploy shadowlend-subgraph --studio"
+  },
+  "dependencies": {
+    "@graphprotocol/graph-cli": "^0.93.2",
+    "@graphprotocol/graph-ts": "^0.35.1"
+  },
+  "devDependencies": {
+    "matchstick-as": "^0.6.0"
+  }
+}

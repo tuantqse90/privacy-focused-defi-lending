@@ -2,7 +2,45 @@
 
 ## Next Steps Roadmap (Post-TODO Completion)
 
-All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Vietnamese user tutorial added. Explorer page + mobile hamburger nav added. Monitoring dashboard (Prometheus + Grafana) added. SDK packages prepared for npm publish. Latest session 2026-02-27.**
+All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Vietnamese user tutorial added. Explorer page + mobile hamburger nav added. Monitoring dashboard (Prometheus + Grafana) added. SDK packages prepared for npm publish. TheGraph subgraph for decentralized event indexing. Latest session 2026-02-28.**
+
+### B19: TheGraph Subgraph for ShadowLend — COMPLETE (2026-02-28 10:00)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| B19-1 | Directory + package.json + tsconfig | **Done** | graph-cli 0.93+, graph-ts 0.35+, matchstick-as 0.6+ dev |
+| B19-2 | Event-only ABIs | **Done** | 4 ABIs extracted from Foundry artifacts (22 events total) |
+| B19-3 | schema.graphql | **Done** | 13 entity types, immutability annotations, ProtocolStats singleton |
+| B19-4 | subgraph.yaml manifest | **Done** | 4 data sources, 22 event handlers, Monad mainnet addresses |
+| B19-5 | networks.json | **Done** | monad + monad-testnet configs |
+| B19-6 | Mapping handlers | **Done** | 4 handler files (privacy-vault, position-manager, relayer, view-key-registry) + utils |
+| B19-7 | Deploy script | **Done** | --local / --studio modes, codegen + build + deploy |
+| B19-8 | Codegen + build verification | **Done** | Types generated, 4 WASM modules compiled successfully |
+
+**Files created (16):**
+- `subgraph/package.json` — graph-cli + graph-ts deps, build/deploy scripts
+- `subgraph/tsconfig.json` — AssemblyScript config extending graph-ts base
+- `subgraph/schema.graphql` — 13 entity types (ProtocolEvent, MerkleLeaf, MerkleRoot, Nullifier, EncryptedNote, ViewKeyRegistration, ViewKeyDelegation, DepositorRegistration, ProtocolAdapter, Denomination, AuthorizedRelayer, RelayOperation, ProtocolStats)
+- `subgraph/subgraph.yaml` — Manifest with 4 data sources, 22 event handlers
+- `subgraph/networks.json` — Contract addresses per network (monad, monad-testnet)
+- `subgraph/abis/PrivacyVault.json` — 13 events
+- `subgraph/abis/PositionManager.json` — 2 events
+- `subgraph/abis/Relayer.json` — 3 events
+- `subgraph/abis/ViewKeyRegistry.json` — 4 events
+- `subgraph/src/utils.ts` — ProtocolStats singleton helper, eventId helper
+- `subgraph/src/privacy-vault.ts` — 13 event handlers
+- `subgraph/src/position-manager.ts` — 2 event handlers
+- `subgraph/src/relayer.ts` — 3 event handlers
+- `subgraph/src/view-key-registry.ts` — 4 event handlers
+- `subgraph/scripts/deploy.sh` — Deploy to local Graph Node or Subgraph Studio
+
+**Contracts indexed (Monad mainnet, chain 143):**
+- PrivacyVault: `0xB8dE3f2Fc0495DDe19457f357dc498F64DfA9f02`
+- PositionManager: `0xD4acc1Ae2729b381fbE22247F17A6790a2f7BE8d`
+- Relayer: `0xf97C3be2C22C88aaaC5c2D348Ae2e3bA89EeE880`
+- ViewKeyRegistry: `0xa31227418f7f83a1e324ccAEb011899bE9bB6EA7`
+
+**Events: 22 handled, 12 skipped** (admin/informational only)
 
 ### B18: SDK npm Publish Preparation — COMPLETE (2026-02-27 23:30)
 

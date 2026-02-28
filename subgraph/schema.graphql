@@ -1,0 +1,186 @@
+"""
+Protocol operation event (Deposit, Borrow, Repay, Withdrawal, Liquidation).
+Immutable — one per on-chain event emission.
+"""
+type ProtocolEvent @entity(immutable: true) {
+  "txHash-logIndex"
+  id: ID!
+  txHash: Bytes!
+  logIndex: BigInt!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+
+  "Operation type: Deposit | Borrow | Repay | Withdrawal | Liquidation"
+  opType: String!
+
+  "Commitment (for Deposit) or nullifier (for Borrow/Repay/Withdrawal/Liquidation)"
+  commitment: Bytes
+  nullifier: Bytes
+  newCommitment: Bytes
+
+  asset: Bytes
+  protocolId: BigInt
+}
+
+"""
+Merkle tree leaf. Created on LeafInserted from PositionManager.
+"""
+type MerkleLeaf @entity(immutable: true) {
+  "commitment hash"
+  id: ID!
+  commitment: Bytes!
+  leafIndex: BigInt!
+  root: MerkleRoot
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+}
+
+"""
+Merkle root snapshot. Created on each LeafInserted.
+"""
+type MerkleRoot @entity(immutable: true) {
+  "root hash"
+  id: ID!
+  rootHash: Bytes!
+  leafIndex: BigInt!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+}
+
+"""
+Nullifier record. Created on NullifierMarked from PositionManager.
+"""
+type Nullifier @entity(immutable: true) {
+  "nullifier hash"
+  id: ID!
+  nullifierHash: Bytes!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  txHash: Bytes!
+}
+
+"""
+Encrypted note data. Mutable — EncryptedNoteData sets the blob,
+EncryptedNoteDataHash sets the hash (offchain mode).
+"""
+type EncryptedNote @entity {
+  "commitment hash"
+  id: ID!
+  commitment: Bytes!
+  encryptedData: Bytes
+  dataHash: Bytes
+  "full | hash-only"
+  storageMode: String!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+}
+
+"""
+View key registration by a depositor.
+"""
+type ViewKeyRegistration @entity {
+  "depositor-keyIndex"
+  id: ID!
+  depositor: Bytes!
+  viewKeyPublicKey: Bytes!
+  "FULL = 0, SCOPED = 1"
+  keyType: Int!
+  keyIndex: BigInt!
+  revoked: Boolean!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+}
+
+"""
+View key delegation to an auditor.
+"""
+type ViewKeyDelegation @entity(immutable: true) {
+  "depositor-delegationIndex"
+  id: ID!
+  depositor: Bytes!
+  auditor: Bytes!
+  viewKeyPublicKey: Bytes!
+  delegationIndex: BigInt!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+}
+
+"""
+Depositor registration linking commitment to depositor address.
+"""
+type DepositorRegistration @entity(immutable: true) {
+  "commitment hash"
+  id: ID!
+  commitment: Bytes!
+  depositor: Bytes!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+}
+
+"""
+Registered lending protocol adapter.
+"""
+type ProtocolAdapter @entity {
+  "protocolId as string"
+  id: ID!
+  protocolId: BigInt!
+  adapter: Bytes!
+  active: Boolean!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+}
+
+"""
+Allowed deposit denomination for an asset.
+"""
+type Denomination @entity {
+  "asset-amount"
+  id: ID!
+  asset: Bytes!
+  amount: BigInt!
+  allowed: Boolean!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+}
+
+"""
+Authorized relayer address.
+"""
+type AuthorizedRelayer @entity {
+  "relayer address"
+  id: ID!
+  relayer: Bytes!
+  active: Boolean!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+}
+
+"""
+Individual relay operation.
+"""
+type RelayOperation @entity(immutable: true) {
+  "txHash-logIndex"
+  id: ID!
+  relayer: Bytes!
+  opType: BigInt!
+  relayNonce: Bytes!
+  txHash: Bytes!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+}
+
+"""
+Global protocol statistics singleton (id = "global").
+"""
+type ProtocolStats @entity {
+  id: ID!
+  totalDeposits: BigInt!
+  totalBorrows: BigInt!
+  totalRepays: BigInt!
+  totalWithdrawals: BigInt!
+  totalLiquidations: BigInt!
+  totalLeaves: BigInt!
+  totalNullifiers: BigInt!
+  totalRelayOperations: BigInt!
+  encryptedDataMode: Int!
+}

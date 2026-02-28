@@ -1,0 +1,38 @@
+{
+  "monad": {
+    "PrivacyVault": {
+      "address": "0xB8dE3f2Fc0495DDe19457f357dc498F64DfA9f02",
+      "startBlock": 1
+    },
+    "PositionManager": {
+      "address": "0xD4acc1Ae2729b381fbE22247F17A6790a2f7BE8d",
+      "startBlock": 1
+    },
+    "Relayer": {
+      "address": "0xf97C3be2C22C88aaaC5c2D348Ae2e3bA89EeE880",
+      "startBlock": 1
+    },
+    "ViewKeyRegistry": {
+      "address": "0xa31227418f7f83a1e324ccAEb011899bE9bB6EA7",
+      "startBlock": 1
+    }
+  },
+  "monad-testnet": {
+    "PrivacyVault": {
+      "address": "0x0000000000000000000000000000000000000000",
+      "startBlock": 1
+    },
+    "PositionManager": {
+      "address": "0x0000000000000000000000000000000000000000",
+      "startBlock": 1
+    },
+    "Relayer": {
+      "address": "0x0000000000000000000000000000000000000000",
+      "startBlock": 1
+    },
+    "ViewKeyRegistry": {
+      "address": "0x0000000000000000000000000000000000000000",
+      "startBlock": 1
+    }
+  }
+}

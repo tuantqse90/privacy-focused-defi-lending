@@ -1,0 +1,136 @@
+specVersion: 1.0.0
+indexerHints:
+  prune: auto
+schema:
+  file: ./schema.graphql
+dataSources:
+  - kind: ethereum
+    name: PrivacyVault
+    network: monad
+    source:
+      address: "0xB8dE3f2Fc0495DDe19457f357dc498F64DfA9f02"
+      abi: PrivacyVault
+      startBlock: 1
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - ProtocolEvent
+        - EncryptedNote
+        - ProtocolAdapter
+        - Denomination
+        - ProtocolStats
+      abis:
+        - name: PrivacyVault
+          file: ./abis/PrivacyVault.json
+      eventHandlers:
+        - event: Deposit(indexed bytes32,indexed address,uint256)
+          handler: handleDeposit
+        - event: Borrow(indexed bytes32,indexed bytes32,uint256)
+          handler: handleBorrow
+        - event: Repay(indexed bytes32,indexed bytes32,uint256)
+          handler: handleRepay
+        - event: Withdrawal(indexed bytes32,indexed bytes32,uint256)
+          handler: handleWithdrawal
+        - event: Liquidation(indexed bytes32,indexed bytes32,uint256)
+          handler: handleLiquidation
+        - event: NoteCreated(indexed bytes32,uint256)
+          handler: handleNoteCreated
+        - event: NoteNullified(indexed bytes32)
+          handler: handleNoteNullified
+        - event: EncryptedNoteData(indexed bytes32,bytes)
+          handler: handleEncryptedNoteData
+        - event: EncryptedNoteDataHash(indexed bytes32,bytes32)
+          handler: handleEncryptedNoteDataHash
+        - event: AdapterRegistered(indexed uint256,address)
+          handler: handleAdapterRegistered
+        - event: AdapterRemoved(indexed uint256)
+          handler: handleAdapterRemoved
+        - event: DenominationUpdated(indexed address,indexed uint256,bool)
+          handler: handleDenominationUpdated
+        - event: EncryptedDataModeUpdated(uint8)
+          handler: handleEncryptedDataModeUpdated
+      file: ./src/privacy-vault.ts
+
+  - kind: ethereum
+    name: PositionManager
+    network: monad
+    source:
+      address: "0xD4acc1Ae2729b381fbE22247F17A6790a2f7BE8d"
+      abi: PositionManager
+      startBlock: 1
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - MerkleLeaf
+        - MerkleRoot
+        - Nullifier
+        - ProtocolStats
+      abis:
+        - name: PositionManager
+          file: ./abis/PositionManager.json
+      eventHandlers:
+        - event: LeafInserted(indexed bytes32,uint256,bytes32)
+          handler: handleLeafInserted
+        - event: NullifierMarked(indexed bytes32)
+          handler: handleNullifierMarked
+      file: ./src/position-manager.ts
+
+  - kind: ethereum
+    name: Relayer
+    network: monad
+    source:
+      address: "0xf97C3be2C22C88aaaC5c2D348Ae2e3bA89EeE880"
+      abi: Relayer
+      startBlock: 1
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - RelayOperation
+        - AuthorizedRelayer
+        - ProtocolStats
+      abis:
+        - name: Relayer
+          file: ./abis/Relayer.json
+      eventHandlers:
+        - event: Relayed(indexed address,indexed uint256,bytes32)
+          handler: handleRelayed
+        - event: RelayerAdded(indexed address)
+          handler: handleRelayerAdded
+        - event: RelayerRemoved(indexed address)
+          handler: handleRelayerRemoved
+      file: ./src/relayer.ts
+
+  - kind: ethereum
+    name: ViewKeyRegistry
+    network: monad
+    source:
+      address: "0xa31227418f7f83a1e324ccAEb011899bE9bB6EA7"
+      abi: ViewKeyRegistry
+      startBlock: 1
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - ViewKeyRegistration
+        - ViewKeyDelegation
+        - DepositorRegistration
+      abis:
+        - name: ViewKeyRegistry
+          file: ./abis/ViewKeyRegistry.json
+      eventHandlers:
+        - event: ViewKeyRegistered(indexed address,indexed bytes32,uint8,uint256)
+          handler: handleViewKeyRegistered
+        - event: ViewKeyRevoked(indexed address,indexed uint256)
+          handler: handleViewKeyRevoked
+        - event: ViewKeyDelegated(indexed address,indexed address,bytes32,uint256)
+          handler: handleViewKeyDelegated
+        - event: DepositorRegistered(indexed bytes32,indexed address)
+          handler: handleDepositorRegistered
+      file: ./src/view-key-registry.ts
