@@ -6,6 +6,7 @@ import {
   RotateCcw,
   ArrowUpFromLine,
   Search,
+  FileText,
   Settings,
   PanelLeftClose,
   PanelLeftOpen,
@@ -25,6 +26,7 @@ const NAV_ITEMS: { page: Page; label: string; icon: React.ElementType }[] = [
   { page: 'repay', label: 'Repay', icon: RotateCcw },
   { page: 'withdraw', label: 'Withdraw', icon: ArrowUpFromLine },
   { page: 'explorer', label: 'Explorer', icon: Search },
+  { page: 'docs', label: 'Docs', icon: FileText },
   { page: 'settings', label: 'Settings', icon: Settings },
 ];
 

@@ -25,6 +25,9 @@ const SettingsPage = React.lazy(() =>
 const ExplorerPage = React.lazy(() =>
   import('./pages/ExplorerPage.js').then((m) => ({ default: m.ExplorerPage })),
 );
+const DocsPage = React.lazy(() =>
+  import('./pages/DocsPage.js').then((m) => ({ default: m.DocsPage })),
+);
 
 function PageRouter() {
   const { currentPage } = useAppStore();
@@ -40,6 +43,8 @@ function PageRouter() {
       return <WithdrawPage />;
     case 'explorer':
       return <ExplorerPage />;
+    case 'docs':
+      return <DocsPage />;
     case 'settings':
       return <SettingsPage />;
     default:

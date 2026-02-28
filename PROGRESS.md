@@ -2,7 +2,7 @@
 
 ## Next Steps Roadmap (Post-TODO Completion)
 
-All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Vietnamese user tutorial added. Explorer page + mobile hamburger nav added. Monitoring dashboard (Prometheus + Grafana) added. SDK packages prepared for npm publish. TheGraph subgraph for decentralized event indexing. Frontend SEO, performance, accessibility & security hardening applied. SDK SubgraphClient + Explorer subgraph integration with fallback. Subgraph CI, Docker Compose, SDK docs updated. Subgraph matchstick-as tests + Error Boundary UI improved. CI hardened (type-check, CodeQL, Dependabot). Docker healthchecks + restart policies. GitHub community files added. SDK liquidate() + useViewKey hook. Frontend page tests + SettingsPage polished. English user tutorial. Hook tests. SDK docs updated. Tailwind UI overhaul: sidebar nav, glass-morphism cards, mobile bottom nav. Latest session 2026-02-28.**
+All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Vietnamese user tutorial added. Explorer page + mobile hamburger nav added. Monitoring dashboard (Prometheus + Grafana) added. SDK packages prepared for npm publish. TheGraph subgraph for decentralized event indexing. Frontend SEO, performance, accessibility & security hardening applied. SDK SubgraphClient + Explorer subgraph integration with fallback. Subgraph CI, Docker Compose, SDK docs updated. Subgraph matchstick-as tests + Error Boundary UI improved. CI hardened (type-check, CodeQL, Dependabot). Docker healthchecks + restart policies. GitHub community files added. SDK liquidate() + useViewKey hook. Frontend page tests + SettingsPage polished. English user tutorial. Hook tests. SDK docs updated. Tailwind UI overhaul: sidebar nav, glass-morphism cards, mobile bottom nav. Docs page: 8 markdown docs rendered in-app with card grid + styled viewer. Latest session 2026-03-01.**
 
 ### B28: Tailwind UI Overhaul — COMPLETE (2026-02-28 23:30)
 
@@ -34,6 +34,31 @@ All core TODOs complete. Project audit-ready. Real ZK verification integrated fo
 - Sidebar: lucide-react icons (LayoutDashboard, ArrowDownToLine, HandCoins, etc.)
 
 **Test counts:** Frontend 176/176 passing (unchanged count, 8 test files updated for data-* attributes)
+
+### B29: Docs Page — COMPLETE (2026-03-01 00:05)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| B29-1 | DocsPage component | **Done** | Card grid (8 docs), doc viewer with styled markdown, back navigation |
+| B29-2 | App + Layout integration | **Done** | Lazy import, `case 'docs'`, nav item with FileText icon (before Settings) |
+| B29-3 | Dependencies + types | **Done** | `react-markdown`, `remark-gfm`, `*.md?raw` module declaration |
+| B29-4 | Tests | **Done** | 5 tests: renders list, 8 cards, select doc, back nav, markdown headings |
+
+**New dependencies:** `react-markdown`, `remark-gfm`
+
+**Files created (2):**
+- `frontend/src/pages/DocsPage.tsx` — Doc card grid + markdown viewer with Tailwind prose styling
+- `frontend/tests/pages/DocsPage.test.tsx` — 5 tests
+
+**Files modified (4):**
+- `frontend/src/store/useAppStore.ts` — Added `'docs'` to `Page` type
+- `frontend/src/App.tsx` — Lazy import DocsPage, `case 'docs'`
+- `frontend/src/components/Layout.tsx` — FileText icon import, `{ page: 'docs', label: 'Docs', icon: FileText }` in NAV_ITEMS
+- `frontend/src/vite-env.d.ts` — `declare module '*.md?raw'`
+
+**Docs included (8):** Whitepaper, Technical Spec, SDK Reference, Tutorial (EN), Hướng dẫn (VI), Tokenomics, Threat Model, Compliance
+
+**Test counts:** Frontend 181/181 passing (was 176, +5 new DocsPage tests)
 
 ### B27: English Tutorial, Hook Tests, SDK Docs Update — COMPLETE (2026-02-28 16:25)
 
