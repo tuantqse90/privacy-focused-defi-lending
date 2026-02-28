@@ -2,7 +2,26 @@
 
 ## Next Steps Roadmap (Post-TODO Completion)
 
-All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Vietnamese user tutorial added. Explorer page + mobile hamburger nav added. Monitoring dashboard (Prometheus + Grafana) added. SDK packages prepared for npm publish. TheGraph subgraph for decentralized event indexing. Frontend SEO, performance, accessibility & security hardening applied. SDK SubgraphClient + Explorer subgraph integration with fallback. Subgraph CI, Docker Compose, SDK docs updated. Subgraph matchstick-as tests + Error Boundary UI improved. CI hardened (type-check, CodeQL, Dependabot). Docker healthchecks + restart policies. GitHub community files added. SDK liquidate() + useViewKey hook. Frontend page tests + SettingsPage polished. Latest session 2026-02-28.**
+All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Vietnamese user tutorial added. Explorer page + mobile hamburger nav added. Monitoring dashboard (Prometheus + Grafana) added. SDK packages prepared for npm publish. TheGraph subgraph for decentralized event indexing. Frontend SEO, performance, accessibility & security hardening applied. SDK SubgraphClient + Explorer subgraph integration with fallback. Subgraph CI, Docker Compose, SDK docs updated. Subgraph matchstick-as tests + Error Boundary UI improved. CI hardened (type-check, CodeQL, Dependabot). Docker healthchecks + restart policies. GitHub community files added. SDK liquidate() + useViewKey hook. Frontend page tests + SettingsPage polished. English user tutorial. Hook tests (usePrivacyKey, useTokenBalance, useExplorerData). SDK docs updated with liquidate + React hooks sections. Latest session 2026-02-28.**
+
+### B27: English Tutorial, Hook Tests, SDK Docs Update — COMPLETE (2026-02-28 16:25)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| B27-1 | English user tutorial | **Done** | `docs/TUTORIAL_EN.md` — full translation of TUTORIAL_VI.md (12 sections, FAQ, security tips) |
+| B27-2 | Hook tests | **Done** | usePrivacyKey (7 tests), useTokenBalance (6 tests), useExplorerData (7 tests) = 20 new tests |
+| B27-3 | SDK docs update | **Done** | Section 11 (Liquidation: params, usage, flow, errors) + Section 12 (React Hooks: useViewKey, usePrivacyKey, useTokenBalance, useExplorerData) |
+
+**Files created (4):**
+- `docs/TUTORIAL_EN.md` — English user tutorial (full translation from Vietnamese)
+- `frontend/tests/hooks/usePrivacyKey.test.tsx` — 7 tests (idle, auto-derive, error, disconnect, dedup, message format, manual)
+- `frontend/tests/hooks/useTokenBalance.test.tsx` — 6 tests (loading, balance, symbol, balanceOf, no token, no wallet)
+- `frontend/tests/hooks/useExplorerData.test.tsx` — 7 tests (loading, indexer fetch, fetch error, GraphQL error, refresh, lookup, lookup error)
+
+**Files modified (1):**
+- `docs/SDK_DOCS.md` — Added TOC entries + Section 11 (Liquidation) + Section 12 (React Hooks)
+
+**Test counts:** Frontend 176 (was 156, +20 hook tests)
 
 ### B26: SDK Liquidate, useViewKey Hook, Frontend Tests, SettingsPage Polish — COMPLETE (2026-02-28 16:05)
 

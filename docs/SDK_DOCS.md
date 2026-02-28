@@ -21,6 +21,8 @@
 8. [Migration & Versioning](#8-migration--versioning)
 9. [API Reference Summary](#9-api-reference-summary)
 10. [SubgraphClient](#10-subgraphclient)
+11. [Liquidation](#11-liquidation)
+12. [React Hooks](#12-react-hooks)
 
 ---
 
@@ -3347,6 +3349,229 @@ npm run deploy:local
 ```
 
 The local Graph Node indexes events from your local Anvil node (or set `GRAPH_ETHEREUM_RPC` for a remote RPC).
+
+---
+
+## 11. Liquidation
+
+### 11.1 Overview
+
+The `liquidate()` method on `PrivacyClient` allows authorized liquidators to liquidate unhealthy positions (health factor < 1.0) while preserving the privacy of the original depositor. The liquidator proves via ZK proof that the position is undercollateralized without revealing the actual amounts.
+
+### 11.2 LiquidateParams
+
+```typescript
+import type { LiquidateParams } from '@privacy-defi/core';
+
+interface LiquidateParams {
+  /** The note representing the undercollateralized position */
+  note: Note;
+  /** Amount of collateral to seize */
+  liquidationAmount: bigint;
+  /** Amount of debt to cover on behalf of the borrower */
+  debtToCover: bigint;
+  /** Address of the liquidator receiving seized collateral */
+  liquidatorAddress: `0x${string}`;
+  /** Oracle price of the collateral asset (18 decimals) */
+  priceCollateral: bigint;
+  /** Oracle price of the debt asset (18 decimals) */
+  priceDebt: bigint;
+  /** Liquidation threshold in BPS (e.g. 8000 = 80%) */
+  liquidationThreshold: bigint;
+  /** Liquidation bonus in BPS (e.g. 500 = 5%) */
+  bonus: bigint;
+  /** Close factor in BPS — max % of debt that can be liquidated at once */
+  closeFactor: bigint;
+  /** Liquidator's secret key for ZK proof generation */
+  secretKey: `0x${string}`;
+  /** Maximum relayer fee deducted from the note (wei) */
+  maxRelayerFee: bigint;
+  /** Optional progress callback for proof generation */
+  onProofProgress?: ProgressCallback;
+}
+```
+
+### 11.3 Usage
+
+```typescript
+const result = await client.liquidate({
+  note: unhealthyNote,
+  liquidationAmount: 500000000000000000n,  // 0.5 ETH collateral seized
+  debtToCover: 400000000n,                 // 400 USDC debt covered
+  liquidatorAddress: '0xLiquidator...',
+  priceCollateral: 2000000000000000000000n, // $2000 ETH
+  priceDebt: 1000000000000000000n,          // $1 USDC
+  liquidationThreshold: 8000n,
+  bonus: 500n,
+  closeFactor: 5000n,
+  secretKey: '0x...',
+  maxRelayerFee: 0n,
+  onProofProgress: (pct) => console.log(`Proof: ${pct}%`),
+});
+
+console.log(`Liquidation tx: ${result.txHash}`);
+console.log(`Nullified: ${result.nullifiedCommitment}`);
+```
+
+### 11.4 Flow
+
+1. **Proof generation** — The SDK generates a ZK proof that the position's health factor is below 1.0, the debt-to-cover amount respects the close factor, and the collateral seizure includes the correct bonus.
+2. **ECIES encryption** — If a liquidation key is configured, the new note data is encrypted with the ECIES public key.
+3. **View key encryption** — If view keys are initialized, encrypted data is also wrapped for the view key.
+4. **Relay or self-submit** — The proof + public inputs are relayed to the Relayer service (or self-submitted on-chain).
+5. **Note update** — The old note is nullified and a new note (with reduced collateral and debt) is created.
+
+### 11.5 Error Handling
+
+| Error | Cause |
+|-------|-------|
+| `HealthyPositionError` | Position health factor >= 1.0 (not liquidatable) |
+| `ExcessiveDebtError` | `debtToCover` exceeds close factor limit |
+| `InsufficientCollateralError` | Not enough collateral to cover seizure + bonus |
+| `ProofGenerationError` | ZK circuit compilation or proving failure |
+
+---
+
+## 12. React Hooks
+
+The `@privacy-defi/react` package provides React hooks for common privacy operations.
+
+### 12.1 useViewKey
+
+Wraps the SDK's `ViewKeyManager` for view key operations in React components.
+
+```typescript
+import { useViewKey } from '@privacy-defi/react';
+
+function ViewKeyPanel() {
+  const {
+    isAvailable,
+    isInitialized,
+    fullViewPublicKey,
+    incomingViewPublicKey,
+    exportBundle,
+    encryptForViewKey,
+    error,
+  } = useViewKey();
+
+  if (!isAvailable) return <p>Connect wallet first</p>;
+  if (!isInitialized) return <p>View keys not initialized</p>;
+
+  return (
+    <div>
+      <p>Full view key: {fullViewPublicKey}</p>
+      <p>Incoming view key: {incomingViewPublicKey}</p>
+      <button onClick={async () => {
+        const bundle = await exportBundle();
+        console.log('Exported:', JSON.stringify(bundle));
+      }}>
+        Export View Key Bundle
+      </button>
+    </div>
+  );
+}
+```
+
+#### Return Type
+
+```typescript
+interface UseViewKeyResult {
+  /** Whether the PrivacyClient is connected and has a ViewKeyManager */
+  isAvailable: boolean;
+  /** Whether view keys have been initialized (derived from secret key) */
+  isInitialized: boolean;
+  /** Hex-encoded full view public key (can see all note data) */
+  fullViewPublicKey: string | null;
+  /** Hex-encoded incoming view public key (can see incoming notes only) */
+  incomingViewPublicKey: string | null;
+  /** Export the full view key bundle for backup or sharing */
+  exportBundle: () => Promise<object | null>;
+  /** Encrypt data for a specific view key recipient */
+  encryptForViewKey: (data: Uint8Array) => Promise<Uint8Array | null>;
+  /** Error message if an operation failed */
+  error: string | null;
+}
+```
+
+### 12.2 usePrivacyKey
+
+Derives a deterministic privacy key from the user's wallet signature. Auto-triggers on wallet connection.
+
+```typescript
+import { usePrivacyKey } from '../hooks/usePrivacyKey';
+
+function App() {
+  const { status, error, deriveKey, isConnected } = usePrivacyKey();
+
+  if (status === 'signing') return <p>Sign the message in your wallet...</p>;
+  if (status === 'error') return <p>Error: {error}</p>;
+  if (status === 'derived') return <p>Privacy key ready!</p>;
+
+  return <button onClick={deriveKey}>Derive Key</button>;
+}
+```
+
+#### Behavior
+
+- **Auto-derive**: When the wallet connects, automatically requests a signature to derive the privacy key
+- **Deduplication**: Won't re-derive if the same wallet + chain ID combination was already derived
+- **Clear on disconnect**: Resets state when the wallet disconnects
+- **Message format**: `ShadowLend Privacy Key v1\nChain: {chainId}\nAddress: {address}`
+- **Key derivation**: `secretKey = keccak256(toHex(signature))`
+
+### 12.3 useTokenBalance
+
+Reads an ERC-20 token balance for the connected wallet using wagmi's `useReadContract`.
+
+```typescript
+import { useTokenBalance } from '../hooks/useTokenBalance';
+
+function BalanceDisplay() {
+  const { balance, isLoading, symbol } = useTokenBalance(WETH_ADDRESS, 'WETH');
+
+  if (isLoading) return <p>Loading...</p>;
+  return <p>{symbol}: {balance?.toString() ?? '0'}</p>;
+}
+```
+
+### 12.4 useExplorerData
+
+Fetches protocol statistics from the SubgraphClient (primary) with automatic fallback to the Python indexer. Auto-refreshes every 30 seconds.
+
+```typescript
+import { useExplorerData } from '../hooks/useExplorerData';
+
+function ExplorerPage() {
+  const {
+    merkleTree,
+    anonymity,
+    eventCounts,
+    recentEvents,
+    isLoading,
+    error,
+    lastUpdated,
+    dataSource,
+    refresh,
+    lookupCommitment,
+  } = useExplorerData();
+
+  return (
+    <div>
+      <p>Data source: {dataSource}</p>
+      <p>Leaves: {merkleTree?.leafCount}</p>
+      <p>Active notes: {anonymity.active}</p>
+      <button onClick={refresh}>Refresh</button>
+    </div>
+  );
+}
+```
+
+#### Features
+
+- **Dual-source**: Tries SubgraphClient first; falls back to Python indexer on failure
+- **Auto-refresh**: Polls every 30 seconds via `setInterval`
+- **Commitment lookup**: `lookupCommitment(hash)` searches both subgraph and indexer
+- **Data source indicator**: `dataSource` field shows which backend is active
 
 ---
 
