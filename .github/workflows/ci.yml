@@ -184,6 +184,32 @@ jobs:
         run: pnpm --filter @privacy-defi/frontend test
 
   # ───────────────────────────────────────────────────────────────────
+  # Subgraph Build Check
+  # ───────────────────────────────────────────────────────────────────
+  subgraph-build:
+    name: Subgraph Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install dependencies
+        working-directory: subgraph
+        run: npm install
+
+      - name: Run codegen
+        working-directory: subgraph
+        run: npx graph codegen
+
+      - name: Build subgraph
+        working-directory: subgraph
+        run: npx graph build
+
+  # ───────────────────────────────────────────────────────────────────
   # Circuit Tests (Noir ZK circuits)
   # ───────────────────────────────────────────────────────────────────
   circuit-tests:

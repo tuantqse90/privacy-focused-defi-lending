@@ -20,6 +20,7 @@
 7. [Error Handling](#7-error-handling)
 8. [Migration & Versioning](#8-migration--versioning)
 9. [API Reference Summary](#9-api-reference-summary)
+10. [SubgraphClient](#10-subgraphclient)
 
 ---
 
@@ -3204,6 +3205,148 @@ Quick-reference table of all public methods across all classes, grouped by class
 | `getLeafCount` | -- | `Promise<number>` | Get total leaf count |
 | `verifyRoot` | `root: string` | `Promise<boolean>` | Verify root against on-chain |
 | `sync` | -- | `Promise<void>` | Force re-sync from Indexer |
+
+---
+
+## 10. SubgraphClient
+
+### 10.1 Overview
+
+`SubgraphClient` queries TheGraph subgraph for decentralized, on-chain event indexing. It complements `MerkleTreeClient` (Python indexer), which is still needed for Merkle path computation and off-chain encrypted data submission.
+
+**When to use which:**
+| Need | Client |
+|------|--------|
+| Protocol stats, event history, nullifier checks | `SubgraphClient` (decentralized) |
+| Merkle proofs (`getPath`) | `MerkleTreeClient` (Python indexer) |
+| Off-chain encrypted data submission | `MerkleTreeClient` (Python indexer) |
+
+### 10.2 Constructor
+
+```typescript
+import { SubgraphClient } from '@privacy-defi/sdk';
+
+const client = new SubgraphClient(
+  'https://api.thegraph.com/subgraphs/name/shadowlend',
+  { timeout: 10_000 } // optional, default 10s
+);
+```
+
+### 10.3 Methods
+
+#### `getStats(): Promise<ProtocolStats>`
+
+Returns global protocol counters.
+
+```typescript
+const stats = await client.getStats();
+console.log(`Deposits: ${stats.totalDeposits}, Leaves: ${stats.totalLeaves}`);
+```
+
+**Returns:**
+```typescript
+interface ProtocolStats {
+  totalDeposits: string;
+  totalBorrows: string;
+  totalRepays: string;
+  totalWithdrawals: string;
+  totalLiquidations: string;
+  totalLeaves: string;
+  totalNullifiers: string;
+  totalRelayOperations: string;
+  encryptedDataMode: number;
+}
+```
+
+#### `getRecentEvents(first?, skip?): Promise<ProtocolEvent[]>`
+
+Returns recent protocol operations (Deposit, Borrow, Repay, Withdrawal, Liquidation), newest first.
+
+```typescript
+const events = await client.getRecentEvents(20);
+for (const e of events) {
+  console.log(`${e.opType} at block ${e.blockNumber}`);
+}
+```
+
+#### `getEventsByType(opType, first?): Promise<ProtocolEvent[]>`
+
+Filter events by operation type.
+
+```typescript
+const deposits = await client.getEventsByType('Deposit', 50);
+```
+
+#### `isNullified(nullifierHash): Promise<boolean>`
+
+Check if a nullifier has been spent.
+
+```typescript
+const spent = await client.isNullified('0xabc...');
+```
+
+#### `getEncryptedNote(commitment): Promise<EncryptedNoteEntry | null>`
+
+Look up encrypted note data by commitment hash.
+
+```typescript
+const note = await client.getEncryptedNote('0x123...');
+if (note) {
+  console.log(`Storage mode: ${note.storageMode}`);
+}
+```
+
+#### `getMerkleLeaves(first?, skip?): Promise<MerkleLeafEntry[]>`
+
+Get recent Merkle tree leaves.
+
+```typescript
+const leaves = await client.getMerkleLeaves(100);
+```
+
+#### `getNullifiers(first?): Promise<NullifierEntry[]>`
+
+Get recent nullifiers.
+
+```typescript
+const nullifiers = await client.getNullifiers(50);
+```
+
+#### `query<T>(query): Promise<T>`
+
+Execute a raw GraphQL query for custom data needs.
+
+```typescript
+const data = await client.query<{ protocolAdapters: Array<{ id: string; active: boolean }> }>(
+  `{ protocolAdapters { id active } }`
+);
+```
+
+### 10.4 Frontend Integration
+
+The Explorer page uses `SubgraphClient` as the primary data source with automatic fallback to the Python indexer:
+
+```typescript
+// Set VITE_SUBGRAPH_URL to enable subgraph as primary data source
+// If the subgraph is unavailable, Explorer falls back to the Python indexer
+VITE_SUBGRAPH_URL=https://api.thegraph.com/subgraphs/name/shadowlend
+```
+
+### 10.5 Local Development
+
+Run a local Graph Node for subgraph development:
+
+```bash
+# Start Graph Node + IPFS + PostgreSQL
+cd subgraph
+docker compose up -d
+
+# Create and deploy the subgraph
+npm run create:local
+npm run deploy:local
+```
+
+The local Graph Node indexes events from your local Anvil node (or set `GRAPH_ETHEREUM_RPC` for a remote RPC).
 
 ---
 

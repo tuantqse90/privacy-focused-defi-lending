@@ -2,7 +2,23 @@
 
 ## Next Steps Roadmap (Post-TODO Completion)
 
-All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Vietnamese user tutorial added. Explorer page + mobile hamburger nav added. Monitoring dashboard (Prometheus + Grafana) added. SDK packages prepared for npm publish. TheGraph subgraph for decentralized event indexing. Frontend SEO, performance, accessibility & security hardening applied. SDK SubgraphClient + Explorer subgraph integration with fallback. Latest session 2026-02-28.**
+All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Vietnamese user tutorial added. Explorer page + mobile hamburger nav added. Monitoring dashboard (Prometheus + Grafana) added. SDK packages prepared for npm publish. TheGraph subgraph for decentralized event indexing. Frontend SEO, performance, accessibility & security hardening applied. SDK SubgraphClient + Explorer subgraph integration with fallback. Subgraph CI, Docker Compose, SDK docs updated. Latest session 2026-02-28.**
+
+### B23: Subgraph CI, Docker Compose, SDK Docs — COMPLETE (2026-02-28 11:30)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| B23-1 | Subgraph CI job | **Done** | `subgraph-build` job in ci.yml: npm install, graph codegen, graph build |
+| B23-2 | Local Graph Node Docker Compose | **Done** | graph-node v0.35.1 + IPFS kubo v0.28.0 + PostgreSQL 16, port-remapped to avoid conflicts |
+| B23-3 | SDK_DOCS.md update | **Done** | Section 10: SubgraphClient API reference, 8 methods, frontend integration, local dev guide |
+
+**Files created (1):**
+- `subgraph/docker-compose.yml` — graph-node + ipfs + postgres for local subgraph development
+
+**Files modified (3):**
+- `.github/workflows/ci.yml` — Added `subgraph-build` job
+- `docs/SDK_DOCS.md` — Added Section 10 (SubgraphClient) with API reference and examples
+- `PROGRESS.md` — B23 entry
 
 ### B22: SDK SubgraphClient + Explorer Integration — COMPLETE (2026-02-28 11:15)
 

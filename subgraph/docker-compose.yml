@@ -1,0 +1,57 @@
+version: "3.8"
+
+services:
+  graph-node:
+    image: graphprotocol/graph-node:v0.35.1
+    ports:
+      - "8000:8000"   # GraphQL HTTP
+      - "8001:8001"   # GraphQL WS
+      - "8020:8020"   # Admin JSON-RPC
+      - "8030:8030"   # Index node status
+      - "8040:8040"   # Metrics
+    depends_on:
+      graph-postgres:
+        condition: service_healthy
+      ipfs:
+        condition: service_started
+    environment:
+      postgres_host: graph-postgres
+      postgres_port: 5432
+      postgres_user: graph-node
+      postgres_pass: graph-node
+      postgres_db: graph-node
+      ipfs: "ipfs:5001"
+      ethereum: "monad:${GRAPH_ETHEREUM_RPC:-http://host.docker.internal:8545}"
+      GRAPH_LOG: info
+      GRAPH_ETHEREUM_CLEANUP_BLOCKS: "true"
+    extra_hosts:
+      - "host.docker.internal:host.gateway"
+
+  ipfs:
+    image: ipfs/kubo:v0.28.0
+    ports:
+      - "5001:5001"   # API
+      - "5002:8080"   # Gateway (remapped to avoid conflicts)
+    volumes:
+      - ipfs_data:/data/ipfs
+
+  graph-postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: graph-node
+      POSTGRES_PASSWORD: graph-node
+      POSTGRES_DB: graph-node
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    ports:
+      - "5433:5432"   # Remapped to avoid conflicts with services/postgres
+    volumes:
+      - graph_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U graph-node"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  ipfs_data:
+  graph_pgdata:
