@@ -3,6 +3,7 @@ services:
     image: postgres:16
     ports:
       - "5432:5432"
+    restart: unless-stopped
     environment:
       POSTGRES_USER: privacy
       POSTGRES_PASSWORD: privacy
@@ -19,6 +20,7 @@ services:
     image: redis:7.2-alpine
     ports:
       - "6379:6379"
+    restart: unless-stopped
     volumes:
       - redis_data:/data
     healthcheck:
@@ -32,6 +34,12 @@ services:
     ports:
       - "8545:8545"
     entrypoint: ["anvil", "--host", "0.0.0.0", "--block-time", "1"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "cast bn --rpc-url http://localhost:8545 || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   indexer:
     build:
@@ -39,6 +47,7 @@ services:
       dockerfile: Dockerfile
     ports:
       - "8001:8001"
+    restart: unless-stopped
     environment:
       INDEXER_DATABASE_URL: "postgresql+asyncpg://privacy:privacy@postgres:5432/privacy_indexer"
       INDEXER_REDIS_URL: "redis://redis:6379/0"
@@ -53,7 +62,7 @@ services:
       redis:
         condition: service_healthy
       anvil:
-        condition: service_started
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
       interval: 10s
@@ -67,6 +76,7 @@ services:
       dockerfile: Dockerfile
     ports:
       - "8000:8000"
+    restart: unless-stopped
     environment:
       RELAYER_RPC_URL: "http://anvil:8545"
       RELAYER_CHAIN_ID: "31337"
@@ -84,7 +94,7 @@ services:
       redis:
         condition: service_healthy
       anvil:
-        condition: service_started
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
       interval: 10s
@@ -97,6 +107,7 @@ services:
       context: ./relayer
       dockerfile: Dockerfile
     command: ["celery", "-A", "src.tasks.celery_app", "worker", "--loglevel=info"]
+    restart: unless-stopped
     environment:
       RELAYER_RPC_URL: "http://anvil:8545"
       RELAYER_CHAIN_ID: "31337"
@@ -107,7 +118,13 @@ services:
       redis:
         condition: service_healthy
       anvil:
-        condition: service_started
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A src.tasks.celery_app inspect ping || exit 1"]
+      interval: 30s
+      timeout: 10s
+      start_period: 15s
+      retries: 3
 
   liquidation-bot:
     build:
@@ -115,6 +132,7 @@ services:
       dockerfile: Dockerfile
     ports:
       - "8002:8002"
+    restart: unless-stopped
     environment:
       LIQUIDATION_RPC_URL: "http://anvil:8545"
       LIQUIDATION_BOT_PRIVATE_KEY: ""
@@ -126,11 +144,11 @@ services:
       LIQUIDATION_ADAPTER_ADDRESSES: ""
     depends_on:
       anvil:
-        condition: service_started
+        condition: service_healthy
       relayer:
-        condition: service_started
+        condition: service_healthy
       indexer:
-        condition: service_started
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8002/health"]
       interval: 10s
@@ -142,6 +160,7 @@ services:
     image: prom/prometheus:v2.51.0
     ports:
       - "9090:9090"
+    restart: unless-stopped
     volumes:
       - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./monitoring/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
@@ -151,16 +170,17 @@ services:
       - "--storage.tsdb.retention.time=30d"
     depends_on:
       relayer:
-        condition: service_started
+        condition: service_healthy
       indexer:
-        condition: service_started
+        condition: service_healthy
       liquidation-bot:
-        condition: service_started
+        condition: service_healthy
 
   grafana:
     image: grafana/grafana:10.4.0
     ports:
       - "3000:3000"
+    restart: unless-stopped
     environment:
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: shadowlend

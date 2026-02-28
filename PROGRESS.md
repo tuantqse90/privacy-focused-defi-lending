@@ -2,7 +2,35 @@
 
 ## Next Steps Roadmap (Post-TODO Completion)
 
-All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Vietnamese user tutorial added. Explorer page + mobile hamburger nav added. Monitoring dashboard (Prometheus + Grafana) added. SDK packages prepared for npm publish. TheGraph subgraph for decentralized event indexing. Frontend SEO, performance, accessibility & security hardening applied. SDK SubgraphClient + Explorer subgraph integration with fallback. Subgraph CI, Docker Compose, SDK docs updated. Subgraph matchstick-as tests + Error Boundary UI improved. Latest session 2026-02-28.**
+All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Vietnamese user tutorial added. Explorer page + mobile hamburger nav added. Monitoring dashboard (Prometheus + Grafana) added. SDK packages prepared for npm publish. TheGraph subgraph for decentralized event indexing. Frontend SEO, performance, accessibility & security hardening applied. SDK SubgraphClient + Explorer subgraph integration with fallback. Subgraph CI, Docker Compose, SDK docs updated. Subgraph matchstick-as tests + Error Boundary UI improved. CI hardened (type-check, CodeQL, Dependabot). Docker healthchecks + restart policies. GitHub community files added. Latest session 2026-02-28.**
+
+### B25: CI Hardening, Docker Healthchecks, GitHub Community Files — COMPLETE (2026-02-28 15:45)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| B25-1 | TypeScript type-check in CI | **Done** | `tsc --noEmit` for core, sdk, react, frontend before tests run |
+| B25-2 | Dependabot config | **Done** | Weekly updates for GitHub Actions, npm (root + subgraph), pip (4 Python projects) |
+| B25-3 | CodeQL security scanning | **Done** | Weekly + PR/push analysis for JavaScript/TypeScript and Python |
+| B25-4 | Docker Compose healthchecks | **Done** | Anvil (`cast bn`), relayer-worker (`celery inspect ping`), all services restart: unless-stopped |
+| B25-5 | Docker depends_on upgrade | **Done** | All `service_started` → `service_healthy` for proper startup ordering |
+| B25-6 | SECURITY.md | **Done** | Responsible disclosure process, scope, timeline |
+| B25-7 | CONTRIBUTING.md | **Done** | Dev setup, testing, coding conventions, PR guidelines |
+| B25-8 | PR + issue templates | **Done** | PR template with checklist, bug report + feature request issue templates |
+| B25-9 | CHANGELOG.md | **Done** | v1.0.0 (mainnet) + unreleased (B19-B25) |
+
+**Files created (7):**
+- `.github/dependabot.yml` — Dependency update config for 7 ecosystems
+- `.github/workflows/codeql.yml` — CodeQL security analysis (JS/TS + Python)
+- `.github/PULL_REQUEST_TEMPLATE.md` — PR checklist template
+- `.github/ISSUE_TEMPLATE/bug_report.md` — Bug report template
+- `.github/ISSUE_TEMPLATE/feature_request.md` — Feature request template
+- `SECURITY.md` — Security policy and responsible disclosure
+- `CONTRIBUTING.md` — Contributor guide with setup and conventions
+- `CHANGELOG.md` — Project changelog
+
+**Files modified (2):**
+- `.github/workflows/ci.yml` — Added TypeScript type-check step before SDK tests
+- `services/docker-compose.yml` — Healthchecks + restart policies on all 8 services
 
 ### B24: Subgraph Tests + Error Boundary UI — COMPLETE (2026-02-28 15:30)
 

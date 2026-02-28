@@ -1,0 +1,55 @@
+version: 2
+updates:
+  # GitHub Actions
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencies", "ci"]
+
+  # pnpm (TypeScript SDK + Frontend)
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencies", "typescript"]
+    groups:
+      dev-dependencies:
+        dependency-type: "development"
+      production-dependencies:
+        dependency-type: "production"
+
+  # Subgraph
+  - package-ecosystem: "npm"
+    directory: "/subgraph"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencies", "subgraph"]
+
+  # Python — Indexer
+  - package-ecosystem: "pip"
+    directory: "/services/indexer"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencies", "python"]
+
+  # Python — Relayer
+  - package-ecosystem: "pip"
+    directory: "/services/relayer"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencies", "python"]
+
+  # Python — Liquidation Bot
+  - package-ecosystem: "pip"
+    directory: "/services/liquidation_bot"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencies", "python"]
+
+  # Python — E2E Tests
+  - package-ecosystem: "pip"
+    directory: "/tests"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencies", "python"]

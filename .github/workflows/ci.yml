@@ -170,6 +170,13 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Type check
+        run: |
+          pnpm --filter @privacy-defi/core exec tsc --noEmit
+          pnpm --filter @privacy-defi/sdk exec tsc --noEmit
+          pnpm --filter @privacy-defi/react exec tsc --noEmit
+          pnpm --filter @privacy-defi/frontend exec tsc --noEmit
+
       - name: Run SDK tests
         run: |
           pnpm --filter @privacy-defi/core test
