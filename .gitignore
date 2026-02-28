@@ -65,3 +65,8 @@ tests/performance/gas_results*.json
 
 # Generated API docs
 docs/api/
+
+# Subgraph
+subgraph/build/
+subgraph/generated/
+subgraph/package-lock.json
