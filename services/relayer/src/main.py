@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 import redis
 import structlog
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from prometheus_client import make_asgi_app
 
 from src.config import settings
@@ -102,6 +103,13 @@ app = FastAPI(
 )
 
 # Middleware (order: last added = outermost = runs first)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 app.add_middleware(LoggingMiddleware)
 app.add_middleware(MetricsMiddleware)
 app.add_middleware(
