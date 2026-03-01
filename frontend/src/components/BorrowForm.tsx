@@ -8,9 +8,9 @@ import { TxStatus } from './TxStatus.js';
 import { ProofProgressBar } from './ProofProgressBar.js';
 import { Spinner } from './Spinner.js';
 import { useOnChainBorrow } from '../hooks/useOnChainBorrow.js';
-
-const INPUT = 'w-full max-w-lg px-3 py-2 bg-monad-surface border border-monad-border rounded-lg text-monad-text font-mono text-sm focus:outline-none focus:border-monad-purple focus:ring-2 focus:ring-monad-purple/15';
-const BTN_PRIMARY = 'px-5 py-2 rounded-lg font-medium text-sm text-white bg-gradient-to-r from-monad-purple to-[#8B6FFF] hover:shadow-lg hover:shadow-monad-purple/35 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-all';
+import { TransactionStepper } from './TransactionStepper.js';
+import type { StepperStep } from './TransactionStepper.js';
+import { INPUT, BTN_PRIMARY } from '../styles/shared.js';
 
 export function BorrowForm() {
   const { secretKey, addTx } = useAppStore();
@@ -131,6 +131,16 @@ export function BorrowForm() {
       </div>
 
       <ProofProgressBar progress={proofProgress} estimatedTimeRemaining={estimatedTimeRemaining} />
+
+      {isLoading && (
+        <TransactionStepper
+          steps={[
+            { label: 'Generating ZK proof', status: step === 'generating-proof' ? 'active' : step === 'submitting' || step === 'confirming' || step === 'confirmed' ? 'completed' : 'pending' },
+            { label: 'Submitting transaction', status: step === 'submitting' ? 'active' : step === 'confirming' || step === 'confirmed' ? 'completed' : 'pending' },
+            { label: 'Confirming on-chain', status: step === 'confirming' ? 'active' : step === 'confirmed' ? 'completed' : 'pending' },
+          ] satisfies StepperStep[]}
+        />
+      )}
 
       <button
         type="submit"

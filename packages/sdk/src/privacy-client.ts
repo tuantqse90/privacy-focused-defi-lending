@@ -60,7 +60,10 @@ export class PrivacyClient {
   constructor(config: PrivacyClientConfig) {
     this.config = config;
     this.noteManager = new NoteManager(config.storage ?? new MemoryStorageAdapter());
-    this.proofGenerator = new ProofGenerator();
+    this.proofGenerator = new ProofGenerator({
+      mode: config.proofMode ?? 'mock',
+      circuitArtifactBaseUrl: config.circuitArtifactBaseUrl,
+    });
 
     if (config.useWorker) {
       this.workerProofGenerator = new WorkerProofGenerator({

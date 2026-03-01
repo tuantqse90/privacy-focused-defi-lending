@@ -9,6 +9,8 @@ describe('useAppStore', () => {
       currentPage: 'dashboard',
       txHistory: [],
       lastSyncedBlock: 0,
+      onboardingCompleted: {},
+      seenFeatures: {},
     });
   });
 
@@ -81,5 +83,26 @@ describe('useAppStore', () => {
 
     useAppStore.getState().toggleTheme();
     expect(useAppStore.getState().theme).toBe('dark');
+  });
+
+  it('marks onboarding complete for an address', () => {
+    expect(useAppStore.getState().onboardingCompleted).toEqual({});
+
+    useAppStore.getState().markOnboardingComplete('0xAbC123');
+    expect(useAppStore.getState().onboardingCompleted['0xabc123']).toBe(true);
+  });
+
+  it('marks feature as seen', () => {
+    expect(useAppStore.getState().seenFeatures).toEqual({});
+
+    useAppStore.getState().markFeatureSeen('denomination-selector');
+    expect(useAppStore.getState().seenFeatures['denomination-selector']).toBe(true);
+  });
+
+  it('preserves existing onboarding state when marking new', () => {
+    useAppStore.getState().markOnboardingComplete('0xaaa');
+    useAppStore.getState().markOnboardingComplete('0xbbb');
+    expect(useAppStore.getState().onboardingCompleted['0xaaa']).toBe(true);
+    expect(useAppStore.getState().onboardingCompleted['0xbbb']).toBe(true);
   });
 });

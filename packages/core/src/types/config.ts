@@ -34,6 +34,10 @@ export interface PrivacyClientConfig {
   proofWorkerUrl?: string | URL;
   /** Maximum number of concurrent proof generation workers (default: 1). */
   maxProofConcurrency?: number;
+  /** Proving mode: 'mock' returns zero-byte stubs (default), 'real' uses Noir WASM. */
+  proofMode?: 'mock' | 'real';
+  /** Base URL for circuit artifact JSON files (used in 'real' mode). Defaults to '/circuits'. */
+  circuitArtifactBaseUrl?: string;
 }
 
 /** Configuration for the relayer client. */

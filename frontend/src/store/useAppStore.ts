@@ -20,6 +20,10 @@ export interface AppState {
   lastSyncedBlock: number;
   theme: Theme;
   sidebarCollapsed: boolean;
+  /** Tracks which wallet addresses have completed onboarding. */
+  onboardingCompleted: Record<string, boolean>;
+  /** Tracks which feature highlights have been seen. */
+  seenFeatures: Record<string, boolean>;
   setSecretKey: (key: string) => void;
   clearSecretKey: () => void;
   setWalletAddress: (address: string) => void;
@@ -30,6 +34,8 @@ export interface AppState {
   addTx: (entry: TxHistoryEntry) => void;
   updateTxStatus: (txHash: string, status: TxHistoryEntry['status']) => void;
   setLastSyncedBlock: (block: number) => void;
+  markOnboardingComplete: (address: string) => void;
+  markFeatureSeen: (featureId: string) => void;
 }
 
 export const useAppStore = create<AppState>()(
@@ -42,6 +48,8 @@ export const useAppStore = create<AppState>()(
       lastSyncedBlock: 0,
       theme: 'dark',
       sidebarCollapsed: false,
+      onboardingCompleted: {},
+      seenFeatures: {},
 
       setSecretKey: (key: string) => set({ secretKey: key }),
       clearSecretKey: () => set({ secretKey: '' }),
@@ -66,6 +74,16 @@ export const useAppStore = create<AppState>()(
         })),
 
       setLastSyncedBlock: (block: number) => set({ lastSyncedBlock: block }),
+
+      markOnboardingComplete: (address: string) =>
+        set((state) => ({
+          onboardingCompleted: { ...state.onboardingCompleted, [address.toLowerCase()]: true },
+        })),
+
+      markFeatureSeen: (featureId: string) =>
+        set((state) => ({
+          seenFeatures: { ...state.seenFeatures, [featureId]: true },
+        })),
     }),
     {
       name: 'privacy-defi-app',
@@ -73,6 +91,8 @@ export const useAppStore = create<AppState>()(
         txHistory: state.txHistory,
         lastSyncedBlock: state.lastSyncedBlock,
         theme: state.theme,
+        onboardingCompleted: state.onboardingCompleted,
+        seenFeatures: state.seenFeatures,
       }),
     },
   ),

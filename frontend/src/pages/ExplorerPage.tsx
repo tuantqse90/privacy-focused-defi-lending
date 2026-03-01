@@ -3,6 +3,8 @@ import { useExplorerData } from '../hooks/useExplorerData.js';
 import { EventsTable } from '../components/EventsTable.js';
 import { CommitmentLookup } from '../components/CommitmentLookup.js';
 import { shortenHex } from '../utils/format.js';
+import { InfoTooltip } from '../components/InfoTooltip.js';
+import { TOOLTIPS } from '../content/tooltips.js';
 
 const TREE_CAPACITY = 2 ** 20;
 
@@ -100,7 +102,7 @@ export function ExplorerPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
         {/* Merkle Tree */}
         <div className="glass-card p-5 hover:border-monad-purple transition-colors" data-testid="merkle-card">
-          <h3 className="text-base font-semibold mb-3">Merkle Tree</h3>
+          <h3 className="text-base font-semibold mb-3 flex items-center gap-1">Merkle Tree <InfoTooltip content={TOOLTIPS.merkleTree} /></h3>
           {merkleTree && (
             <>
               {[
@@ -128,7 +130,7 @@ export function ExplorerPage() {
 
         {/* Anonymity Set */}
         <div className="glass-card p-5 hover:border-monad-purple transition-colors" data-testid="anonymity-card">
-          <h3 className="text-base font-semibold mb-3">Anonymity Set</h3>
+          <h3 className="text-base font-semibold mb-3 flex items-center gap-1">Anonymity Set <InfoTooltip content={TOOLTIPS.anonymitySet} /></h3>
           {[
             { label: 'Active Notes', value: anonymity.active, testId: 'anon-active' },
             { label: 'Nullified', value: anonymity.nullified, testId: 'anon-nullified' },

@@ -22,6 +22,12 @@ export interface DepositProofInput {
   amount: bigint;
   asset: `0x${string}`;
   protocol: number;
+  /** Owner address (needed for real proving to compute commitment). */
+  owner?: `0x${string}`;
+  /** Nonce value (needed for real proving). */
+  nonce?: bigint;
+  /** Secret key (needed for real proving to derive owner). */
+  secretKey?: `0x${string}`;
 }
 
 /** Inputs for borrow proof generation. */
@@ -127,13 +133,15 @@ export interface LiquidateProofInput {
 /** Progress update during proof generation. */
 export interface ProofProgress {
   /** Current stage of proof generation. */
-  stage: 'preparing' | 'proving' | 'done';
+  stage: 'preparing' | 'loading' | 'witness' | 'proving' | 'done';
   /** Progress percentage (0-100). */
   percent: number;
   /** Circuit ID being proved (if known). */
   circuitId?: number;
   /** Estimated remaining time in milliseconds. */
   estimatedTimeMs?: number;
+  /** Human-readable detail about current operation. */
+  detail?: string;
 }
 
 /** Callback for proof generation progress updates. */

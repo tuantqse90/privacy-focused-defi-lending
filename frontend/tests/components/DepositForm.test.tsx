@@ -141,7 +141,7 @@ describe('DepositForm', () => {
     fireEvent.click(screen.getByTestId('deposit-submit'));
 
     await waitFor(() => {
-      expect(screen.getByTestId('spinner')).toBeDefined();
+      expect(screen.getAllByTestId('spinner').length).toBeGreaterThanOrEqual(1);
     });
 
     PrivacyClient.prototype.deposit = origDeposit;

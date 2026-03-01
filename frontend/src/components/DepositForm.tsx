@@ -9,12 +9,12 @@ import { Spinner } from './Spinner.js';
 import { TokenBalance } from './TokenBalance.js';
 import { DenominationSelector } from './DenominationSelector.js';
 import { useOnChainDeposit } from '../hooks/useOnChainDeposit.js';
+import { TransactionStepper } from './TransactionStepper.js';
+import type { StepperStep } from './TransactionStepper.js';
+import { INPUT, BTN_PRIMARY } from '../styles/shared.js';
 
 const WETH_ADDRESS = '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2';
 const USDC_ADDRESS = '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48';
-
-const INPUT = 'w-full max-w-lg px-3 py-2 bg-monad-surface border border-monad-border rounded-lg text-monad-text font-mono text-sm focus:outline-none focus:border-monad-purple focus:ring-2 focus:ring-monad-purple/15';
-const BTN_PRIMARY = 'px-5 py-2 rounded-lg font-medium text-sm text-white bg-gradient-to-r from-monad-purple to-[#8B6FFF] hover:shadow-lg hover:shadow-monad-purple/35 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-all';
 
 function getAssetClass(asset: string): AssetClass {
   if (asset === WETH_ADDRESS) return AssetClass.ETH;
@@ -169,6 +169,16 @@ export function DepositForm() {
       </div>
 
       <ProofProgressBar progress={proofProgress} estimatedTimeRemaining={estimatedTimeRemaining} />
+
+      {isLoading && (
+        <TransactionStepper
+          steps={[
+            { label: 'Generating ZK proof', status: step === 'generating-proof' ? 'active' : step === 'approving' || step === 'depositing' || step === 'confirming' || step === 'confirmed' ? 'completed' : 'pending' },
+            { label: 'Submitting transaction', status: step === 'approving' || step === 'depositing' ? 'active' : step === 'confirming' || step === 'confirmed' ? 'completed' : 'pending' },
+            { label: 'Confirming on-chain', status: step === 'confirming' ? 'active' : step === 'confirmed' ? 'completed' : 'pending' },
+          ] satisfies StepperStep[]}
+        />
+      )}
 
       <button
         type="submit"

@@ -1,16 +1,22 @@
 import React, { createContext, useContext, useState, useCallback, useRef } from 'react';
 import { ToastContainer } from '../components/Toast.js';
 
-export type ToastVariant = 'success' | 'error' | 'info';
+export type ToastVariant = 'success' | 'error' | 'info' | 'warning';
+
+export interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
 
 export interface ToastItem {
   id: number;
   message: string;
   variant: ToastVariant;
+  action?: ToastAction;
 }
 
 interface ToastContextValue {
-  showToast: (message: string, variant?: ToastVariant) => void;
+  showToast: (message: string, variant?: ToastVariant, options?: { action?: ToastAction; duration?: number }) => void;
 }
 
 const ToastContext = createContext<ToastContextValue | null>(null);
@@ -23,11 +29,14 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  const showToast = useCallback((message: string, variant: ToastVariant = 'info') => {
-    const id = ++idRef.current;
-    setToasts((prev) => [...prev, { id, message, variant }]);
-    setTimeout(() => dismiss(id), 4000);
-  }, [dismiss]);
+  const showToast = useCallback(
+    (message: string, variant: ToastVariant = 'info', options?: { action?: ToastAction; duration?: number }) => {
+      const id = ++idRef.current;
+      setToasts((prev) => [...prev, { id, message, variant, action: options?.action }]);
+      setTimeout(() => dismiss(id), options?.duration ?? 4000);
+    },
+    [dismiss],
+  );
 
   return (
     <ToastContext.Provider value={{ showToast }}>

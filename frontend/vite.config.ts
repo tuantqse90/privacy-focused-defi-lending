@@ -27,6 +27,14 @@ export default defineConfig({
             handler: 'NetworkFirst',
             options: { cacheName: 'api-cache', expiration: { maxEntries: 50, maxAgeSeconds: 300 } },
           },
+          {
+            urlPattern: /\/circuits\/.*\.json$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'circuit-artifacts',
+              expiration: { maxEntries: 10, maxAgeSeconds: 30 * 24 * 60 * 60 },
+            },
+          },
         ],
       },
       manifest: {
@@ -43,10 +51,20 @@ export default defineConfig({
       },
     }),
   ],
+  server: {
+    headers: {
+      'Cross-Origin-Opener-Policy': 'same-origin',
+      'Cross-Origin-Embedder-Policy': 'require-corp',
+    },
+  },
+  optimizeDeps: {
+    exclude: ['@noir-lang/backend_barretenberg'],
+  },
   build: {
     outDir: 'dist',
     target: 'es2022',
     rollupOptions: {
+      external: ['@noir-lang/noir_js', '@noir-lang/backend_barretenberg'],
       output: {
         manualChunks: {
           'vendor-react': ['react', 'react-dom'],

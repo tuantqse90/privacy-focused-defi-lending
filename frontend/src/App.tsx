@@ -3,6 +3,7 @@ import { Layout } from './components/Layout.js';
 import { useAppStore } from './store/useAppStore.js';
 import { ToastProvider } from './context/ToastContext.js';
 import { Spinner } from './components/Spinner.js';
+import { OnboardingOverlay } from './components/onboarding/OnboardingOverlay.js';
 
 const DashboardPage = React.lazy(() =>
   import('./pages/DashboardPage.js').then((m) => ({ default: m.DashboardPage })),
@@ -55,6 +56,7 @@ function PageRouter() {
 export function App() {
   return (
     <ToastProvider>
+      <OnboardingOverlay />
       <Layout>
         <Suspense fallback={<div style={{ textAlign: 'center', padding: '2rem' }}><Spinner /></div>}>
           <PageRouter />

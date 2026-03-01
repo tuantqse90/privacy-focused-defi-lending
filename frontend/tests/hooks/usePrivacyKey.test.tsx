@@ -8,7 +8,16 @@ import { useAppStore } from '../../src/store/useAppStore.js';
 
 describe('usePrivacyKey', () => {
   beforeEach(() => {
-    useAppStore.setState({ secretKey: '', walletAddress: null, currentPage: 'dashboard', txHistory: [], lastSyncedBlock: 0 });
+    // Mark test wallets as onboarding-completed so auto-derive is not suppressed
+    useAppStore.setState({
+      secretKey: '', walletAddress: null, currentPage: 'dashboard',
+      txHistory: [], lastSyncedBlock: 0,
+      onboardingCompleted: {
+        ['0x' + '11'.repeat(20)]: true,
+        ['0x' + '22'.repeat(20)]: true,
+      },
+      seenFeatures: {},
+    });
     vi.mocked(useAccount).mockReturnValue({
       address: undefined,
       isConnected: false,

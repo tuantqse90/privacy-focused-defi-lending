@@ -2,7 +2,62 @@
 
 ## Next Steps Roadmap (Post-TODO Completion)
 
-All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Vietnamese user tutorial added. Explorer page + mobile hamburger nav added. Monitoring dashboard (Prometheus + Grafana) added. SDK packages prepared for npm publish. TheGraph subgraph for decentralized event indexing. Frontend SEO, performance, accessibility & security hardening applied. SDK SubgraphClient + Explorer subgraph integration with fallback. Subgraph CI, Docker Compose, SDK docs updated. Subgraph matchstick-as tests + Error Boundary UI improved. CI hardened (type-check, CodeQL, Dependabot). Docker healthchecks + restart policies. GitHub community files added. SDK liquidate() + useViewKey hook. Frontend page tests + SettingsPage polished. English user tutorial. Hook tests. SDK docs updated. Tailwind UI overhaul: sidebar nav, glass-morphism cards, mobile bottom nav. Docs page: 8 markdown docs rendered in-app with card grid + styled viewer. Latest session 2026-03-01.**
+All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Vietnamese user tutorial added. Explorer page + mobile hamburger nav added. Monitoring dashboard (Prometheus + Grafana) added. SDK packages prepared for npm publish. TheGraph subgraph for decentralized event indexing. Frontend SEO, performance, accessibility & security hardening applied. SDK SubgraphClient + Explorer subgraph integration with fallback. Subgraph CI, Docker Compose, SDK docs updated. Subgraph matchstick-as tests + Error Boundary UI improved. CI hardened (type-check, CodeQL, Dependabot). Docker healthchecks + restart policies. GitHub community files added. SDK liquidate() + useViewKey hook. Frontend page tests + SettingsPage polished. English user tutorial. Hook tests. SDK docs updated. Tailwind UI overhaul: sidebar nav, glass-morphism cards, mobile bottom nav. Docs page: 8 markdown docs rendered in-app with card grid + styled viewer. Mobile WASM proving + frontend onboarding & UI polish. Latest session 2026-03-01.**
+
+### B30: Mobile WASM Proving + Frontend Onboarding & UI Polish — COMPLETE (2026-03-01 16:30)
+
+#### Phase 1: Real Noir WASM Proving (Mobile-Optimized)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| B30-1 | Device detection | **Done** | `device-detect.ts`: mobile/desktop UA, thread count (1 mobile, 4 desktop), SharedArrayBuffer, memory-based destroy policy |
+| B30-2 | WASM support check | **Done** | `wasm-support.ts`: WebAssembly + BigInt validation, streaming compilation detection, actionable error messages |
+| B30-3 | Artifact cache | **Done** | `artifact-cache.ts`: 2-level cache (in-memory Map + IndexedDB), lazy fetch from `/circuits/*.json`, version invalidation |
+| B30-4 | Noir prover | **Done** | `noir-prover.ts`: wraps `@noir-lang/noir_js` + `@noir-lang/backend_barretenberg`, per-circuit lazy init, progress callbacks, `destroy()` for mobile memory cleanup |
+| B30-5 | Input mapper | **Done** | `input-mapper.ts`: TS proof input types → flat `Record<string, string>` for Noir witness. One function per circuit (5 mappers). Hex→decimal, bool→"0"/"1", Merkle path flattening |
+| B30-6 | ProofGenerator dual mode | **Done** | `mode: 'mock' \| 'real'` option (default mock). Real mode: NoirProver + ArtifactCache. Progress callbacks for all 5 circuit methods. `destroy()` + `destroyCircuit()` |
+| B30-7 | Worker enhancements | **Done** | `proof-worker.ts`: accepts `ProofGeneratorOptions` on init, `destroyCircuit` message type, granular progress mapping (loading 0-10%, witness 10-35%, proving 35-95%, done 100%) |
+| B30-8 | Core types | **Done** | `ProofProgress.stage` gains `'loading' \| 'witness'`. Optional `detail` field. `DepositProofInput` gains optional `owner`, `nonce`, `secretKey` for real proving |
+| B30-9 | SDK integration | **Done** | `PrivacyClientConfig` gains `proofMode` + `circuitArtifactBaseUrl`. PrivacyClient passes these to ProofGenerator constructor |
+| B30-10 | Vite config | **Done** | Circuit artifact PWA caching (CacheFirst, 30-day), COOP/COEP headers for SharedArrayBuffer, `@noir-lang/backend_barretenberg` excluded from optimizeDeps |
+| B30-11 | Copy script | **Done** | `scripts/copy-circuit-artifacts.sh`: strips debug_symbols/file_map (~30% size reduction), creates `frontend/public/circuits/` |
+
+**New dependencies:** `@noir-lang/noir_js@^0.36.0`, `@noir-lang/backend_barretenberg@^0.36.0` (in `packages/circuits`)
+
+**New files (6):** `device-detect.ts`, `wasm-support.ts`, `artifact-cache.ts`, `noir-prover.ts`, `input-mapper.ts`, `scripts/copy-circuit-artifacts.sh`
+
+**Modified files (7):** `proof-generator.ts`, `proof-worker.ts`, `index.ts`, `package.json` (circuits), `config.ts` (core), `proof.ts` (core), `privacy-client.ts` (SDK), `vite.config.ts` (frontend)
+
+#### Phase 2: Onboarding Flow + UI Polish
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| B30-12 | Onboarding store | **Done** | `useAppStore`: `onboardingCompleted` + `seenFeatures` (persisted), `markOnboardingComplete()`, `markFeatureSeen()` |
+| B30-13 | useOnboarding hook | **Done** | 4-step wizard (welcome→connect→sign→deposit-guide), auto-advance on wallet connect + key derive, skip/complete |
+| B30-14 | Onboarding wizard | **Done** | 6 components: OnboardingOverlay, OnboardingWizard (progress bar + step nav), WelcomeStep (3 feature cards), ConnectStep (wallet connect), SignStep (key derivation), DepositGuideStep (4-step lifecycle guide) |
+| B30-15 | Privacy key suppression | **Done** | `usePrivacyKey` suppresses auto-derive during onboarding (checks `onboardingInProgress` flag) |
+| B30-16 | Empty dashboard | **Done** | `EmptyDashboard.tsx`: 3-step visual guide (Deposit→Borrow→Withdraw), "Make Your First Deposit" CTA |
+| B30-17 | Transaction stepper | **Done** | `TransactionStepper.tsx`: vertical stepper with connecting lines, 4 states (pending/active/completed/error). Integrated into DepositForm + BorrowForm |
+| B30-18 | Educational tooltips | **Done** | `InfoTooltip.tsx` (HelpCircle icon, hover+click toggle, click-outside dismiss). `tooltips.ts` (10 constants: anonymitySet, healthFactor, denominations, etc.) |
+| B30-19 | Tooltip placements | **Done** | Dashboard (anonymity set), DenominationSelector (denominations), ExplorerPage (merkle tree, anonymity set) |
+| B30-20 | Shared styles | **Done** | `styles/shared.ts`: `INPUT`, `BTN_PRIMARY`, `BTN_SECONDARY` (mobile-first: py-3 sm:py-2, text-base sm:text-sm, min-h-[48px]) |
+| B30-21 | Mobile denomination grid | **Done** | `DenominationSelector`: `grid-cols-2 sm:flex`, 48px min-height buttons |
+| B30-22 | Toast enhancements | **Done** | `warning` variant, optional `action` button (label + onClick), optional `duration` parameter |
+| B30-23 | Feature highlights | **Done** | `FeatureHighlight.tsx`: pulsing purple dot on unseen features, persisted via `seenFeatures` store |
+
+**New files (13):** `hooks/useOnboarding.ts`, `components/onboarding/OnboardingOverlay.tsx`, `OnboardingWizard.tsx`, `WelcomeStep.tsx`, `ConnectStep.tsx`, `SignStep.tsx`, `DepositGuideStep.tsx`, `components/EmptyDashboard.tsx`, `TransactionStepper.tsx`, `InfoTooltip.tsx`, `FeatureHighlight.tsx`, `content/tooltips.ts`, `styles/shared.ts`
+
+**Modified files (12):** `useAppStore.ts`, `usePrivacyKey.ts`, `App.tsx`, `ToastContext.tsx`, `Toast.tsx`, `DenominationSelector.tsx`, `DepositForm.tsx`, `BorrowForm.tsx`, `RepayForm.tsx`, `WithdrawForm.tsx`, `DashboardPage.tsx`, `ExplorerPage.tsx`
+
+#### Tests
+
+| Package | New Tests | Total |
+|---|---|---|
+| `@privacy-defi/circuits` | 27 (4 files: device-detect 6, wasm-support 3, input-mapper 11, artifact-cache 7) | 62 |
+| `@privacy-defi/frontend` | 31 (5 files: OnboardingWizard 10, InfoTooltip 5, TransactionStepper 6, EmptyDashboard 3, FeatureHighlight 4, + 3 store) | 207 |
+| `@privacy-defi/core` | 0 | 92 |
+| `@privacy-defi/sdk` | 0 | 83 |
+| **Total** | **58 new** | **444** |
 
 ### B28: Tailwind UI Overhaul — COMPLETE (2026-02-28 23:30)
 

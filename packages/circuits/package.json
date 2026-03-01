@@ -37,7 +37,9 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@privacy-defi/core": "workspace:*"
+    "@privacy-defi/core": "workspace:*",
+    "@noir-lang/noir_js": "^0.36.0",
+    "@noir-lang/backend_barretenberg": "^0.36.0"
   },
   "devDependencies": {
     "typescript": "^5.3.0",

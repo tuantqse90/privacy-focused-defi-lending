@@ -10,6 +10,9 @@ import { TxHistoryList } from '../components/TxHistoryList.js';
 import { useAppStore } from '../store/useAppStore.js';
 import { useTxHistory } from '../hooks/useTxHistory.js';
 import { formatAmount } from '../utils/format.js';
+import { EmptyDashboard } from '../components/EmptyDashboard.js';
+import { InfoTooltip } from '../components/InfoTooltip.js';
+import { TOOLTIPS } from '../content/tooltips.js';
 
 const WETH_ADDRESS = '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2' as `0x${string}`;
 const USDC_ADDRESS = '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48' as `0x${string}`;
@@ -65,6 +68,15 @@ export function DashboardPage() {
     setSelectedNote(selectedNote?.commitment === note.commitment ? null : note);
   };
 
+  if (activeNotes.length === 0 && !isLoading) {
+    return (
+      <div data-testid="dashboard-page">
+        <h2 className="text-2xl font-semibold mb-4">Dashboard</h2>
+        <EmptyDashboard />
+      </div>
+    );
+  }
+
   return (
     <div data-testid="dashboard-page">
       <h2 className="text-2xl font-semibold mb-4">Dashboard</h2>
@@ -83,7 +95,7 @@ export function DashboardPage() {
           <span className="block text-2xl font-semibold font-mono mt-1">{formatAmount(totalDebt)}</span>
         </div>
         <div className="glass-card p-5 hover:border-monad-purple hover:shadow-lg hover:shadow-monad-purple/10 hover:-translate-y-0.5 transition-all" data-testid="anonymity-stats">
-          <span className="block text-xs text-monad-muted mb-2">Anonymity Set</span>
+          <span className="text-xs text-monad-muted mb-2 flex items-center gap-1">Anonymity Set <InfoTooltip content={TOOLTIPS.anonymitySet} /></span>
           <AnonymityIndicator strength={strength} size={size} />
         </div>
       </div>

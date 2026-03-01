@@ -5,6 +5,7 @@ const VARIANT_BORDER: Record<string, string> = {
   success: 'border-l-monad-success',
   error: 'border-l-monad-danger',
   info: 'border-l-monad-purple',
+  warning: 'border-l-monad-warning',
 };
 
 interface ToastProps {
@@ -22,6 +23,18 @@ export function Toast({ toast, onDismiss }: ToastProps) {
       role="alert"
     >
       <span className="flex-1">{toast.message}</span>
+      {toast.action && (
+        <button
+          className="shrink-0 px-2 py-0.5 rounded text-xs font-medium text-monad-purple border border-monad-purple/30 hover:bg-monad-purple/10 transition-colors"
+          onClick={() => {
+            toast.action?.onClick();
+            onDismiss(toast.id);
+          }}
+          data-testid="toast-action"
+        >
+          {toast.action.label}
+        </button>
+      )}
       <button
         className="ml-auto text-monad-muted hover:text-monad-text text-base leading-none px-1 transition-colors"
         onClick={() => onDismiss(toast.id)}

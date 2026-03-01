@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAccount, useWalletClient } from 'wagmi';
 import { keccak256, toHex } from 'viem';
 import { useAppStore } from '../store/useAppStore.js';
+import { useOnboarding } from './useOnboarding.js';
 
 export type DerivationStatus = 'idle' | 'signing' | 'derived' | 'error';
 
@@ -13,6 +14,7 @@ export function usePrivacyKey() {
   const { address, isConnected, chainId } = useAccount();
   const { data: walletClient } = useWalletClient();
   const { setSecretKey, setWalletAddress, clearWallet } = useAppStore();
+  const { onboardingInProgress } = useOnboarding();
   const [status, setStatus] = useState<DerivationStatus>('idle');
   const [error, setError] = useState<string | null>(null);
   const derivedForRef = useRef<string | null>(null);
@@ -43,11 +45,13 @@ export function usePrivacyKey() {
   }, [address, chainId, walletClient, setSecretKey, setWalletAddress]);
 
   // Auto-derive on connect (wait for walletClient to be ready)
+  // Suppress during onboarding — let the Sign step trigger derivation explicitly.
   useEffect(() => {
+    if (onboardingInProgress) return;
     if (isConnected && address && chainId && walletClient && status === 'idle') {
       deriveKey();
     }
-  }, [isConnected, address, chainId, walletClient, status, deriveKey]);
+  }, [isConnected, address, chainId, walletClient, status, deriveKey, onboardingInProgress]);
 
   // Clear on disconnect
   useEffect(() => {
