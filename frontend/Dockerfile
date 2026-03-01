@@ -45,4 +45,4 @@ USER node
 ENV PORT=3000
 EXPOSE ${PORT}
 
-CMD serve dist -l ${PORT} -s
+CMD serve dist -l ${PORT} -s -c dist/serve.json
