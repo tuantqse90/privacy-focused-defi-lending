@@ -75,15 +75,15 @@ describe('useExplorerData', () => {
   it('fetches data from indexer', async () => {
     mockIndexerResponse(
       {
-        merkleTree: { root: '0xabc', leafCount: 42, depth: 20 },
+        merkleTree: { root: '0xabc', nextLeafIndex: 42, depth: 20 },
         activeNotes: [{ commitment: '0x1' }, { commitment: '0x2' }],
         allNotes: [
-          { commitment: '0x1', nullifier: null },
-          { commitment: '0x2', nullifier: null },
-          { commitment: '0x3', nullifier: '0xnull' },
+          { commitment: '0x1', isNullified: false },
+          { commitment: '0x2', isNullified: false },
+          { commitment: '0x3', isNullified: true },
         ],
         events: [
-          { id: '1', eventType: 'Deposit', commitment: '0x1', nullifier: null, blockNumber: 100, txHash: '0xtx1' },
+          { eventType: 'Deposit', commitment: '0x1', nullifier: null, blockNumber: 100, txHash: '0xtx1', logIndex: 0 },
         ],
       },
       {
@@ -142,7 +142,7 @@ describe('useExplorerData', () => {
   it('refresh triggers re-fetch', async () => {
     mockIndexerResponse(
       {
-        merkleTree: { root: '0xabc', leafCount: 1, depth: 20 },
+        merkleTree: { root: '0xabc', nextLeafIndex: 1, depth: 20 },
         activeNotes: [],
         allNotes: [],
         events: [],
@@ -171,7 +171,7 @@ describe('useExplorerData', () => {
     // First setup the hook data
     mockIndexerResponse(
       {
-        merkleTree: { root: '0x1', leafCount: 0, depth: 20 },
+        merkleTree: { root: '0x1', nextLeafIndex: 0, depth: 20 },
         activeNotes: [],
         allNotes: [],
         events: [],
@@ -192,12 +192,12 @@ describe('useExplorerData', () => {
         data: {
           encryptedNote: {
             commitment: '0xabc',
-            status: 'found',
             blockNumber: 50,
             txHash: '0xtx',
-            hasEncryptedData: true,
+            hasData: true,
             storageMode: 'onchain',
             keyVersion: 1,
+            isNullified: false,
           },
         },
       }),
@@ -206,13 +206,13 @@ describe('useExplorerData', () => {
     const found = await result.current.lookupCommitment('0xabc');
     expect(found).toBeDefined();
     expect(found?.commitment).toBe('0xabc');
-    expect(found?.status).toBe('found');
+    expect(found?.status).toBe('active');
   });
 
   it('lookupCommitment returns null on error', async () => {
     mockIndexerResponse(
       {
-        merkleTree: { root: '0x1', leafCount: 0, depth: 20 },
+        merkleTree: { root: '0x1', nextLeafIndex: 0, depth: 20 },
         activeNotes: [],
         allNotes: [],
         events: [],

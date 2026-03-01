@@ -55,10 +55,10 @@ async function queryIndexer<T>(query: string): Promise<T> {
 }
 
 const STATS_QUERY = `{
-  merkleTree { root leafCount depth }
+  merkleTree { root nextLeafIndex depth }
   activeNotes: encryptedNotes(onlyActive: true) { commitment }
-  allNotes: encryptedNotes(onlyActive: false) { commitment nullifier }
-  events(limit: 50) { id eventType commitment nullifier blockNumber txHash }
+  allNotes: encryptedNotes(onlyActive: false) { commitment isNullified }
+  events(limit: 50) { eventType commitment nullifier blockNumber txHash logIndex }
 }`;
 
 const COUNTS_QUERY = `{
@@ -75,17 +75,17 @@ interface IndexerResult {
 async function fetchFromIndexer(): Promise<IndexerResult> {
   const [stats, counts] = await Promise.all([
     queryIndexer<{
-      merkleTree: MerkleTreeData;
+      merkleTree: { root: string; nextLeafIndex: number; depth: number };
       activeNotes: { commitment: string }[];
-      allNotes: { commitment: string; nullifier: string | null }[];
-      events: EventEntry[];
+      allNotes: { commitment: string; isNullified: boolean }[];
+      events: (EventEntry & { logIndex: number })[];
     }>(STATS_QUERY),
     queryIndexer<{ events: { eventType: string }[] }>(COUNTS_QUERY),
   ]);
 
   const activeCount = stats.activeNotes.length;
   const totalCount = stats.allNotes.length;
-  const nullifiedCount = stats.allNotes.filter((n) => n.nullifier != null).length;
+  const nullifiedCount = stats.allNotes.filter((n) => n.isNullified).length;
 
   const cMap: Record<string, number> = {};
   for (const e of counts.events) {
@@ -93,10 +93,21 @@ async function fetchFromIndexer(): Promise<IndexerResult> {
   }
 
   return {
-    merkleTree: stats.merkleTree,
+    merkleTree: {
+      root: stats.merkleTree.root,
+      leafCount: stats.merkleTree.nextLeafIndex,
+      depth: stats.merkleTree.depth,
+    },
     anonymity: { active: activeCount, nullified: nullifiedCount, total: totalCount },
     eventCounts: cMap,
-    recentEvents: stats.events,
+    recentEvents: stats.events.map((e, i) => ({
+      id: `${e.blockNumber}-${e.logIndex ?? i}`,
+      eventType: e.eventType,
+      commitment: e.commitment,
+      nullifier: e.nullifier,
+      blockNumber: e.blockNumber,
+      txHash: e.txHash,
+    })),
   };
 }
 
@@ -229,10 +240,19 @@ export function useExplorerData(): ExplorerData {
 
     // Fallback to Python indexer
     try {
-      const data = await queryIndexer<{ encryptedNote: CommitmentResult | null }>(
-        `{ encryptedNote(commitment: "${hash}") { commitment status blockNumber txHash hasEncryptedData storageMode keyVersion } }`,
+      const data = await queryIndexer<{ encryptedNote: { commitment: string; blockNumber: number; txHash: string; hasData: boolean; storageMode: string; keyVersion: number; isNullified: boolean } | null }>(
+        `{ encryptedNote(commitment: "${hash}") { commitment blockNumber txHash hasData storageMode keyVersion isNullified } }`,
       );
-      return data.encryptedNote;
+      if (!data.encryptedNote) return null;
+      return {
+        commitment: data.encryptedNote.commitment,
+        status: data.encryptedNote.isNullified ? 'nullified' : 'active',
+        blockNumber: data.encryptedNote.blockNumber,
+        txHash: data.encryptedNote.txHash,
+        hasEncryptedData: data.encryptedNote.hasData,
+        storageMode: data.encryptedNote.storageMode,
+        keyVersion: data.encryptedNote.keyVersion,
+      };
     } catch {
       return null;
     }
