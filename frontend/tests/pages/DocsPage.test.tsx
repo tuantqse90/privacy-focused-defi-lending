@@ -18,13 +18,17 @@ describe('DocsPage', () => {
     expect(screen.getByText('Documentation')).toBeDefined();
   });
 
-  it('shows all 8 doc cards', () => {
+  it('shows all 12 doc cards', () => {
     renderWithProviders(<DocsPage />);
     expect(screen.getByTestId('doc-card-whitepaper')).toBeDefined();
     expect(screen.getByTestId('doc-card-technical-spec')).toBeDefined();
     expect(screen.getByTestId('doc-card-sdk-docs')).toBeDefined();
     expect(screen.getByTestId('doc-card-tutorial-en')).toBeDefined();
     expect(screen.getByTestId('doc-card-tutorial-vi')).toBeDefined();
+    expect(screen.getByTestId('doc-card-tutorial-th')).toBeDefined();
+    expect(screen.getByTestId('doc-card-tutorial-ko')).toBeDefined();
+    expect(screen.getByTestId('doc-card-tutorial-zh')).toBeDefined();
+    expect(screen.getByTestId('doc-card-tutorial-ja')).toBeDefined();
     expect(screen.getByTestId('doc-card-tokenomics')).toBeDefined();
     expect(screen.getByTestId('doc-card-threat-model')).toBeDefined();
     expect(screen.getByTestId('doc-card-compliance')).toBeDefined();

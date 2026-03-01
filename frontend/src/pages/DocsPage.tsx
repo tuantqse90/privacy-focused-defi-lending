@@ -11,6 +11,10 @@ import tutorialViMd from '../../../docs/TUTORIAL_VI.md?raw';
 import tokenomicsMd from '../../../docs/TOKENOMICS_FEE_MODEL.md?raw';
 import threatModelMd from '../../../docs/THREAT_MODEL.md?raw';
 import complianceMd from '../../../docs/COMPLIANCE_LEGAL_FRAMEWORK.md?raw';
+import tutorialThMd from '../../../docs/TUTORIAL_TH.md?raw';
+import tutorialKoMd from '../../../docs/TUTORIAL_KO.md?raw';
+import tutorialZhMd from '../../../docs/TUTORIAL_ZH.md?raw';
+import tutorialJaMd from '../../../docs/TUTORIAL_JA.md?raw';
 
 interface DocEntry {
   id: string;
@@ -25,6 +29,10 @@ const DOCS: DocEntry[] = [
   { id: 'sdk-docs', title: 'SDK Reference', description: 'TypeScript SDK classes, methods, cookbook examples, React hooks', content: sdkDocsMd },
   { id: 'tutorial-en', title: 'Tutorial (EN)', description: 'Step-by-step guide to using ShadowLend', content: tutorialEnMd },
   { id: 'tutorial-vi', title: 'Hướng dẫn (VI)', description: 'Hướng dẫn sử dụng ShadowLend bằng tiếng Việt', content: tutorialViMd },
+  { id: 'tutorial-th', title: 'คู่มือ (TH)', description: 'คู่มือการใช้งาน ShadowLend ภาษาไทย', content: tutorialThMd },
+  { id: 'tutorial-ko', title: '가이드 (KO)', description: 'ShadowLend 사용 가이드 한국어', content: tutorialKoMd },
+  { id: 'tutorial-zh', title: '指南 (ZH)', description: 'ShadowLend 使用指南 中文', content: tutorialZhMd },
+  { id: 'tutorial-ja', title: 'ガイド (JA)', description: 'ShadowLend ユーザーガイド 日本語', content: tutorialJaMd },
   { id: 'tokenomics', title: 'Tokenomics', description: 'Fee architecture, relayer economics, liquidation incentives', content: tokenomicsMd },
   { id: 'threat-model', title: 'Threat Model', description: 'Adversary profiles, privacy analysis, incident response', content: threatModelMd },
   { id: 'compliance', title: 'Compliance', description: 'View keys, sanctions screening, KYC tiers, GDPR, regulatory analysis', content: complianceMd },
