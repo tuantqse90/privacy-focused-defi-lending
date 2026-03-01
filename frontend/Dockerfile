@@ -20,6 +20,7 @@ RUN pnpm install --frozen-lockfile
 # Copy source code
 COPY packages/ packages/
 COPY frontend/ frontend/
+COPY docs/ docs/
 
 # Build dependency packages first, then frontend (skip tsc, vite handles it)
 RUN pnpm --filter @privacy-defi/core build && \
