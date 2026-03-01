@@ -118,6 +118,9 @@ vi.mock('wagmi', () => {
   const mockUseSignMessage = vi.fn(() => ({
     signMessageAsync: vi.fn(),
   }));
+  const mockUseWalletClient = vi.fn(() => ({
+    data: undefined as any,
+  }));
   const mockUseDisconnect = vi.fn(() => ({
     disconnect: vi.fn(),
   }));
@@ -142,6 +145,7 @@ vi.mock('wagmi', () => {
   return {
     useAccount: mockUseAccount,
     useSignMessage: mockUseSignMessage,
+    useWalletClient: mockUseWalletClient,
     useDisconnect: mockUseDisconnect,
     useConnect: vi.fn(() => ({ connect: vi.fn(), connectors: [] })),
     useChainId: vi.fn(() => 143),
