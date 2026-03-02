@@ -15,7 +15,7 @@ pydantic = "^2.10.0"
 pydantic-settings = "^2.7.0"
 httpx = "^0.28.0"
 structlog = "^24.4.0"
-prometheus-client = "^0.21.0"
+prometheus-client = "^0.24.1"
 cryptography = ">=42.0.0"
 sentry-sdk = {extras = ["fastapi"], version = "^2.0.0"}
 
