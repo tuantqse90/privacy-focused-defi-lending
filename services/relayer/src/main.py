@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from prometheus_client import make_asgi_app
 
 from src.config import settings
+from src.sentry_init import init_sentry
 from src.middleware.logging_middleware import LoggingMiddleware
 from src.middleware.metrics import MetricsMiddleware
 from src.middleware.rate_limit import RateLimitMiddleware
@@ -22,6 +23,8 @@ logger = structlog.get_logger()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Initialize services on startup, clean up on shutdown."""
+    init_sentry(settings)
+
     # Initialize Redis client (shared by rate limiter, nonce manager, circuit breaker)
     redis_client = redis.from_url(settings.redis_url)
 

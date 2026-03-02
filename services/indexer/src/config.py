@@ -16,6 +16,11 @@ class Settings(BaseSettings):
     poll_interval_seconds: float = 2.0
     batch_size: int = 1000
 
+    # Sentry error tracking
+    sentry_dsn: str = ""
+    sentry_traces_sample_rate: float = 0.1
+    sentry_environment: str = ""
+
     model_config = {"env_prefix": "INDEXER_"}
 
     @property

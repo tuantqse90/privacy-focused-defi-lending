@@ -10,6 +10,7 @@ from prometheus_client import make_asgi_app
 from web3 import Web3
 
 from src.config import settings
+from src.sentry_init import init_sentry
 from src.middleware.metrics import MetricsMiddleware
 from src.monitor import PositionMonitor
 from src.prover import LiquidationProver
@@ -26,6 +27,8 @@ _liquidation_task: asyncio.Task | None = None
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global _liquidation_task
+
+    init_sentry(settings)
 
     if settings.adapter_addresses:
         adapter_map = {

@@ -28,6 +28,11 @@ class Settings(BaseSettings):
     cb_max_large_withdrawals_per_hour: int = 10
     cb_large_withdrawal_threshold: int = 100_000_000_000_000_000_000  # 100 ETH
 
+    # Sentry error tracking
+    sentry_dsn: str = ""
+    sentry_traces_sample_rate: float = 0.1
+    sentry_environment: str = ""
+
     model_config = {"env_prefix": "RELAYER_"}
 
 

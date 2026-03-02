@@ -13,6 +13,7 @@ from strawberry.fastapi import GraphQLRouter
 from web3 import Web3
 
 from src.config import settings
+from src.sentry_init import init_sentry
 from src.database import async_session, engine
 from src.middleware.metrics import MetricsMiddleware
 from src.models.base import Base
@@ -70,6 +71,8 @@ async def _deferred_init(app: FastAPI) -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    init_sentry(settings)
+
     # Defer heavy init (DB tables, merkle tree rebuild) to background
     # so /health endpoint responds immediately for Railway healthcheck
     init_task = asyncio.create_task(_deferred_init(app))

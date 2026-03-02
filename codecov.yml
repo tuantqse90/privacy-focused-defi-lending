@@ -1,0 +1,36 @@
+coverage:
+  status:
+    project:
+      default:
+        informational: true
+    patch:
+      default:
+        informational: true
+
+flags:
+  solidity:
+    paths:
+      - contracts/src/
+    carryforward: true
+  python:
+    paths:
+      - services/
+    carryforward: true
+  typescript:
+    paths:
+      - packages/
+      - frontend/src/
+    carryforward: true
+
+ignore:
+  - "**/*.test.ts"
+  - "**/*.spec.ts"
+  - "**/*.t.sol"
+  - "**/test/**"
+  - "**/tests/**"
+  - "**/node_modules/**"
+  - "**/dist/**"
+
+comment:
+  layout: "reach, diff, flags, files"
+  behavior: default

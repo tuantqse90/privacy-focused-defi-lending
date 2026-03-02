@@ -179,16 +179,85 @@ jobs:
 
       - name: Run SDK tests
         run: |
-          pnpm --filter @privacy-defi/core test
-          pnpm --filter @privacy-defi/circuits test
-          pnpm --filter @privacy-defi/relayer-client test
-          pnpm --filter @privacy-defi/sdk test
+          pnpm --filter @privacy-defi/core test -- --coverage
+          pnpm --filter @privacy-defi/circuits test -- --coverage
+          pnpm --filter @privacy-defi/relayer-client test -- --coverage
+          pnpm --filter @privacy-defi/sdk test -- --coverage
 
       - name: Run React tests
-        run: pnpm --filter @privacy-defi/react test
+        run: pnpm --filter @privacy-defi/react test -- --coverage
 
       - name: Run Frontend tests
-        run: pnpm --filter @privacy-defi/frontend test
+        run: pnpm --filter @privacy-defi/frontend test -- --coverage
+
+      - name: Upload TypeScript coverage
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-typescript
+          path: |
+            packages/core/coverage/lcov.info
+            packages/circuits/coverage/lcov.info
+            packages/relayer-client/coverage/lcov.info
+            packages/sdk/coverage/lcov.info
+            packages/react/coverage/lcov.info
+            frontend/coverage/lcov.info
+          retention-days: 30
+          if-no-files-found: ignore
+
+  # ───────────────────────────────────────────────────────────────────
+  # Coverage Report (Codecov)
+  # ───────────────────────────────────────────────────────────────────
+  coverage-report:
+    name: Coverage Report
+    runs-on: ubuntu-latest
+    if: always()
+    needs: [solidity-tests, service-tests, sdk-tests]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Solidity coverage
+        uses: actions/download-artifact@v4
+        with:
+          name: solidity-coverage
+          path: coverage/solidity
+        continue-on-error: true
+
+      - name: Download Indexer coverage
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage-indexer
+          path: coverage/indexer
+        continue-on-error: true
+
+      - name: Download Relayer coverage
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage-relayer
+          path: coverage/relayer
+        continue-on-error: true
+
+      - name: Download Liquidation Bot coverage
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage-liquidation_bot
+          path: coverage/liquidation_bot
+        continue-on-error: true
+
+      - name: Download TypeScript coverage
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage-typescript
+          path: coverage/typescript
+        continue-on-error: true
+
+      - name: Upload to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          directory: coverage
+          flags: solidity,python,typescript
+          fail_ci_if_error: false
+          token: ${{ secrets.CODECOV_TOKEN }}
 
   # ───────────────────────────────────────────────────────────────────
   # Subgraph Build Check

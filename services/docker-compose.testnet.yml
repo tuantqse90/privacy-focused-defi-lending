@@ -20,6 +20,7 @@ services:
       INDEXER_PRIVACY_VAULT_ADDRESS: "${PRIVACY_VAULT_ADDRESS}"
       INDEXER_POSITION_MANAGER_ADDRESS: "${POSITION_MANAGER_ADDRESS}"
       INDEXER_POLL_INTERVAL_SECONDS: "5"
+      INDEXER_SENTRY_DSN: "${INDEXER_SENTRY_DSN:-}"
     depends_on:
       postgres:
         condition: service_healthy
@@ -33,6 +34,7 @@ services:
       RELAYER_PRIVATE_KEY: "${RELAYER_PRIVATE_KEY}"
       RELAYER_PRIVACY_VAULT_ADDRESS: "${PRIVACY_VAULT_ADDRESS}"
       RELAYER_RELAYER_CONTRACT_ADDRESS: "${RELAYER_ADDRESS}"
+      RELAYER_SENTRY_DSN: "${RELAYER_SENTRY_DSN:-}"
     depends_on:
       redis:
         condition: service_healthy
@@ -54,6 +56,7 @@ services:
       LIQUIDATION_PRIVACY_VAULT_ADDRESS: "${PRIVACY_VAULT_ADDRESS}"
       LIQUIDATION_RELAYER_URL: "http://relayer:8000"
       LIQUIDATION_INDEXER_URL: "http://indexer:8001"
+      LIQUIDATION_SENTRY_DSN: "${LIQUIDATION_SENTRY_DSN:-}"
     depends_on:
       relayer:
         condition: service_started

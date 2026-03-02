@@ -58,6 +58,7 @@ services/redis_data/
 # Coverage
 lcov.info
 coverage/
+coverage.xml
 htmlcov/
 
 # Gas benchmark results

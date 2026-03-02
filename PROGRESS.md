@@ -2,7 +2,30 @@
 
 ## Next Steps Roadmap (Post-TODO Completion)
 
-All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Vietnamese user tutorial added. Explorer page + mobile hamburger nav added. Monitoring dashboard (Prometheus + Grafana) added. SDK packages prepared for npm publish. TheGraph subgraph for decentralized event indexing. Frontend SEO, performance, accessibility & security hardening applied. SDK SubgraphClient + Explorer subgraph integration with fallback. Subgraph CI, Docker Compose, SDK docs updated. Subgraph matchstick-as tests + Error Boundary UI improved. CI hardened (type-check, CodeQL, Dependabot). Docker healthchecks + restart policies. GitHub community files added. SDK liquidate() + useViewKey hook. Frontend page tests + SettingsPage polished. English user tutorial. Hook tests. SDK docs updated. Tailwind UI overhaul: sidebar nav, glass-morphism cards, mobile bottom nav. Docs page: 8 markdown docs rendered in-app with card grid + styled viewer. Mobile WASM proving + frontend onboarding & UI polish. Circuit artifacts deployed to frontend. Real WASM proving integration tests. Full i18n: 6-language support. Frontend performance optimization + analytics & monitoring. Latest session 2026-03-02.**
+All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Vietnamese user tutorial added. Explorer page + mobile hamburger nav added. Monitoring dashboard (Prometheus + Grafana) added. SDK packages prepared for npm publish. TheGraph subgraph for decentralized event indexing. Frontend SEO, performance, accessibility & security hardening applied. SDK SubgraphClient + Explorer subgraph integration with fallback. Subgraph CI, Docker Compose, SDK docs updated. Subgraph matchstick-as tests + Error Boundary UI improved. CI hardened (type-check, CodeQL, Dependabot). Docker healthchecks + restart policies. GitHub community files added. SDK liquidate() + useViewKey hook. Frontend page tests + SettingsPage polished. English user tutorial. Hook tests. SDK docs updated. Tailwind UI overhaul: sidebar nav, glass-morphism cards, mobile bottom nav. Docs page: 8 markdown docs rendered in-app with card grid + styled viewer. Mobile WASM proving + frontend onboarding & UI polish. Circuit artifacts deployed to frontend. Real WASM proving integration tests. Full i18n: 6-language support. Frontend performance optimization + analytics & monitoring. Test coverage reporting + backend Sentry. Latest session 2026-03-02.**
+
+### Test Coverage Reporting + Backend Sentry — COMPLETE (2026-03-02 15:40)
+
+| Track | Task | Status | Notes |
+|-------|------|--------|-------|
+| Coverage | @vitest/coverage-v8 in 6 packages | **Done** | Added to devDependencies in core, circuits, relayer-client, sdk, react, frontend |
+| Coverage | vitest.config.ts coverage blocks | **Done** | v8 provider, lcov+text reporters, src include, test exclude. JSX patterns for react/frontend |
+| Coverage | CI sdk-tests `--coverage` | **Done** | All 6 pnpm filter test commands now run with `-- --coverage`. Upload lcov.info artifacts |
+| Coverage | CI coverage-report job | **Done** | New job: downloads solidity, python (3 services), typescript artifacts → uploads to Codecov |
+| Coverage | codecov.yml | **Done** | Informational status (never fails PR), 3 flags (solidity/python/typescript), carryforward, ignore tests/dist/node_modules |
+| Coverage | .gitignore coverage.xml | **Done** | Added coverage.xml to Coverage section |
+| Sentry | sentry-sdk[fastapi] in 3 services | **Done** | Added to relayer, indexer, liquidation_bot pyproject.toml + poetry lock |
+| Sentry | Config fields in 3 config.py | **Done** | sentry_dsn, sentry_traces_sample_rate, sentry_environment per service |
+| Sentry | sentry_init.py (3 new files) | **Done** | Privacy-first: redacts 0x addresses, strips sensitive request bodies, send_default_pii=False. Service-specific sensitive paths |
+| Sentry | init_sentry() in 3 main.py | **Done** | Called as first line in each lifespan(). No-op without DSN |
+| Sentry | Docker-compose env vars | **Done** | SENTRY_DSN added to docker-compose.yml (empty), testnet.yml, mainnet.yml (${..._SENTRY_DSN:-}) |
+| Sentry | Test files (3 new) | **Done** | 9 relayer + 7 indexer + 7 liquidation_bot = 23 tests |
+
+**New files (7):** `codecov.yml`, `services/relayer/src/sentry_init.py`, `services/indexer/src/sentry_init.py`, `services/liquidation_bot/src/sentry_init.py`, `services/relayer/tests/test_sentry_init.py`, `services/indexer/tests/test_sentry_init.py`, `services/liquidation_bot/tests/test_sentry_init.py`
+
+**Modified files (27):** 6 package.json (+@vitest/coverage-v8), 6 vitest.config.ts (coverage blocks), 3 pyproject.toml (+sentry-sdk), 3 poetry.lock, 3 config.py (sentry fields), 3 main.py (init_sentry), 3 docker-compose files (sentry env vars), `.github/workflows/ci.yml` (--coverage + coverage-report job), `.gitignore` (coverage.xml), `pnpm-lock.yaml`
+
+**Tests:** Relayer 44 pass (was 35, +9), Indexer 60 pass + 2 pre-existing failures (was 53, +7), Liquidation Bot 48 pass (was 41, +7). TypeScript 352 pass (no change). Total new Sentry tests: 23.
 
 ### Frontend Performance Optimization + Analytics & Monitoring — COMPLETE (2026-03-02 14:35)
 

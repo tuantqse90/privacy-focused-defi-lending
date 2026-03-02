@@ -56,6 +56,7 @@ services:
       INDEXER_POSITION_MANAGER_ADDRESS: ""
       INDEXER_POLL_INTERVAL_SECONDS: "2"
       INDEXER_BATCH_SIZE: "1000"
+      INDEXER_SENTRY_DSN: ""
     depends_on:
       postgres:
         condition: service_healthy
@@ -90,6 +91,7 @@ services:
       RELAYER_RATE_LIMIT_WINDOW: "60"
       RELAYER_SANCTIONS_MODE: "disabled"
       RELAYER_CIRCUIT_BREAKER_ENABLED: "false"
+      RELAYER_SENTRY_DSN: ""
     depends_on:
       redis:
         condition: service_healthy
@@ -142,6 +144,7 @@ services:
       LIQUIDATION_POLL_INTERVAL_SECONDS: "5"
       LIQUIDATION_MAX_CONCURRENT_LIQUIDATIONS: "3"
       LIQUIDATION_ADAPTER_ADDRESSES: ""
+      LIQUIDATION_SENTRY_DSN: ""
     depends_on:
       anvil:
         condition: service_healthy

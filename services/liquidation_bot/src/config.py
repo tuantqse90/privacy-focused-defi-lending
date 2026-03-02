@@ -19,6 +19,11 @@ class Settings(BaseSettings):
     auto_discover_positions: bool = True  # Enable automatic position discovery
     discovery_poll_interval: float = 10.0  # Seconds between discovery polls
 
+    # Sentry error tracking
+    sentry_dsn: str = ""
+    sentry_traces_sample_rate: float = 0.1
+    sentry_environment: str = ""
+
     model_config = {"env_prefix": "LIQUIDATION_"}
 
 
