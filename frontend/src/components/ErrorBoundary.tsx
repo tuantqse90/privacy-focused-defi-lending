@@ -25,6 +25,9 @@ export class ErrorBoundary extends Component<Props, State> {
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error('ErrorBoundary caught:', error, info.componentStack);
     this.setState({ errorInfo: info });
+    import('../sentry.js').then(({ Sentry }) => {
+      Sentry.captureException(error, { contexts: { react: { componentStack: info.componentStack } } });
+    }).catch(() => {});
   }
 
   handleRetry = () => {

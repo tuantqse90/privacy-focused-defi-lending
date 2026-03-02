@@ -1,4 +1,4 @@
-import { onCLS, onLCP, onINP, onTTFB, type Metric } from 'web-vitals';
+import { onCLS, onFCP, onLCP, onINP, onTTFB, type Metric } from 'web-vitals';
 
 function reportMetric(metric: Metric): void {
   if (import.meta.env.DEV) {
@@ -16,17 +16,24 @@ function reportMetric(metric: Metric): void {
       id: metric.id,
       navigationType: metric.navigationType,
     });
-    // Use sendBeacon for reliability on page unload
+    // Use sendBeacon with Blob for correct Content-Type
     if (navigator.sendBeacon) {
-      navigator.sendBeacon(endpoint, body);
+      const blob = new Blob([body], { type: 'application/json' });
+      navigator.sendBeacon(endpoint, blob);
     } else {
-      fetch(endpoint, { body, method: 'POST', keepalive: true });
+      fetch(endpoint, {
+        body,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+      }).catch(() => {});
     }
   }
 }
 
 export function initWebVitals(): void {
   onCLS(reportMetric);
+  onFCP(reportMetric);
   onLCP(reportMetric);
   onINP(reportMetric);
   onTTFB(reportMetric);

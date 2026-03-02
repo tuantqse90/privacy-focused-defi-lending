@@ -1,12 +1,22 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { WalletButton } from './WalletButton.js';
 import { Spinner } from './Spinner.js';
 import { usePrivacyKey } from '../hooks/usePrivacyKey.js';
+import { useAnalytics } from '../hooks/useAnalytics.js';
 
 export function ConnectForm() {
   const { t } = useTranslation('onboarding');
   const { status, error, deriveKey, isConnected } = usePrivacyKey();
+  const { track } = useAnalytics();
+  const trackedRef = useRef(false);
+
+  useEffect(() => {
+    if (status === 'derived' && !trackedRef.current) {
+      track('wallet_connected');
+      trackedRef.current = true;
+    }
+  }, [status, track]);
 
   return (
     <div className="glass-card max-w-lg mx-auto mt-8 p-8 text-center" data-testid="connect-form">

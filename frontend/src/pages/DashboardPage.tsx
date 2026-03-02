@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Note } from '@privacy-defi/sdk';
 import { useNotes, useAnonymitySet, usePrivacyClient } from '@privacy-defi/react';
@@ -39,6 +39,13 @@ export function DashboardPage() {
     fetchEvents();
   }, [client, refetch, fetchEvents]);
 
+  const totalCollateral = useMemo(() => activeNotes.reduce((sum, n) => sum + n.amount, 0n), [activeNotes]);
+  const totalDebt = useMemo(() => activeNotes.reduce((sum, n) => sum + n.debt, 0n), [activeNotes]);
+
+  const handleSelectNote = useCallback((note: Note) => {
+    setSelectedNote((prev) => prev?.commitment === note.commitment ? null : note);
+  }, []);
+
   useEffect(() => {
     if (!secretKey) return;
     syncAndRefresh();
@@ -62,13 +69,6 @@ export function DashboardPage() {
       </div>
     );
   }
-
-  const totalCollateral = activeNotes.reduce((sum, n) => sum + n.amount, 0n);
-  const totalDebt = activeNotes.reduce((sum, n) => sum + n.debt, 0n);
-
-  const handleSelectNote = (note: Note) => {
-    setSelectedNote(selectedNote?.commitment === note.commitment ? null : note);
-  };
 
   if (activeNotes.length === 0 && !isLoading) {
     return (

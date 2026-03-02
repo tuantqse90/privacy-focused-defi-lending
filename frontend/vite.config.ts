@@ -71,6 +71,7 @@ export default defineConfig({
           'vendor-wallet': ['wagmi', '@rainbow-me/rainbowkit', 'viem', '@tanstack/react-query'],
           'vendor-zustand': ['zustand'],
           'vendor-i18n': ['i18next', 'react-i18next', 'i18next-browser-languagedetector'],
+          'vendor-markdown': ['react-markdown', 'remark-gfm'],
         },
       },
     },

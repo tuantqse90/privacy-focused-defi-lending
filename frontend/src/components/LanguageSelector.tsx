@@ -3,6 +3,7 @@ import { Globe } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore.js';
 import { SUPPORTED_LANGUAGES } from '../i18n/languages.js';
 import { loadLanguageBundle } from '../i18n/index.js';
+import { useAnalytics } from '../hooks/useAnalytics.js';
 
 interface LanguageSelectorProps {
   collapsed?: boolean;
@@ -10,6 +11,7 @@ interface LanguageSelectorProps {
 
 export function LanguageSelector({ collapsed }: LanguageSelectorProps) {
   const { language, setLanguage } = useAppStore();
+  const { track } = useAnalytics();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -28,6 +30,7 @@ export function LanguageSelector({ collapsed }: LanguageSelectorProps) {
   const handleSelect = async (code: string) => {
     await loadLanguageBundle(code);
     setLanguage(code);
+    track('language_changed');
     document.documentElement.lang = code;
     setOpen(false);
   };

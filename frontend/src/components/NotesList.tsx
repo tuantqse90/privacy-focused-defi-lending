@@ -15,6 +15,46 @@ const BADGE_STYLES: Record<string, string> = {
   pending: 'bg-monad-warning/15 text-monad-warning',
 };
 
+interface NoteRowProps {
+  note: Note;
+  isSelected: boolean;
+  onSelect?: (note: Note) => void;
+}
+
+const NoteRow = React.memo(function NoteRow({ note, isSelected, onSelect }: NoteRowProps) {
+  const handleClick = () => { if (onSelect) onSelect(note); };
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (onSelect) onSelect(note);
+    }
+  };
+
+  return (
+    <tr
+      data-testid="note-row"
+      className={`cursor-pointer transition-colors hover:bg-monad-purple/5 ${
+        isSelected ? 'bg-monad-purple/10' : ''
+      }`}
+      onClick={handleClick}
+      onKeyDown={handleKeyDown}
+      role="button"
+      tabIndex={0}
+      data-selected={isSelected ? 'true' : undefined}
+    >
+      <td className="px-3 py-2 border-b border-monad-border font-mono text-xs">{shortenHex(note.commitment)}</td>
+      <td className="px-3 py-2 border-b border-monad-border font-mono text-xs">{shortenHex(note.asset)}</td>
+      <td className="px-3 py-2 border-b border-monad-border font-mono text-xs">{formatAmount(note.amount)}</td>
+      <td className="px-3 py-2 border-b border-monad-border font-mono text-xs">{formatAmount(note.debt)}</td>
+      <td className="px-3 py-2 border-b border-monad-border">
+        <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${BADGE_STYLES[note.status] ?? ''}`} data-testid="status-badge">
+          {note.status}
+        </span>
+      </td>
+    </tr>
+  );
+});
+
 export function NotesList({ notes, onSelect, selectedCommitment }: NotesListProps) {
   const { t } = useTranslation('dashboard');
 
@@ -25,17 +65,6 @@ export function NotesList({ notes, onSelect, selectedCommitment }: NotesListProp
       </div>
     );
   }
-
-  const handleRowClick = (note: Note) => {
-    if (onSelect) onSelect(note);
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent, note: Note) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      if (onSelect) onSelect(note);
-    }
-  };
 
   return (
     <table className="w-full border-collapse" data-testid="notes-list">
@@ -49,33 +78,14 @@ export function NotesList({ notes, onSelect, selectedCommitment }: NotesListProp
         </tr>
       </thead>
       <tbody>
-        {notes.map((note) => {
-          const isSelected = selectedCommitment === note.commitment;
-          return (
-            <tr
-              key={note.commitment}
-              data-testid="note-row"
-              className={`cursor-pointer transition-colors hover:bg-monad-purple/5 ${
-                isSelected ? 'bg-monad-purple/10' : ''
-              }`}
-              onClick={() => handleRowClick(note)}
-              onKeyDown={(e) => handleKeyDown(e, note)}
-              role="button"
-              tabIndex={0}
-              data-selected={isSelected ? 'true' : undefined}
-            >
-              <td className="px-3 py-2 border-b border-monad-border font-mono text-xs">{shortenHex(note.commitment)}</td>
-              <td className="px-3 py-2 border-b border-monad-border font-mono text-xs">{shortenHex(note.asset)}</td>
-              <td className="px-3 py-2 border-b border-monad-border font-mono text-xs">{formatAmount(note.amount)}</td>
-              <td className="px-3 py-2 border-b border-monad-border font-mono text-xs">{formatAmount(note.debt)}</td>
-              <td className="px-3 py-2 border-b border-monad-border">
-                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${BADGE_STYLES[note.status] ?? ''}`} data-testid="status-badge">
-                  {note.status}
-                </span>
-              </td>
-            </tr>
-          );
-        })}
+        {notes.map((note) => (
+          <NoteRow
+            key={note.commitment}
+            note={note}
+            isSelected={selectedCommitment === note.commitment}
+            onSelect={onSelect}
+          />
+        ))}
       </tbody>
     </table>
   );

@@ -10,6 +10,7 @@ import { Spinner } from './Spinner.js';
 import { TokenBalance } from './TokenBalance.js';
 import { DenominationSelector } from './DenominationSelector.js';
 import { useOnChainDeposit } from '../hooks/useOnChainDeposit.js';
+import { useAnalytics } from '../hooks/useAnalytics.js';
 import { TransactionStepper } from './TransactionStepper.js';
 import type { StepperStep } from './TransactionStepper.js';
 import { INPUT, BTN_PRIMARY } from '../styles/shared.js';
@@ -38,6 +39,7 @@ export function DepositForm() {
     reset,
   } = useOnChainDeposit();
   const { showToast } = useToast();
+  const { track } = useAnalytics();
   const [amount, setAmount] = useState('');
   const [selectedDenom, setSelectedDenom] = useState<bigint | null>(null);
   const [asset, setAsset] = useState(WETH_ADDRESS);
@@ -101,12 +103,14 @@ export function DepositForm() {
     }
 
     try {
+      track('deposit_started');
       await executeDeposit({
         asset: asset as `0x${string}`,
         amount: depositAmount,
         protocolId: protocol,
         secretKey: secretKey as `0x${string}`,
       });
+      track('deposit_completed');
     } catch {
       showToast(t('deposit:toast.failed'), 'error');
     }

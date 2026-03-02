@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { useAppStore } from '../../src/store/useAppStore.js';
+import { useAppStore, TX_HISTORY_MAX } from '../../src/store/useAppStore.js';
 
 describe('useAppStore', () => {
   beforeEach(() => {
@@ -117,5 +117,20 @@ describe('useAppStore', () => {
 
     useAppStore.getState().setLanguage('ko');
     expect(useAppStore.getState().language).toBe('ko');
+  });
+
+  it('caps txHistory at TX_HISTORY_MAX entries', () => {
+    for (let i = 0; i < 250; i++) {
+      useAppStore.getState().addTx({
+        type: 'deposit',
+        txHash: `0x${i.toString(16).padStart(4, '0')}`,
+        timestamp: i,
+        status: 'confirmed',
+      });
+    }
+    const history = useAppStore.getState().txHistory;
+    expect(history).toHaveLength(TX_HISTORY_MAX);
+    // Newest first
+    expect(history[0].txHash).toBe(`0x${(249).toString(16).padStart(4, '0')}`);
   });
 });

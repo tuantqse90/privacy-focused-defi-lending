@@ -10,6 +10,8 @@ export interface TxHistoryEntry {
   status: 'pending' | 'confirmed' | 'failed';
 }
 
+export const TX_HISTORY_MAX = 200;
+
 export type Theme = 'dark' | 'light';
 
 export interface AppState {
@@ -67,7 +69,7 @@ export const useAppStore = create<AppState>()(
         set((state) => ({
           txHistory: state.txHistory.some((tx) => tx.txHash === entry.txHash)
             ? state.txHistory
-            : [entry, ...state.txHistory],
+            : [entry, ...state.txHistory].slice(0, TX_HISTORY_MAX),
         })),
 
       updateTxStatus: (txHash: string, status: TxHistoryEntry['status']) =>

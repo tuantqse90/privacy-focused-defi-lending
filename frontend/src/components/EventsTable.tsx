@@ -19,6 +19,30 @@ const EVENT_BADGE_STYLES: Record<string, string> = {
   Liquidate: 'border-monad-danger text-monad-danger',
 };
 
+const EventRow = React.memo(function EventRow({ event }: { event: EventEntry }) {
+  return (
+    <tr className="hover:bg-monad-purple/5 transition-colors">
+      <td className="px-3 py-2 border-b border-monad-border text-xs">{event.blockNumber}</td>
+      <td className="px-3 py-2 border-b border-monad-border text-xs">
+        <span className={`px-2 py-0.5 border rounded-full text-xs font-medium ${EVENT_BADGE_STYLES[event.eventType] ?? 'border-monad-muted text-monad-muted'}`}>
+          {event.eventType}
+        </span>
+      </td>
+      <td className="px-3 py-2 border-b border-monad-border font-mono text-xs">{shortenHex(event.commitment ?? event.nullifier ?? '—')}</td>
+      <td className="px-3 py-2 border-b border-monad-border font-mono text-xs">
+        <a
+          href={`https://explorer.monad.xyz/tx/${event.txHash}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-monad-purple hover:text-monad-cyan transition-colors"
+        >
+          {shortenHex(event.txHash)}
+        </a>
+      </td>
+    </tr>
+  );
+});
+
 export function EventsTable({ events }: { events: EventEntry[] }) {
   const { t } = useTranslation('explorer');
 
@@ -39,25 +63,7 @@ export function EventsTable({ events }: { events: EventEntry[] }) {
         </thead>
         <tbody>
           {events.map((e) => (
-            <tr key={e.id} className="hover:bg-monad-purple/5 transition-colors">
-              <td className="px-3 py-2 border-b border-monad-border text-xs">{e.blockNumber}</td>
-              <td className="px-3 py-2 border-b border-monad-border text-xs">
-                <span className={`px-2 py-0.5 border rounded-full text-xs font-medium ${EVENT_BADGE_STYLES[e.eventType] ?? 'border-monad-muted text-monad-muted'}`}>
-                  {e.eventType}
-                </span>
-              </td>
-              <td className="px-3 py-2 border-b border-monad-border font-mono text-xs">{shortenHex(e.commitment ?? e.nullifier ?? '—')}</td>
-              <td className="px-3 py-2 border-b border-monad-border font-mono text-xs">
-                <a
-                  href={`https://explorer.monad.xyz/tx/${e.txHash}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-monad-purple hover:text-monad-cyan transition-colors"
-                >
-                  {shortenHex(e.txHash)}
-                </a>
-              </td>
-            </tr>
+            <EventRow key={e.id} event={e} />
           ))}
         </tbody>
       </table>

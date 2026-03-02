@@ -6,6 +6,7 @@ import { ToastProvider } from './context/ToastContext.js';
 import { Spinner } from './components/Spinner.js';
 import { OnboardingOverlay } from './components/onboarding/OnboardingOverlay.js';
 import { loadLanguageBundle } from './i18n/index.js';
+import { useAnalytics } from './hooks/useAnalytics.js';
 
 const DashboardPage = React.lazy(() =>
   import('./pages/DashboardPage.js').then((m) => ({ default: m.DashboardPage })),
@@ -34,6 +35,11 @@ const DocsPage = React.lazy(() =>
 
 function PageRouter() {
   const { currentPage } = useAppStore();
+  const { track } = useAnalytics();
+
+  useEffect(() => {
+    track('page_viewed');
+  }, [currentPage, track]);
 
   switch (currentPage) {
     case 'deposit':

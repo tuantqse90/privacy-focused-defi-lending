@@ -66,3 +66,12 @@ groups:
         annotations:
           summary: "High liquidation failure rate"
           description: "More than 50% of liquidation attempts are failing over the last 10 minutes."
+
+      - alert: FrontendHighErrorRate
+        expr: sum(rate(frontend_errors_total[5m])) > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High frontend error rate"
+          description: "Frontend is reporting more than 1 error per second over the last 5 minutes."

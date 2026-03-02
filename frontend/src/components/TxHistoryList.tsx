@@ -21,6 +21,28 @@ const STATUS_STYLES: Record<string, string> = {
   pending: 'text-monad-warning',
 };
 
+interface TxHistoryRowProps {
+  entry: TxHistoryEntry;
+  t: (key: string) => string;
+}
+
+const TxHistoryRow = React.memo(function TxHistoryRow({ entry, t }: TxHistoryRowProps) {
+  return (
+    <tr data-testid="tx-history-row" className="hover:bg-monad-purple/5 transition-colors">
+      <td className="px-3 py-2 border-b border-monad-border text-xs">
+        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-monad-surface border border-monad-border">
+          {TYPE_KEYS[entry.type] ? t(TYPE_KEYS[entry.type]) : entry.type}
+        </span>
+      </td>
+      <td className="px-3 py-2 border-b border-monad-border font-mono text-xs">{shortenHex(entry.txHash)}</td>
+      <td className="px-3 py-2 border-b border-monad-border text-xs">
+        <span className={`font-medium ${STATUS_STYLES[entry.status] ?? ''}`}>{entry.status}</span>
+      </td>
+      <td className="px-3 py-2 border-b border-monad-border text-xs">{new Date(entry.timestamp).toLocaleTimeString()}</td>
+    </tr>
+  );
+});
+
 export function TxHistoryList({ entries }: TxHistoryListProps) {
   const { t } = useTranslation('dashboard');
   const { t: tCommon } = useTranslation('common');
@@ -45,19 +67,8 @@ export function TxHistoryList({ entries }: TxHistoryListProps) {
           </tr>
         </thead>
         <tbody>
-          {entries.map((entry, i) => (
-            <tr key={`${entry.txHash}-${i}`} data-testid="tx-history-row" className="hover:bg-monad-purple/5 transition-colors">
-              <td className="px-3 py-2 border-b border-monad-border text-xs">
-                <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-monad-surface border border-monad-border">
-                  {TYPE_KEYS[entry.type] ? t(TYPE_KEYS[entry.type]) : entry.type}
-                </span>
-              </td>
-              <td className="px-3 py-2 border-b border-monad-border font-mono text-xs">{shortenHex(entry.txHash)}</td>
-              <td className="px-3 py-2 border-b border-monad-border text-xs">
-                <span className={`font-medium ${STATUS_STYLES[entry.status] ?? ''}`}>{entry.status}</span>
-              </td>
-              <td className="px-3 py-2 border-b border-monad-border text-xs">{new Date(entry.timestamp).toLocaleTimeString()}</td>
-            </tr>
+          {entries.map((entry) => (
+            <TxHistoryRow key={entry.txHash} entry={entry} t={t} />
           ))}
         </tbody>
       </table>

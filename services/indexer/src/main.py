@@ -104,6 +104,10 @@ app.add_middleware(
 )
 app.add_middleware(MetricsMiddleware)
 
+# Frontend metrics routes (vitals, errors, analytics)
+from src.routes.frontend_metrics import router as frontend_metrics_router
+app.include_router(frontend_metrics_router)
+
 # Mount Prometheus metrics endpoint
 metrics_app = make_asgi_app()
 app.mount("/metrics", metrics_app)
