@@ -1,0 +1,48 @@
+{
+  "title": "สำรวจ",
+  "updated": "อัปเดต {{time}} ผ่าน {{source}}",
+  "merkleTree": {
+    "title": "ต้นไม้เมอร์เคิล",
+    "root": "รากต้นไม้",
+    "leaves": "ใบ",
+    "depth": "ความลึก",
+    "fill": "เติม"
+  },
+  "anonymitySet": {
+    "title": "ชุดความเป็นนิรนาม",
+    "activeNotes": "โน้ตที่ใช้งานอยู่",
+    "nullified": "ถูกยกเลิก",
+    "total": "ทั้งหมด",
+    "strong": "แข็งแกร่ง",
+    "moderate": "ปานกลาง",
+    "weak": "อ่อน"
+  },
+  "activity": {
+    "title": "กิจกรรมโปรโตคอล",
+    "noActivity": "ยังไม่มีกิจกรรม"
+  },
+  "anonymity": {
+    "label": "ความเป็นนิรนาม",
+    "deposits": "การฝากเงิน"
+  },
+  "events": {
+    "title": "เหตุการณ์ล่าสุด",
+    "block": "บล็อก",
+    "type": "ประเภท",
+    "commitmentNullifier": "คอมมิทเมนต์ / Nullifier",
+    "txHash": "แฮชธุรกรรม",
+    "noEvents": "ยังไม่มีเหตุการณ์ที่บันทึกไว้"
+  },
+  "lookup": {
+    "title": "ค้นหาคอมมิทเมนต์",
+    "placeholder": "ใส่แฮชคอมมิทเมนต์ (0x...)",
+    "searching": "กำลังค้นหา...",
+    "notFound": "ไม่พบคอมมิทเมนต์สำหรับแฮชนี้",
+    "status": "สถานะ",
+    "block": "บล็อก",
+    "txHash": "แฮชธุรกรรม",
+    "encryptedData": "ข้อมูลที่เข้ารหัส",
+    "storageMode": "โหมดจัดเก็บ",
+    "keyVersion": "เวอร์ชันกุญแจ"
+  }
+}

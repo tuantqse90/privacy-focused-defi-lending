@@ -1,0 +1,50 @@
+{
+  "title": "설정",
+  "wallet": {
+    "title": "지갑 연결",
+    "status": "상태:",
+    "connected": "연결됨",
+    "notConnected": "연결되지 않음",
+    "disconnect": "지갑 연결 해제"
+  },
+  "language": {
+    "title": "언어",
+    "description": "원하는 표시 언어를 선택하세요."
+  },
+  "viewKey": {
+    "title": "뷰 키 내보내기",
+    "description": "감사 또는 규정 준수를 위해 뷰 키 번들을 내보냅니다. 이것은 암호화된 포지션에 대한 읽기 전용 접근을 허용합니다.",
+    "export": "뷰 키 내보내기",
+    "copy": "복사"
+  },
+  "backup": {
+    "title": "노트 백업 및 복원",
+    "description": "안전 보관을 위해 노트를 암호화하여 다운로드하거나 이전 백업에서 복원합니다.",
+    "passwordPlaceholder": "백업 비밀번호",
+    "backup": "백업",
+    "restore": "복원",
+    "downloaded": "백업 다운로드됨",
+    "passwordRequired": "백업 암호화를 위해 비밀번호가 필요합니다",
+    "restorePasswordRequired": "복원을 위해 비밀번호가 필요합니다"
+  },
+  "manualKey": {
+    "title": "수동 키 재정의",
+    "description": "개발 및 테스트용. 지갑에서 파생된 프라이버시 키를 재정의합니다.",
+    "placeholder": "0x...",
+    "submit": "키 설정",
+    "required": "비밀 키가 필요합니다",
+    "invalidHex": "잘못된 16진수 형식. 0x로 시작해야 합니다"
+  },
+  "config": {
+    "title": "구성",
+    "rpc": "RPC",
+    "vault": "Vault",
+    "relayer": "Relayer",
+    "indexer": "Indexer",
+    "notConfigured": "구성되지 않음"
+  },
+  "txHistory": {
+    "title": "거래 내역",
+    "noTransactions": "아직 거래가 없습니다"
+  }
+}

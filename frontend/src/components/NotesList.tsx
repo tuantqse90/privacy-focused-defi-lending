@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import type { Note } from '@privacy-defi/sdk';
 import { formatAmount, shortenHex } from '../utils/format.js';
 
@@ -15,10 +16,12 @@ const BADGE_STYLES: Record<string, string> = {
 };
 
 export function NotesList({ notes, onSelect, selectedCommitment }: NotesListProps) {
+  const { t } = useTranslation('dashboard');
+
   if (notes.length === 0) {
     return (
       <div className="text-monad-muted py-8 text-center bg-monad-surface rounded-xl" data-testid="notes-empty">
-        No notes yet. Deposit collateral to create your first private position.
+        {t('notes.emptyMessage')}
       </div>
     );
   }
@@ -38,11 +41,11 @@ export function NotesList({ notes, onSelect, selectedCommitment }: NotesListProp
     <table className="w-full border-collapse" data-testid="notes-list">
       <thead>
         <tr>
-          <th className="text-left px-3 py-2 text-sm text-monad-muted font-medium border-b border-monad-border">Commitment</th>
-          <th className="text-left px-3 py-2 text-sm text-monad-muted font-medium border-b border-monad-border">Asset</th>
-          <th className="text-left px-3 py-2 text-sm text-monad-muted font-medium border-b border-monad-border">Amount</th>
-          <th className="text-left px-3 py-2 text-sm text-monad-muted font-medium border-b border-monad-border">Debt</th>
-          <th className="text-left px-3 py-2 text-sm text-monad-muted font-medium border-b border-monad-border">Status</th>
+          <th className="text-left px-3 py-2 text-sm text-monad-muted font-medium border-b border-monad-border">{t('notes.commitment')}</th>
+          <th className="text-left px-3 py-2 text-sm text-monad-muted font-medium border-b border-monad-border">{t('notes.asset')}</th>
+          <th className="text-left px-3 py-2 text-sm text-monad-muted font-medium border-b border-monad-border">{t('notes.amount')}</th>
+          <th className="text-left px-3 py-2 text-sm text-monad-muted font-medium border-b border-monad-border">{t('notes.debt')}</th>
+          <th className="text-left px-3 py-2 text-sm text-monad-muted font-medium border-b border-monad-border">{t('notes.status')}</th>
         </tr>
       </thead>
       <tbody>

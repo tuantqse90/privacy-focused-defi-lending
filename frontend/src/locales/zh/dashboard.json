@@ -1,0 +1,53 @@
+{
+  "title": "仪表板",
+  "stats": {
+    "activeNotes": "活跃票据",
+    "totalCollateral": "总抵押品",
+    "totalDebt": "总债务",
+    "anonymitySet": "匿名集",
+    "wethBalance": "WETH余额",
+    "usdcBalance": "USDC余额"
+  },
+  "sections": {
+    "yourNotes": "我的票据",
+    "txHistory": "交易历史"
+  },
+  "empty": {
+    "title": "暂无活跃票据",
+    "description": "通过三个步骤开始隐私DeFi借贷。",
+    "depositTitle": "存入",
+    "depositDesc": "将代币存入隐私金库，创建您的第一个私密票据。",
+    "borrowTitle": "借款",
+    "borrowDesc": "在保持仓位隐私的同时以抵押品借款。",
+    "withdrawTitle": "提取",
+    "withdrawDesc": "以不可链接的隐私方式提取至任何地址。",
+    "cta": "进行首次存入"
+  },
+  "notes": {
+    "emptyMessage": "暂无票据。存入抵押品以创建您的第一个私密仓位。",
+    "commitment": "承诺值",
+    "asset": "资产",
+    "amount": "金额",
+    "debt": "债务",
+    "status": "状态"
+  },
+  "noteDetail": {
+    "title": "票据详情",
+    "commitment": "承诺值",
+    "asset": "资产",
+    "collateral": "抵押品",
+    "debt": "债务",
+    "healthFactor": "健康因子",
+    "protocol": "协议",
+    "leafIndex": "叶节点索引",
+    "status": "状态"
+  },
+  "txHistory": {
+    "noTransactions": "暂无交易",
+    "deposit": "存入",
+    "borrow": "借款",
+    "repay": "还款",
+    "withdraw": "提取",
+    "liquidate": "清算"
+  }
+}

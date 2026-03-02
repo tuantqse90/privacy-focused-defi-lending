@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { FileText, ArrowLeft } from 'lucide-react';
@@ -18,27 +19,28 @@ import tutorialJaMd from '../../../docs/TUTORIAL_JA.md?raw';
 
 interface DocEntry {
   id: string;
-  title: string;
-  description: string;
+  titleKey: string;
+  descriptionKey: string;
   content: string;
 }
 
 const DOCS: DocEntry[] = [
-  { id: 'whitepaper', title: 'Whitepaper', description: 'ShadowLend protocol overview for investors and researchers', content: whitepaperMd },
-  { id: 'technical-spec', title: 'Technical Spec', description: 'Full system architecture, contract specs, circuit specs, API reference', content: technicalSpecMd },
-  { id: 'sdk-docs', title: 'SDK Reference', description: 'TypeScript SDK classes, methods, cookbook examples, React hooks', content: sdkDocsMd },
-  { id: 'tutorial-en', title: 'Tutorial (EN)', description: 'Step-by-step guide to using ShadowLend', content: tutorialEnMd },
-  { id: 'tutorial-vi', title: 'Hướng dẫn (VI)', description: 'Hướng dẫn sử dụng ShadowLend bằng tiếng Việt', content: tutorialViMd },
-  { id: 'tutorial-th', title: 'คู่มือ (TH)', description: 'คู่มือการใช้งาน ShadowLend ภาษาไทย', content: tutorialThMd },
-  { id: 'tutorial-ko', title: '가이드 (KO)', description: 'ShadowLend 사용 가이드 한국어', content: tutorialKoMd },
-  { id: 'tutorial-zh', title: '指南 (ZH)', description: 'ShadowLend 使用指南 中文', content: tutorialZhMd },
-  { id: 'tutorial-ja', title: 'ガイド (JA)', description: 'ShadowLend ユーザーガイド 日本語', content: tutorialJaMd },
-  { id: 'tokenomics', title: 'Tokenomics', description: 'Fee architecture, relayer economics, liquidation incentives', content: tokenomicsMd },
-  { id: 'threat-model', title: 'Threat Model', description: 'Adversary profiles, privacy analysis, incident response', content: threatModelMd },
-  { id: 'compliance', title: 'Compliance', description: 'View keys, sanctions screening, KYC tiers, GDPR, regulatory analysis', content: complianceMd },
+  { id: 'whitepaper', titleKey: 'items.whitepaper.title', descriptionKey: 'items.whitepaper.description', content: whitepaperMd },
+  { id: 'technical-spec', titleKey: 'items.technicalSpec.title', descriptionKey: 'items.technicalSpec.description', content: technicalSpecMd },
+  { id: 'sdk-docs', titleKey: 'items.sdkReference.title', descriptionKey: 'items.sdkReference.description', content: sdkDocsMd },
+  { id: 'tutorial-en', titleKey: 'items.tutorialEn.title', descriptionKey: 'items.tutorialEn.description', content: tutorialEnMd },
+  { id: 'tutorial-vi', titleKey: 'items.tutorialVi.title', descriptionKey: 'items.tutorialVi.description', content: tutorialViMd },
+  { id: 'tutorial-th', titleKey: 'items.tutorialTh.title', descriptionKey: 'items.tutorialTh.description', content: tutorialThMd },
+  { id: 'tutorial-ko', titleKey: 'items.tutorialKo.title', descriptionKey: 'items.tutorialKo.description', content: tutorialKoMd },
+  { id: 'tutorial-zh', titleKey: 'items.tutorialZh.title', descriptionKey: 'items.tutorialZh.description', content: tutorialZhMd },
+  { id: 'tutorial-ja', titleKey: 'items.tutorialJa.title', descriptionKey: 'items.tutorialJa.description', content: tutorialJaMd },
+  { id: 'tokenomics', titleKey: 'items.tokenomics.title', descriptionKey: 'items.tokenomics.description', content: tokenomicsMd },
+  { id: 'threat-model', titleKey: 'items.threatModel.title', descriptionKey: 'items.threatModel.description', content: threatModelMd },
+  { id: 'compliance', titleKey: 'items.compliance.title', descriptionKey: 'items.compliance.description', content: complianceMd },
 ];
 
 export function DocsPage() {
+  const { t } = useTranslation('docs');
   const [selectedDoc, setSelectedDoc] = useState<string | null>(null);
 
   const doc = selectedDoc ? DOCS.find((d) => d.id === selectedDoc) : null;
@@ -52,7 +54,7 @@ export function DocsPage() {
           data-testid="docs-back"
         >
           <ArrowLeft size={16} />
-          <span>Back to docs</span>
+          <span>{t('backToDocs')}</span>
         </button>
 
         <div className="prose prose-invert max-w-none
@@ -84,8 +86,8 @@ export function DocsPage() {
 
   return (
     <div data-testid="docs-list">
-      <h1 className="text-2xl font-bold text-monad-text mb-2">Documentation</h1>
-      <p className="text-monad-muted mb-6">Protocol documentation, specs, and guides.</p>
+      <h1 className="text-2xl font-bold text-monad-text mb-2">{t('title')}</h1>
+      <p className="text-monad-muted mb-6">{t('description')}</p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {DOCS.map((d) => (
@@ -99,8 +101,8 @@ export function DocsPage() {
               <FileText size={20} />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-monad-text mb-1">{d.title}</h3>
-              <p className="text-xs text-monad-muted leading-relaxed">{d.description}</p>
+              <h3 className="text-sm font-semibold text-monad-text mb-1">{t(d.titleKey)}</h3>
+              <p className="text-xs text-monad-muted leading-relaxed">{t(d.descriptionKey)}</p>
             </div>
           </button>
         ))}

@@ -35,7 +35,7 @@ describe('WithdrawPage', () => {
     renderWithProviders(<WithdrawPage />);
 
     await waitFor(() => {
-      expect(screen.getByText('Withdraw')).toBeDefined();
+      expect(screen.getByText('title')).toBeDefined();
     });
   });
 });

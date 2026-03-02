@@ -33,7 +33,7 @@ describe('BorrowForm', () => {
     fireEvent.click(screen.getByTestId('borrow-submit'));
 
     await waitFor(() => {
-      expect(screen.getByTestId('validation-error').textContent).toContain('select a note');
+      expect(screen.getByTestId('validation-error').textContent).toContain('validation.selectNote');
     });
   });
 
@@ -57,7 +57,7 @@ describe('BorrowForm', () => {
     });
 
     const btn = screen.getByTestId('borrow-submit');
-    expect(btn.textContent).toContain('Borrow');
+    expect(btn.textContent).toContain('form.submit');
   });
 
   it('shows error-actions with retry button on error', async () => {

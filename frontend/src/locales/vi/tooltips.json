@@ -1,0 +1,42 @@
+{
+  "anonymitySet": {
+    "title": "Tập ẩn danh",
+    "description": "Số lượng ghi chú hoạt động sử dụng cùng mệnh giá. Càng nhiều người dùng trong cùng mệnh giá, quyền riêng tư càng mạnh — người quan sát không thể phân biệt khoản nạp của bạn với người khác."
+  },
+  "healthFactor": {
+    "title": "Hệ số sức khỏe",
+    "description": "Tỷ lệ giá trị tài sản thế chấp so với nợ vay. Dưới 1.0, vị thế có thể bị thanh lý. Mạch ZK chứng minh vị thế khỏe mạnh mà không tiết lộ số tiền chính xác."
+  },
+  "denominations": {
+    "title": "Mệnh giá cố định",
+    "description": "Nạp tiền sử dụng số tiền cố định (0.1, 1, 10, 100 ETH) nên mỗi khoản nạp trong cùng mệnh giá trông giống nhau trên chuỗi. Điều này ngăn chặn các cuộc tấn công tương quan dựa trên số tiền."
+  },
+  "nullifier": {
+    "title": "Bộ vô hiệu",
+    "description": "Giá trị duy nhất được tạo từ khóa bí mật và ghi chú. Khi bạn sử dụng ghi chú, bộ vô hiệu được công bố để ngăn chi tiêu kép — mà không tiết lộ ghi chú nào đã được sử dụng."
+  },
+  "merkleTree": {
+    "title": "Cây Merkle",
+    "description": "Cây chỉ-thêm lưu trữ tất cả cam kết ghi chú. Chứng minh ZK cho thấy ghi chú tồn tại trong cây mà không tiết lộ nó chiếm lá nào."
+  },
+  "privacyKey": {
+    "title": "Khóa riêng tư",
+    "description": "Được tạo từ chữ ký ví. Dùng để tạo cam kết ghi chú và chứng minh ZK. Nó không bao giờ rời khỏi trình duyệt và không ai khác có thể khôi phục."
+  },
+  "zkProof": {
+    "title": "Chứng minh ZK",
+    "description": "Chứng minh Không-Kiến-thức chứng minh giao dịch hợp lệ (quyền sở hữu đúng, tài sản thế chấp đủ) mà không tiết lộ các giá trị cơ bản."
+  },
+  "relayer": {
+    "title": "Bộ chuyển tiếp",
+    "description": "Dịch vụ chuyển tiếp không gas gửi giao dịch lên chuỗi. Bộ chuyển tiếp không thể xem dữ liệu riêng tư — chỉ chứng minh và đầu vào công khai."
+  },
+  "freshAddress": {
+    "title": "Địa chỉ mới",
+    "description": "Sử dụng địa chỉ Ethereum mới cho rút tiền để phá vỡ liên kết giữa nạp và rút. Điều này tối đa hóa quyền riêng tư giao dịch."
+  },
+  "noteStatus": {
+    "title": "Trạng thái ghi chú",
+    "description": "Ghi chú hoạt động giữ tài sản và có thể dùng để vay hoặc rút. Ghi chú đã sử dụng đã bị vô hiệu (tiêu thụ) trong giao dịch."
+  }
+}

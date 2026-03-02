@@ -1,0 +1,74 @@
+{
+  "appName": "ShadowLend",
+  "poweredBy": "由...提供支持",
+  "skipToContent": "跳至内容",
+  "nav": {
+    "dashboard": "仪表板",
+    "deposit": "存入",
+    "borrow": "借款",
+    "repay": "还款",
+    "withdraw": "提取",
+    "explorer": "浏览器",
+    "docs": "文档",
+    "settings": "设置"
+  },
+  "theme": {
+    "darkMode": "深色模式",
+    "lightMode": "浅色模式",
+    "switchToDark": "切换到深色模式",
+    "switchToLight": "切换到浅色模式"
+  },
+  "sidebar": {
+    "collapse": "折叠",
+    "expand": "展开侧栏",
+    "collapseSidebar": "折叠侧栏"
+  },
+  "wallet": {
+    "connect": "连接钱包",
+    "wrongNetwork": "网络错误"
+  },
+  "status": {
+    "pending": "待处理",
+    "confirmed": "已确认",
+    "failed": "失败",
+    "active": "活跃",
+    "spent": "已使用"
+  },
+  "actions": {
+    "retry": "重试",
+    "refresh": "刷新",
+    "back": "返回",
+    "next": "下一步",
+    "skip": "跳过",
+    "search": "搜索",
+    "copy": "复制",
+    "copied": "已复制",
+    "close": "关闭",
+    "max": "最大"
+  },
+  "labels": {
+    "asset": "资产",
+    "amount": "金额",
+    "status": "状态",
+    "type": "类型",
+    "block": "区块",
+    "txHash": "交易哈希",
+    "time": "时间",
+    "none": "无",
+    "available": "可用",
+    "notAvailable": "不可用"
+  },
+  "health": {
+    "prefix": "HF:",
+    "safe": "安全"
+  },
+  "tokens": {
+    "weth": "WETH",
+    "usdc": "USDC"
+  },
+  "protocols": {
+    "morpho": "Morpho V2",
+    "curvance": "Curvance",
+    "townSquare": "TownSquare"
+  }
+}

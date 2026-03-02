@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { Note } from '@privacy-defi/sdk';
 import { useNotes } from '@privacy-defi/react';
 import { useAppStore } from '../store/useAppStore.js';
@@ -11,6 +12,7 @@ import { useOnChainWithdraw } from '../hooks/useOnChainWithdraw.js';
 import { INPUT, BTN_PRIMARY } from '../styles/shared.js';
 
 export function WithdrawForm() {
+  const { t } = useTranslation(['withdraw', 'common']);
   const { secretKey, addTx } = useAppStore();
   const { activeNotes } = useNotes();
   const {
@@ -35,40 +37,40 @@ export function WithdrawForm() {
     if (step === 'confirmed' && txHash && toastedTxRef.current !== txHash) {
       toastedTxRef.current = txHash;
       addTx({ type: 'withdraw', txHash, timestamp: Date.now(), status: 'confirmed' });
-      showToast('Withdrawal confirmed on-chain', 'success');
+      showToast(t('withdraw:toast.confirmed'), 'success');
     }
-  }, [step, txHash, addTx, showToast]);
+  }, [step, txHash, addTx, showToast, t]);
 
   useEffect(() => {
     if (step === 'confirming') {
-      showToast('Transaction submitted — waiting for confirmation...', 'info');
+      showToast(t('deposit:toast.submitted', { defaultValue: 'Transaction submitted \u2014 waiting for confirmation...' }), 'info');
     }
-  }, [step, showToast]);
+  }, [step, showToast, t]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setValidationError('');
 
     if (!secretKey) {
-      setValidationError('Please connect first');
+      setValidationError(t('deposit:form.connectFirst', { defaultValue: 'Please connect first' }));
       return;
     }
     if (!selectedNote) {
-      setValidationError('Please select a note');
+      setValidationError(t('borrow:validation.selectNote', { defaultValue: 'Please select a note' }));
       return;
     }
     if (!amount.trim()) {
-      setValidationError('Amount is required');
+      setValidationError(t('borrow:validation.amountRequired', { defaultValue: 'Amount is required' }));
       return;
     }
     if (!recipient.trim() || !/^0x[0-9a-fA-F]{40}$/.test(recipient.trim())) {
-      setValidationError('Valid recipient address required');
+      setValidationError(t('borrow:validation.validRecipient', { defaultValue: 'Valid recipient address required' }));
       return;
     }
 
     const withdrawAmount = parseAmount(amount);
     if (withdrawAmount > selectedNote.amount) {
-      setValidationError('Withdraw amount exceeds balance');
+      setValidationError(t('withdraw:validation.exceedsBalance'));
       return;
     }
 
@@ -81,14 +83,14 @@ export function WithdrawForm() {
         maxRelayerFee: parseAmount('0.001'),
       });
     } catch {
-      showToast('Withdrawal failed', 'error');
+      showToast(t('withdraw:toast.failed'), 'error');
     }
   };
 
   return (
     <form className="glass-card p-6 max-w-lg space-y-4" onSubmit={handleSubmit} data-testid="withdraw-form">
       <div>
-        <label htmlFor="withdraw-note" className="block text-sm text-monad-muted mb-1">Select Note</label>
+        <label htmlFor="withdraw-note" className="block text-sm text-monad-muted mb-1">{t('withdraw:form.selectNote')}</label>
         <select
           id="withdraw-note"
           value={selectedNote?.commitment ?? ''}
@@ -99,17 +101,17 @@ export function WithdrawForm() {
           className={`${INPUT} cursor-pointer`}
           data-testid="withdraw-note-select"
         >
-          <option value="">-- Select a note --</option>
+          <option value="">{t('borrow:form.selectPlaceholder', { defaultValue: '-- Select a note --' })}</option>
           {activeNotes.map((note) => (
             <option key={note.commitment} value={note.commitment}>
-              {shortenHex(note.commitment)} — {formatAmount(note.amount)} available
+              {shortenHex(note.commitment)} — {formatAmount(note.amount)} {t('withdraw:form.available')}
             </option>
           ))}
         </select>
       </div>
 
       <div>
-        <label htmlFor="withdraw-amount" className="block text-sm text-monad-muted mb-1">Withdraw Amount</label>
+        <label htmlFor="withdraw-amount" className="block text-sm text-monad-muted mb-1">{t('withdraw:form.withdrawAmount')}</label>
         <input
           id="withdraw-amount"
           type="text"
@@ -122,7 +124,7 @@ export function WithdrawForm() {
       </div>
 
       <div>
-        <label htmlFor="withdraw-recipient" className="block text-sm text-monad-muted mb-1">Recipient Address</label>
+        <label htmlFor="withdraw-recipient" className="block text-sm text-monad-muted mb-1">{t('withdraw:form.recipientAddress')}</label>
         <input
           id="withdraw-recipient"
           type="text"
@@ -142,7 +144,7 @@ export function WithdrawForm() {
         disabled={isLoading}
         data-testid="withdraw-submit"
       >
-        {isLoading ? <><Spinner size="sm" /> {stepLabel}</> : 'Withdraw'}
+        {isLoading ? <><Spinner size="sm" /> {stepLabel}</> : t('withdraw:form.submit')}
       </button>
 
       {validationError && <p className="text-monad-danger text-sm mt-2" data-testid="validation-error">{validationError}</p>}
@@ -150,7 +152,7 @@ export function WithdrawForm() {
         <div className="flex items-center gap-3 mt-2" data-testid="error-actions">
           <p className="text-monad-danger text-sm" data-testid="withdraw-error">{error.message}</p>
           <button type="button" className="px-3 py-1 rounded text-xs bg-monad-surface border border-monad-border text-monad-text hover:border-monad-purple transition-colors" onClick={reset} data-testid="retry-btn">
-            Retry
+            {t('common:actions.retry')}
           </button>
         </div>
       )}

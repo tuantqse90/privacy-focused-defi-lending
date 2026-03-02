@@ -78,19 +78,19 @@ describe('ExplorerPage', () => {
 
   it('shows Strong anonymity badge when active >= 100', () => {
     renderWithProviders(<ExplorerPage />);
-    expect(screen.getByTestId('anon-strength').textContent).toBe('Strong');
+    expect(screen.getByTestId('anon-strength').textContent).toBe('anonymitySet.strong');
   });
 
   it('shows Moderate anonymity badge when active 10-99', () => {
     mockExplorerData = { ...MOCK_DATA, anonymity: { active: 50, nullified: 10, total: 60 } };
     renderWithProviders(<ExplorerPage />);
-    expect(screen.getByTestId('anon-strength').textContent).toBe('Moderate');
+    expect(screen.getByTestId('anon-strength').textContent).toBe('anonymitySet.moderate');
   });
 
   it('shows Weak anonymity badge when active < 10', () => {
     mockExplorerData = { ...MOCK_DATA, anonymity: { active: 3, nullified: 1, total: 4 } };
     renderWithProviders(<ExplorerPage />);
-    expect(screen.getByTestId('anon-strength').textContent).toBe('Weak');
+    expect(screen.getByTestId('anon-strength').textContent).toBe('anonymitySet.weak');
   });
 
   it('renders protocol activity bars', () => {

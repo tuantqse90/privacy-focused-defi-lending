@@ -35,7 +35,7 @@ describe('BorrowPage', () => {
     renderWithProviders(<BorrowPage />);
 
     await waitFor(() => {
-      expect(screen.getByTestId('borrow-page').querySelector('h2')?.textContent).toBe('Borrow');
+      expect(screen.getByTestId('borrow-page').querySelector('h2')?.textContent).toBe('title');
     });
   });
 });

@@ -1,0 +1,53 @@
+{
+  "title": "대시보드",
+  "stats": {
+    "activeNotes": "활성 노트",
+    "totalCollateral": "총 담보",
+    "totalDebt": "총 부채",
+    "anonymitySet": "익명 집합",
+    "wethBalance": "WETH 잔액",
+    "usdcBalance": "USDC 잔액"
+  },
+  "sections": {
+    "yourNotes": "내 노트",
+    "txHistory": "거래 내역"
+  },
+  "empty": {
+    "title": "활성 노트 없음",
+    "description": "세 단계로 프라이버시 DeFi 대출을 시작하세요.",
+    "depositTitle": "입금",
+    "depositDesc": "프라이버시 금고에 토큰을 입금하여 첫 번째 프라이빗 노트를 만드세요.",
+    "borrowTitle": "대출",
+    "borrowDesc": "포지션을 비공개로 유지하면서 담보로 대출하세요.",
+    "withdrawTitle": "출금",
+    "withdrawDesc": "연결 불가능한 프라이버시로 모든 주소로 출금하세요.",
+    "cta": "첫 번째 입금하기"
+  },
+  "notes": {
+    "emptyMessage": "아직 노트가 없습니다. 담보를 입금하여 첫 번째 프라이빗 포지션을 만드세요.",
+    "commitment": "커밋먼트",
+    "asset": "자산",
+    "amount": "수량",
+    "debt": "부채",
+    "status": "상태"
+  },
+  "noteDetail": {
+    "title": "노트 상세",
+    "commitment": "커밋먼트",
+    "asset": "자산",
+    "collateral": "담보",
+    "debt": "부채",
+    "healthFactor": "건전성 지표",
+    "protocol": "프로토콜",
+    "leafIndex": "리프 인덱스",
+    "status": "상태"
+  },
+  "txHistory": {
+    "noTransactions": "아직 거래가 없습니다",
+    "deposit": "입금",
+    "borrow": "대출",
+    "repay": "상환",
+    "withdraw": "출금",
+    "liquidate": "청산"
+  }
+}

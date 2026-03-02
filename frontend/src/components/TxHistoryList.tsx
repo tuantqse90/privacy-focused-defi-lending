@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import type { TxHistoryEntry } from '../store/useAppStore.js';
 import { shortenHex } from '../utils/format.js';
 
@@ -6,12 +7,12 @@ export interface TxHistoryListProps {
   entries: TxHistoryEntry[];
 }
 
-const TYPE_LABELS: Record<string, string> = {
-  deposit: 'Deposit',
-  borrow: 'Borrow',
-  repay: 'Repay',
-  withdraw: 'Withdraw',
-  liquidate: 'Liquidate',
+const TYPE_KEYS: Record<string, string> = {
+  deposit: 'txHistory.deposit',
+  borrow: 'txHistory.borrow',
+  repay: 'txHistory.repay',
+  withdraw: 'txHistory.withdraw',
+  liquidate: 'txHistory.liquidate',
 };
 
 const STATUS_STYLES: Record<string, string> = {
@@ -21,10 +22,13 @@ const STATUS_STYLES: Record<string, string> = {
 };
 
 export function TxHistoryList({ entries }: TxHistoryListProps) {
+  const { t } = useTranslation('dashboard');
+  const { t: tCommon } = useTranslation('common');
+
   if (entries.length === 0) {
     return (
       <div className="text-monad-muted text-sm" data-testid="tx-history-list">
-        <p>No transactions yet</p>
+        <p>{t('txHistory.noTransactions')}</p>
       </div>
     );
   }
@@ -34,10 +38,10 @@ export function TxHistoryList({ entries }: TxHistoryListProps) {
       <table className="w-full border-collapse">
         <thead>
           <tr>
-            <th className="text-left px-3 py-2 text-sm text-monad-muted font-medium border-b border-monad-border">Type</th>
-            <th className="text-left px-3 py-2 text-sm text-monad-muted font-medium border-b border-monad-border">Tx Hash</th>
-            <th className="text-left px-3 py-2 text-sm text-monad-muted font-medium border-b border-monad-border">Status</th>
-            <th className="text-left px-3 py-2 text-sm text-monad-muted font-medium border-b border-monad-border">Time</th>
+            <th className="text-left px-3 py-2 text-sm text-monad-muted font-medium border-b border-monad-border">{tCommon('labels.type')}</th>
+            <th className="text-left px-3 py-2 text-sm text-monad-muted font-medium border-b border-monad-border">{tCommon('labels.txHash')}</th>
+            <th className="text-left px-3 py-2 text-sm text-monad-muted font-medium border-b border-monad-border">{tCommon('labels.status')}</th>
+            <th className="text-left px-3 py-2 text-sm text-monad-muted font-medium border-b border-monad-border">{tCommon('labels.time')}</th>
           </tr>
         </thead>
         <tbody>
@@ -45,7 +49,7 @@ export function TxHistoryList({ entries }: TxHistoryListProps) {
             <tr key={`${entry.txHash}-${i}`} data-testid="tx-history-row" className="hover:bg-monad-purple/5 transition-colors">
               <td className="px-3 py-2 border-b border-monad-border text-xs">
                 <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-monad-surface border border-monad-border">
-                  {TYPE_LABELS[entry.type] ?? entry.type}
+                  {TYPE_KEYS[entry.type] ? t(TYPE_KEYS[entry.type]) : entry.type}
                 </span>
               </td>
               <td className="px-3 py-2 border-b border-monad-border font-mono text-xs">{shortenHex(entry.txHash)}</td>

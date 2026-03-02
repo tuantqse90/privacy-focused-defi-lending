@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { shortenHex } from '../utils/format.js';
 
 interface EventEntry {
@@ -19,8 +20,10 @@ const EVENT_BADGE_STYLES: Record<string, string> = {
 };
 
 export function EventsTable({ events }: { events: EventEntry[] }) {
+  const { t } = useTranslation('explorer');
+
   if (events.length === 0) {
-    return <div className="text-monad-muted py-8 text-center bg-monad-surface rounded-xl" data-testid="events-empty">No events recorded yet</div>;
+    return <div className="text-monad-muted py-8 text-center bg-monad-surface rounded-xl" data-testid="events-empty">{t('events.noEvents')}</div>;
   }
 
   return (
@@ -28,10 +31,10 @@ export function EventsTable({ events }: { events: EventEntry[] }) {
       <table className="w-full border-collapse">
         <thead>
           <tr>
-            <th className="text-left px-3 py-2 text-sm text-monad-muted font-medium border-b border-monad-border whitespace-nowrap">Block</th>
-            <th className="text-left px-3 py-2 text-sm text-monad-muted font-medium border-b border-monad-border whitespace-nowrap">Type</th>
-            <th className="text-left px-3 py-2 text-sm text-monad-muted font-medium border-b border-monad-border whitespace-nowrap">Commitment / Nullifier</th>
-            <th className="text-left px-3 py-2 text-sm text-monad-muted font-medium border-b border-monad-border whitespace-nowrap">Tx Hash</th>
+            <th className="text-left px-3 py-2 text-sm text-monad-muted font-medium border-b border-monad-border whitespace-nowrap">{t('events.block')}</th>
+            <th className="text-left px-3 py-2 text-sm text-monad-muted font-medium border-b border-monad-border whitespace-nowrap">{t('events.type')}</th>
+            <th className="text-left px-3 py-2 text-sm text-monad-muted font-medium border-b border-monad-border whitespace-nowrap">{t('events.commitmentNullifier')}</th>
+            <th className="text-left px-3 py-2 text-sm text-monad-muted font-medium border-b border-monad-border whitespace-nowrap">{t('events.txHash')}</th>
           </tr>
         </thead>
         <tbody>

@@ -24,6 +24,8 @@ export interface AppState {
   onboardingCompleted: Record<string, boolean>;
   /** Tracks which feature highlights have been seen. */
   seenFeatures: Record<string, boolean>;
+  /** Preferred display language (persisted). */
+  language: string;
   setSecretKey: (key: string) => void;
   clearSecretKey: () => void;
   setWalletAddress: (address: string) => void;
@@ -36,6 +38,7 @@ export interface AppState {
   setLastSyncedBlock: (block: number) => void;
   markOnboardingComplete: (address: string) => void;
   markFeatureSeen: (featureId: string) => void;
+  setLanguage: (lang: string) => void;
 }
 
 export const useAppStore = create<AppState>()(
@@ -50,6 +53,7 @@ export const useAppStore = create<AppState>()(
       sidebarCollapsed: false,
       onboardingCompleted: {},
       seenFeatures: {},
+      language: 'en',
 
       setSecretKey: (key: string) => set({ secretKey: key }),
       clearSecretKey: () => set({ secretKey: '' }),
@@ -84,6 +88,8 @@ export const useAppStore = create<AppState>()(
         set((state) => ({
           seenFeatures: { ...state.seenFeatures, [featureId]: true },
         })),
+
+      setLanguage: (lang: string) => set({ language: lang }),
     }),
     {
       name: 'privacy-defi-app',
@@ -93,6 +99,7 @@ export const useAppStore = create<AppState>()(
         theme: state.theme,
         onboardingCompleted: state.onboardingCompleted,
         seenFeatures: state.seenFeatures,
+        language: state.language,
       }),
     },
   ),

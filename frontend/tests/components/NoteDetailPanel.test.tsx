@@ -60,14 +60,14 @@ describe('NoteDetailPanel', () => {
   it('shows None for zero debt', () => {
     render(<NoteDetailPanel note={mockNoteNoDebt} />);
     const debtEl = screen.getByTestId('detail-debt');
-    expect(debtEl.textContent).toContain('None');
+    expect(debtEl.textContent).toContain('labels.none');
     expect(screen.queryByTestId('detail-health')).toBeNull();
   });
 
   it('shows Pending when leafIndex is undefined', () => {
     render(<NoteDetailPanel note={mockNoteNoDebt} />);
     const leafEl = screen.getByTestId('detail-leaf-index');
-    expect(leafEl.textContent).toContain('Pending');
+    expect(leafEl.textContent).toContain('status.pending');
   });
 
   it('calls onClose when close button clicked', () => {

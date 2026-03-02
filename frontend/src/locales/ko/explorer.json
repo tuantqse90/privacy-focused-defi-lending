@@ -1,0 +1,48 @@
+{
+  "title": "탐색기",
+  "updated": "{{time}}에 {{source}}를 통해 업데이트됨",
+  "merkleTree": {
+    "title": "머클 트리",
+    "root": "루트",
+    "leaves": "리프",
+    "depth": "깊이",
+    "fill": "채우기"
+  },
+  "anonymitySet": {
+    "title": "익명 집합",
+    "activeNotes": "활성 노트",
+    "nullified": "무효화됨",
+    "total": "전체",
+    "strong": "강함",
+    "moderate": "보통",
+    "weak": "약함"
+  },
+  "activity": {
+    "title": "프로토콜 활동",
+    "noActivity": "아직 활동이 없습니다"
+  },
+  "anonymity": {
+    "label": "익명성",
+    "deposits": "입금"
+  },
+  "events": {
+    "title": "최근 이벤트",
+    "block": "블록",
+    "type": "유형",
+    "commitmentNullifier": "커밋먼트 / 널리파이어",
+    "txHash": "트랜잭션 해시",
+    "noEvents": "아직 기록된 이벤트가 없습니다"
+  },
+  "lookup": {
+    "title": "커밋먼트 조회",
+    "placeholder": "커밋먼트 해시 입력 (0x...)",
+    "searching": "검색 중...",
+    "notFound": "이 해시에 대한 커밋먼트를 찾을 수 없습니다",
+    "status": "상태",
+    "block": "블록",
+    "txHash": "트랜잭션 해시",
+    "encryptedData": "암호화된 데이터",
+    "storageMode": "저장 모드",
+    "keyVersion": "키 버전"
+  }
+}

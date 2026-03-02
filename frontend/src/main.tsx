@@ -4,6 +4,7 @@ import { App } from './App.js';
 import { ErrorBoundary } from './components/ErrorBoundary.js';
 import { Spinner } from './components/Spinner.js';
 import { initWebVitals } from './vitals.js';
+import './i18n/index.js';
 import './styles/index.css';
 
 initWebVitals();

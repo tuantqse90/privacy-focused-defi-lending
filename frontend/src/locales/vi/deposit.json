@@ -1,0 +1,46 @@
+{
+  "title": "Nạp tài sản thế chấp",
+  "description": "Nạp tài sản vào ghi chú riêng tư. Danh tính và số tiền của bạn sẽ được ẩn bằng chứng minh ZK.",
+  "howItWorks": {
+    "title": "Cách nạp tiền hoạt động",
+    "step1": "Chọn tài sản (WETH hoặc USDC) và mệnh giá cố định",
+    "step2": "Chứng minh ZK được tạo phía máy khách chứng minh bạn sở hữu token",
+    "step3": "Token được gửi đến hợp đồng thông minh PrivacyVault",
+    "step4": "Một ghi chú riêng tư được tạo — chỉ bạn mới có thể xem"
+  },
+  "info": {
+    "privacyTitle": "Quyền riêng tư",
+    "privacyDesc": "Danh tính và số tiền của bạn được ẩn trên chuỗi qua chứng minh ZK",
+    "custodyTitle": "Không ủy thác",
+    "custodyDesc": "Chỉ khóa bí mật của bạn mới có thể truy cập tiền đã nạp",
+    "anonymityTitle": "Tập ẩn danh",
+    "anonymityDesc": "Mệnh giá cố định tối đa hóa quyền riêng tư bằng cách hòa trộn với người khác"
+  },
+  "tip": "Sử dụng mệnh giá cố định (0.1 / 1 / 10 / 100 ETH) để có quyền riêng tư mạnh nhất. Số tiền tùy chỉnh có tập ẩn danh nhỏ hơn.",
+  "tipLabel": "Mẹo:",
+  "form": {
+    "walletBalance": "Số dư ví:",
+    "customAmount": "Hoặc nhập số tiền tùy chỉnh",
+    "protocol": "Giao thức",
+    "generatingProof": "Đang tạo chứng minh ZK",
+    "submittingTx": "Đang gửi giao dịch",
+    "confirmingOnChain": "Đang xác nhận trên chuỗi",
+    "submit": "Nạp tiền",
+    "connectFirst": "Vui lòng kết nối trước"
+  },
+  "proof": {
+    "preparing": "Đang chuẩn bị đầu vào...",
+    "generating": "Đang tạo chứng minh ZK...",
+    "complete": "Chứng minh hoàn tất",
+    "remaining": "Còn khoảng {{seconds}} giây"
+  },
+  "validation": {
+    "amountRequired": "Số tiền phải lớn hơn 0",
+    "invalidAmount": "Số tiền không hợp lệ"
+  },
+  "toast": {
+    "confirmed": "Nạp tiền đã được xác nhận trên chuỗi",
+    "submitted": "Giao dịch đã gửi — đang chờ xác nhận...",
+    "failed": "Nạp tiền thất bại"
+  }
+}

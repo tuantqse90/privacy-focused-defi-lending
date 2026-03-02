@@ -1,0 +1,38 @@
+{
+  "title": "借入",
+  "description": "担保で借入します。ローンはリレイヤーを通じてプライベートに処理されます。",
+  "howItWorks": {
+    "title": "借入の仕組み",
+    "step1": "担保のある既存のノートを選択します",
+    "step2": "借入金額と受取アドレスを入力します",
+    "step3": "ZK証明が金額を明かさずに十分な健全性指標を証明します",
+    "step4": "古いノートが無効化され、負債を含む新しいノートが作成されます"
+  },
+  "info": {
+    "loanTitle": "プライベートローン",
+    "loanDesc": "借入金額とポジションがパブリックビューから隠されます",
+    "healthTitle": "健全性指標",
+    "healthDesc": "借入後1.0以上を維持する必要があります。推奨：1.5以上",
+    "recipientTitle": "受取人",
+    "recipientDesc": "最大のプライバシーのために入金とリンクしない新しいアドレスを使用してください"
+  },
+  "warning": "健全性指標が1.0を下回ると、ポジションが清算される可能性があります。価格変動を監視し、必要に応じて早めに返済してください。",
+  "warningLabel": "警告:",
+  "form": {
+    "selectNote": "ノートを選択",
+    "selectPlaceholder": "-- ノートを選択してください --",
+    "collateral": "担保",
+    "borrowAmount": "借入金額",
+    "recipientAddress": "受取アドレス",
+    "submit": "借入"
+  },
+  "validation": {
+    "selectNote": "ノートを選択してください",
+    "amountRequired": "金額が必要です",
+    "validRecipient": "有効な受取アドレスが必要です"
+  },
+  "toast": {
+    "confirmed": "借入がオンチェーンで確認されました",
+    "failed": "借入失敗"
+  }
+}

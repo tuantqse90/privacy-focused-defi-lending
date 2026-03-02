@@ -1,0 +1,33 @@
+{
+  "title": "偿还债务",
+  "description": "偿还私密仓位的未偿债务。",
+  "howItWorks": {
+    "title": "还款工作原理",
+    "step1": "选择一个有未偿债务的票据",
+    "step2": "输入还款金额（部分或全额）",
+    "step3": "生成ZK证明以私密地验证还款",
+    "step4": "旧票据被作废，创建债务减少的新票据"
+  },
+  "info": {
+    "privateTitle": "私密还款",
+    "privateDesc": "您的还款金额在链上隐藏",
+    "healthTitle": "健康因子",
+    "healthDesc": "还款会提高健康因子，降低清算风险",
+    "unlockTitle": "解锁抵押品",
+    "unlockDesc": "完全偿还债务后可以提取抵押品"
+  },
+  "tip": "保持健康因子在1.5以上，以维持对价格波动的安全缓冲。",
+  "form": {
+    "selectNote": "选择票据（有债务）",
+    "debt": "债务：",
+    "repayAmount": "还款金额",
+    "submit": "还款"
+  },
+  "validation": {
+    "exceedsDebt": "还款金额超过债务"
+  },
+  "toast": {
+    "confirmed": "还款已在链上确认",
+    "failed": "还款失败"
+  }
+}

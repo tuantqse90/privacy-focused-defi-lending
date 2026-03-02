@@ -1,0 +1,53 @@
+{
+  "title": "Dashboard",
+  "stats": {
+    "activeNotes": "Active Notes",
+    "totalCollateral": "Total Collateral",
+    "totalDebt": "Total Debt",
+    "anonymitySet": "Anonymity Set",
+    "wethBalance": "WETH Balance",
+    "usdcBalance": "USDC Balance"
+  },
+  "sections": {
+    "yourNotes": "Your Notes",
+    "txHistory": "Transaction History"
+  },
+  "empty": {
+    "title": "No Active Notes",
+    "description": "Get started with private DeFi lending in three steps.",
+    "depositTitle": "Deposit",
+    "depositDesc": "Deposit tokens into a privacy vault to create your first private note.",
+    "borrowTitle": "Borrow",
+    "borrowDesc": "Borrow against your collateral while keeping your position private.",
+    "withdrawTitle": "Withdraw",
+    "withdrawDesc": "Withdraw to any address with unlinkable privacy.",
+    "cta": "Make Your First Deposit"
+  },
+  "notes": {
+    "emptyMessage": "No notes yet. Deposit collateral to create your first private position.",
+    "commitment": "Commitment",
+    "asset": "Asset",
+    "amount": "Amount",
+    "debt": "Debt",
+    "status": "Status"
+  },
+  "noteDetail": {
+    "title": "Note Details",
+    "commitment": "Commitment",
+    "asset": "Asset",
+    "collateral": "Collateral",
+    "debt": "Debt",
+    "healthFactor": "Health Factor",
+    "protocol": "Protocol",
+    "leafIndex": "Leaf Index",
+    "status": "Status"
+  },
+  "txHistory": {
+    "noTransactions": "No transactions yet",
+    "deposit": "Deposit",
+    "borrow": "Borrow",
+    "repay": "Repay",
+    "withdraw": "Withdraw",
+    "liquidate": "Liquidate"
+  }
+}

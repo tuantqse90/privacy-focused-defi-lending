@@ -24,7 +24,7 @@ describe('SettingsPage', () => {
 
   it('shows not connected when disconnected', () => {
     renderWithProviders(<SettingsPage />);
-    expect(screen.getByText('Not connected')).toBeDefined();
+    expect(screen.getByText('wallet.notConnected')).toBeDefined();
   });
 
   it('shows wallet address when connected', () => {
@@ -80,7 +80,7 @@ describe('SettingsPage', () => {
     renderWithProviders(<SettingsPage />);
     fireEvent.change(screen.getByTestId('manual-key-input'), { target: { value: 'not-hex' } });
     fireEvent.click(screen.getByTestId('manual-key-btn'));
-    expect(screen.getByTestId('manual-key-error').textContent).toContain('Invalid hex');
+    expect(screen.getByTestId('manual-key-error').textContent).toContain('manualKey.invalidHex');
   });
 
   it('accepts valid hex key', () => {
@@ -113,6 +113,6 @@ describe('SettingsPage', () => {
   it('validates empty backup password', () => {
     renderWithProviders(<SettingsPage />);
     fireEvent.click(screen.getByTestId('backup-btn'));
-    expect(screen.getByTestId('backup-status').textContent).toContain('required');
+    expect(screen.getByTestId('backup-status').textContent).toContain('backup.passwordRequired');
   });
 });

@@ -1,0 +1,55 @@
+{
+  "title": "Tài liệu",
+  "description": "Tài liệu giao thức, thông số kỹ thuật và hướng dẫn.",
+  "backToDocs": "Quay lại tài liệu",
+  "items": {
+    "whitepaper": {
+      "title": "Sách trắng",
+      "description": "Tổng quan giao thức ShadowLend cho nhà đầu tư và nhà nghiên cứu"
+    },
+    "technicalSpec": {
+      "title": "Thông số kỹ thuật",
+      "description": "Kiến trúc hệ thống đầy đủ, thông số hợp đồng, thông số mạch, tham chiếu API"
+    },
+    "sdkReference": {
+      "title": "Tham chiếu SDK",
+      "description": "Lớp TypeScript SDK, phương thức, ví dụ, React hooks"
+    },
+    "tutorialEn": {
+      "title": "Tutorial (EN)",
+      "description": "Hướng dẫn từng bước sử dụng ShadowLend"
+    },
+    "tutorialVi": {
+      "title": "Hướng dẫn (VI)",
+      "description": "Hướng dẫn sử dụng ShadowLend bằng tiếng Việt"
+    },
+    "tutorialTh": {
+      "title": "คู่มือ (TH)",
+      "description": "คู่มือการใช้งาน ShadowLend ภาษาไทย"
+    },
+    "tutorialKo": {
+      "title": "가이드 (KO)",
+      "description": "ShadowLend 사용 가이드 한국어"
+    },
+    "tutorialZh": {
+      "title": "指南 (ZH)",
+      "description": "ShadowLend 使用指南 中文"
+    },
+    "tutorialJa": {
+      "title": "ガイド (JA)",
+      "description": "ShadowLend ユーザーガイド 日本語"
+    },
+    "tokenomics": {
+      "title": "Tokenomics",
+      "description": "Kiến trúc phí, kinh tế bộ chuyển tiếp, khuyến khích thanh lý"
+    },
+    "threatModel": {
+      "title": "Mô hình mối đe dọa",
+      "description": "Hồ sơ đối thủ, phân tích quyền riêng tư, phản ứng sự cố"
+    },
+    "compliance": {
+      "title": "Tuân thủ",
+      "description": "Khóa xem, sàng lọc trừng phạt, tầng KYC, GDPR, phân tích quy định"
+    }
+  }
+}

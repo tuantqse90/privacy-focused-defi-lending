@@ -1,0 +1,34 @@
+{
+  "title": "Rút tài sản thế chấp",
+  "description": "Rút tài sản thế chấp từ các vị thế riêng tư về bất kỳ địa chỉ nào.",
+  "howItWorks": {
+    "title": "Cách rút tiền hoạt động",
+    "step1": "Chọn ghi chú có tài sản thế chấp khả dụng",
+    "step2": "Nhập số tiền rút và địa chỉ nhận",
+    "step3": "Chứng minh ZK chứng minh quyền sở hữu và hệ số sức khỏe đủ một cách riêng tư",
+    "step4": "Tài sản thế chấp được gửi cho người nhận. Ghi chú cũ bị vô hiệu"
+  },
+  "info": {
+    "privateTitle": "Rút tiền riêng tư",
+    "privateDesc": "Không có liên kết giữa khoản nạp và rút trên chuỗi",
+    "unlinkTitle": "Không thể liên kết",
+    "unlinkDesc": "Sử dụng địa chỉ nhận mới để phá vỡ liên kết nạp-rút",
+    "partialTitle": "Rút một phần",
+    "partialDesc": "Rút một phần tài sản thế chấp; ghi chú mới được tạo cho phần còn lại"
+  },
+  "warning": "KHÔNG rút về cùng địa chỉ bạn đã nạp — điều này tạo liên kết trực tiếp trên chuỗi và phá vỡ quyền riêng tư của bạn.",
+  "form": {
+    "selectNote": "Chọn ghi chú",
+    "available": "khả dụng",
+    "withdrawAmount": "Số tiền rút",
+    "recipientAddress": "Địa chỉ nhận",
+    "submit": "Rút tiền"
+  },
+  "validation": {
+    "exceedsBalance": "Số tiền rút vượt quá số dư"
+  },
+  "toast": {
+    "confirmed": "Rút tiền đã được xác nhận trên chuỗi",
+    "failed": "Rút tiền thất bại"
+  }
+}

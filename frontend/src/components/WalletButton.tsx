@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { ConnectButton } from '@rainbow-me/rainbowkit';
 
 interface WalletButtonProps {
@@ -6,6 +7,8 @@ interface WalletButtonProps {
 }
 
 export function WalletButton({ compact = false }: WalletButtonProps) {
+  const { t } = useTranslation('common');
+
   return (
     <ConnectButton.Custom>
       {({ account, chain, openAccountModal, openChainModal, openConnectModal, mounted }) => {
@@ -25,7 +28,7 @@ export function WalletButton({ compact = false }: WalletButtonProps) {
                 data-testid="wallet-connect-btn"
                 type="button"
               >
-                Connect Wallet
+                {t('wallet.connect')}
               </button>
             ) : chain.unsupported ? (
               <button
@@ -34,7 +37,7 @@ export function WalletButton({ compact = false }: WalletButtonProps) {
                 data-testid="wallet-wrong-network"
                 type="button"
               >
-                Wrong Network
+                {t('wallet.wrongNetwork')}
               </button>
             ) : compact ? (
               <button

@@ -1,0 +1,50 @@
+{
+  "title": "Settings",
+  "wallet": {
+    "title": "Wallet Connection",
+    "status": "Status:",
+    "connected": "Connected",
+    "notConnected": "Not connected",
+    "disconnect": "Disconnect Wallet"
+  },
+  "language": {
+    "title": "Language",
+    "description": "Choose your preferred display language."
+  },
+  "viewKey": {
+    "title": "View Key Export",
+    "description": "Export your view key bundle for auditors or compliance. This allows read-only access to your encrypted positions.",
+    "export": "Export View Key",
+    "copy": "Copy"
+  },
+  "backup": {
+    "title": "Note Backup & Restore",
+    "description": "Encrypt and download your notes for safekeeping, or restore from a previous backup.",
+    "passwordPlaceholder": "Backup password",
+    "backup": "Backup",
+    "restore": "Restore",
+    "downloaded": "Backup downloaded",
+    "passwordRequired": "Password is required for backup encryption",
+    "restorePasswordRequired": "Password is required for restore"
+  },
+  "manualKey": {
+    "title": "Manual Key Override",
+    "description": "For development and testing. Overrides the wallet-derived privacy key.",
+    "placeholder": "0x...",
+    "submit": "Set Key",
+    "required": "Secret key is required",
+    "invalidHex": "Invalid hex format. Must start with 0x"
+  },
+  "config": {
+    "title": "Configuration",
+    "rpc": "RPC",
+    "vault": "Vault",
+    "relayer": "Relayer",
+    "indexer": "Indexer",
+    "notConfigured": "Not configured"
+  },
+  "txHistory": {
+    "title": "Transaction History",
+    "noTransactions": "No transactions yet"
+  }
+}

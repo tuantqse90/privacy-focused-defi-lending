@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import type { OnboardingStep } from '../../hooks/useOnboarding.js';
 import { WelcomeStep } from './WelcomeStep.js';
 import { ConnectStep } from './ConnectStep.js';
@@ -16,11 +17,13 @@ interface OnboardingWizardProps {
   onComplete: () => void;
 }
 
-const STEP_LABELS: Record<OnboardingStep, string> = {
-  welcome: 'Welcome',
-  connect: 'Connect',
-  sign: 'Privacy Key',
-  'deposit-guide': 'Get Started',
+const STEP_ORDER: OnboardingStep[] = ['welcome', 'connect', 'sign', 'deposit-guide'];
+
+const STEP_LABEL_KEYS: Record<OnboardingStep, string> = {
+  welcome: 'wizard.welcome',
+  connect: 'wizard.connect',
+  sign: 'wizard.privacyKey',
+  'deposit-guide': 'wizard.getStarted',
 };
 
 export function OnboardingWizard({
@@ -33,6 +36,8 @@ export function OnboardingWizard({
   onSkip,
   onComplete,
 }: OnboardingWizardProps) {
+  const { t } = useTranslation('onboarding');
+  const { t: tCommon } = useTranslation('common');
   const isFirstStep = stepIndex === 0;
   const isLastStep = stepIndex === totalSteps - 1;
 
@@ -49,20 +54,20 @@ export function OnboardingWizard({
           onClick={onSkip}
           data-testid="onboarding-skip"
         >
-          Skip
+          {tCommon('actions.skip')}
         </button>
 
         {/* Progress bar */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-2">
-            {Object.entries(STEP_LABELS).map(([key, label], i) => (
+            {STEP_ORDER.map((key, i) => (
               <span
                 key={key}
                 className={`text-xs font-medium transition-colors ${
                   i <= stepIndex ? 'text-monad-purple' : 'text-monad-muted'
                 }`}
               >
-                {label}
+                {t(STEP_LABEL_KEYS[key])}
               </span>
             ))}
           </div>
@@ -96,7 +101,7 @@ export function OnboardingWizard({
             disabled={isFirstStep}
             data-testid="onboarding-back"
           >
-            Back
+            {tCommon('actions.back')}
           </button>
 
           {!isLastStep && (
@@ -106,7 +111,7 @@ export function OnboardingWizard({
               onClick={onNext}
               data-testid="onboarding-next"
             >
-              Next
+              {tCommon('actions.next')}
             </button>
           )}
         </div>

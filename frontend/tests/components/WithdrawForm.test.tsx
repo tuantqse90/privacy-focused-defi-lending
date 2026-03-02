@@ -33,7 +33,7 @@ describe('WithdrawForm', () => {
     fireEvent.click(screen.getByTestId('withdraw-submit'));
 
     await waitFor(() => {
-      expect(screen.getByTestId('validation-error').textContent).toContain('select a note');
+      expect(screen.getByTestId('validation-error').textContent).toContain('validation.selectNote');
     });
   });
 
@@ -57,7 +57,7 @@ describe('WithdrawForm', () => {
     });
 
     const btn = screen.getByTestId('withdraw-submit');
-    expect(btn.textContent).toContain('Withdraw');
+    expect(btn.textContent).toContain('form.submit');
   });
 
   it('shows error-actions with retry button on error', async () => {

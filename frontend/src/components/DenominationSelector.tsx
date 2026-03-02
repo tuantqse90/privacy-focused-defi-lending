@@ -1,8 +1,9 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { AssetClass, DENOMINATION_SETS } from '@privacy-defi/sdk';
 import { formatAmount } from '../utils/format.js';
 import { InfoTooltip } from './InfoTooltip.js';
-import { TOOLTIPS } from '../content/tooltips.js';
+import { useTooltip } from '../content/tooltips.js';
 
 export interface DenominationSelectorProps {
   assetClass: AssetClass;
@@ -19,12 +20,14 @@ const LABELS: Record<AssetClass, string[]> = {
 export function DenominationSelector({ assetClass, selectedAmount, onSelect }: DenominationSelectorProps) {
   const denominations = DENOMINATION_SETS[assetClass];
   const labels = LABELS[assetClass];
+  const { t } = useTranslation('common');
+  const tooltipContent = useTooltip('denominations');
 
   return (
     <div className="mb-4" data-testid="denomination-selector">
       <div className="flex items-center gap-1 mb-2">
-        <label className="block text-sm text-monad-muted">Amount</label>
-        <InfoTooltip content={TOOLTIPS.denominations} />
+        <label className="block text-sm text-monad-muted">{t('labels.amount')}</label>
+        <InfoTooltip content={tooltipContent} />
       </div>
       <div className="grid grid-cols-2 sm:flex sm:gap-2 gap-2">
         {denominations.map((denom, i) => {

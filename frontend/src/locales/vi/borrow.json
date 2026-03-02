@@ -1,0 +1,38 @@
+{
+  "title": "Vay",
+  "description": "Vay dựa trên tài sản thế chấp. Khoản vay được xử lý riêng tư qua bộ chuyển tiếp.",
+  "howItWorks": {
+    "title": "Cách vay hoạt động",
+    "step1": "Chọn ghi chú hiện có với tài sản thế chấp",
+    "step2": "Nhập số tiền muốn vay và địa chỉ nhận",
+    "step3": "Chứng minh ZK chứng minh bạn có hệ số sức khỏe đủ — mà không tiết lộ số tiền",
+    "step4": "Ghi chú cũ bị vô hiệu và ghi chú mới có nợ được tạo"
+  },
+  "info": {
+    "loanTitle": "Khoản vay riêng tư",
+    "loanDesc": "Số tiền vay và vị thế được ẩn khỏi công chúng",
+    "healthTitle": "Hệ số sức khỏe",
+    "healthDesc": "Phải duy trì trên 1.0 sau khi vay. Khuyến nghị: trên 1.5",
+    "recipientTitle": "Người nhận",
+    "recipientDesc": "Sử dụng địa chỉ mới không liên kết với khoản nạp để có quyền riêng tư tối đa"
+  },
+  "warning": "Nếu hệ số sức khỏe giảm xuống dưới 1.0, vị thế của bạn có thể bị thanh lý. Theo dõi biến động giá và trả nợ sớm nếu cần.",
+  "warningLabel": "Cảnh báo:",
+  "form": {
+    "selectNote": "Chọn ghi chú",
+    "selectPlaceholder": "-- Chọn một ghi chú --",
+    "collateral": "tài sản thế chấp",
+    "borrowAmount": "Số tiền vay",
+    "recipientAddress": "Địa chỉ nhận",
+    "submit": "Vay"
+  },
+  "validation": {
+    "selectNote": "Vui lòng chọn một ghi chú",
+    "amountRequired": "Cần nhập số tiền",
+    "validRecipient": "Cần địa chỉ nhận hợp lệ"
+  },
+  "toast": {
+    "confirmed": "Khoản vay đã được xác nhận trên chuỗi",
+    "failed": "Vay thất bại"
+  }
+}

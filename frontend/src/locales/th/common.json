@@ -1,0 +1,74 @@
+{
+  "appName": "ShadowLend",
+  "poweredBy": "ขับเคลื่อนโดย",
+  "skipToContent": "ข้ามไปยังเนื้อหา",
+  "nav": {
+    "dashboard": "แดชบอร์ด",
+    "deposit": "ฝากเงิน",
+    "borrow": "กู้ยืม",
+    "repay": "ชำระหนี้",
+    "withdraw": "ถอนเงิน",
+    "explorer": "สำรวจ",
+    "docs": "เอกสาร",
+    "settings": "ตั้งค่า"
+  },
+  "theme": {
+    "darkMode": "โหมดมืด",
+    "lightMode": "โหมดสว่าง",
+    "switchToDark": "เปลี่ยนเป็นโหมดมืด",
+    "switchToLight": "เปลี่ยนเป็นโหมดสว่าง"
+  },
+  "sidebar": {
+    "collapse": "ย่อ",
+    "expand": "ขยายแถบด้านข้าง",
+    "collapseSidebar": "ย่อแถบด้านข้าง"
+  },
+  "wallet": {
+    "connect": "เชื่อมต่อกระเป๋าเงิน",
+    "wrongNetwork": "เครือข่ายไม่ถูกต้อง"
+  },
+  "status": {
+    "pending": "รอดำเนินการ",
+    "confirmed": "ยืนยันแล้ว",
+    "failed": "ล้มเหลว",
+    "active": "ใช้งานอยู่",
+    "spent": "ใช้แล้ว"
+  },
+  "actions": {
+    "retry": "ลองใหม่",
+    "refresh": "รีเฟรช",
+    "back": "ย้อนกลับ",
+    "next": "ถัดไป",
+    "skip": "ข้าม",
+    "search": "ค้นหา",
+    "copy": "คัดลอก",
+    "copied": "คัดลอกแล้ว",
+    "close": "ปิด",
+    "max": "สูงสุด"
+  },
+  "labels": {
+    "asset": "สินทรัพย์",
+    "amount": "จำนวน",
+    "status": "สถานะ",
+    "type": "ประเภท",
+    "block": "บล็อก",
+    "txHash": "แฮชธุรกรรม",
+    "time": "เวลา",
+    "none": "ไม่มี",
+    "available": "พร้อมใช้งาน",
+    "notAvailable": "ไม่พร้อมใช้งาน"
+  },
+  "health": {
+    "prefix": "HF:",
+    "safe": "ปลอดภัย"
+  },
+  "tokens": {
+    "weth": "WETH",
+    "usdc": "USDC"
+  },
+  "protocols": {
+    "morpho": "Morpho V2",
+    "curvance": "Curvance",
+    "townSquare": "TownSquare"
+  }
+}

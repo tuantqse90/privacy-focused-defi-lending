@@ -1,0 +1,46 @@
+{
+  "title": "存入抵押品",
+  "description": "将资产存入私密票据。您的身份和金额将通过ZK证明隐藏。",
+  "howItWorks": {
+    "title": "存入工作原理",
+    "step1": "选择资产（WETH或USDC）和固定面额",
+    "step2": "在客户端生成ZK证明，证明您拥有这些代币",
+    "step3": "代币被发送到PrivacyVault智能合约",
+    "step4": "创建一个私密票据 — 只有您可以查看"
+  },
+  "info": {
+    "privacyTitle": "隐私",
+    "privacyDesc": "通过ZK证明在链上隐藏您的身份和金额",
+    "custodyTitle": "非托管",
+    "custodyDesc": "只有您的密钥才能访问存入的资金",
+    "anonymityTitle": "匿名集",
+    "anonymityDesc": "固定面额通过与其他人混合来最大化您的隐私"
+  },
+  "tip": "使用固定面额（0.1 / 1 / 10 / 100 ETH）获得最强隐私。自定义金额的匿名集更小。",
+  "tipLabel": "提示：",
+  "form": {
+    "walletBalance": "钱包余额：",
+    "customAmount": "或输入自定义金额",
+    "protocol": "协议",
+    "generatingProof": "正在生成ZK证明",
+    "submittingTx": "正在提交交易",
+    "confirmingOnChain": "正在链上确认",
+    "submit": "存入",
+    "connectFirst": "请先连接钱包"
+  },
+  "proof": {
+    "preparing": "正在准备输入...",
+    "generating": "正在生成ZK证明...",
+    "complete": "证明完成",
+    "remaining": "剩余约{{seconds}}秒"
+  },
+  "validation": {
+    "amountRequired": "金额必须大于0",
+    "invalidAmount": "无效金额"
+  },
+  "toast": {
+    "confirmed": "存入已在链上确认",
+    "submitted": "交易已提交 — 等待确认...",
+    "failed": "存入失败"
+  }
+}

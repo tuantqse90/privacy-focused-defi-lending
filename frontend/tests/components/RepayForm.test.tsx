@@ -29,7 +29,7 @@ describe('RepayForm', () => {
     fireEvent.click(screen.getByTestId('repay-submit'));
 
     await waitFor(() => {
-      expect(screen.getByTestId('validation-error').textContent).toContain('select a note');
+      expect(screen.getByTestId('validation-error').textContent).toContain('validation.selectNote');
     });
   });
 
@@ -53,7 +53,7 @@ describe('RepayForm', () => {
     });
 
     const btn = screen.getByTestId('repay-submit');
-    expect(btn.textContent).toContain('Repay');
+    expect(btn.textContent).toContain('form.submit');
   });
 
   it('shows error-actions with retry button on error', async () => {

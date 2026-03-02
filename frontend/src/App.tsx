@@ -1,9 +1,11 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Layout } from './components/Layout.js';
 import { useAppStore } from './store/useAppStore.js';
 import { ToastProvider } from './context/ToastContext.js';
 import { Spinner } from './components/Spinner.js';
 import { OnboardingOverlay } from './components/onboarding/OnboardingOverlay.js';
+import { loadLanguageBundle } from './i18n/index.js';
 
 const DashboardPage = React.lazy(() =>
   import('./pages/DashboardPage.js').then((m) => ({ default: m.DashboardPage })),
@@ -53,9 +55,27 @@ function PageRouter() {
   }
 }
 
+/** Syncs Zustand language state ↔ i18next. */
+function LanguageSync() {
+  const { i18n } = useTranslation();
+  const language = useAppStore((s) => s.language);
+
+  useEffect(() => {
+    if (language && language !== i18n.language) {
+      loadLanguageBundle(language).then(() => {
+        i18n.changeLanguage(language);
+        document.documentElement.lang = language;
+      });
+    }
+  }, [language, i18n]);
+
+  return null;
+}
+
 export function App() {
   return (
     <ToastProvider>
+      <LanguageSync />
       <OnboardingOverlay />
       <Layout>
         <Suspense fallback={<div style={{ textAlign: 'center', padding: '2rem' }}><Spinner /></div>}>

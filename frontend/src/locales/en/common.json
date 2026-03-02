@@ -1,0 +1,74 @@
+{
+  "appName": "ShadowLend",
+  "poweredBy": "Powered by",
+  "skipToContent": "Skip to content",
+  "nav": {
+    "dashboard": "Dashboard",
+    "deposit": "Deposit",
+    "borrow": "Borrow",
+    "repay": "Repay",
+    "withdraw": "Withdraw",
+    "explorer": "Explorer",
+    "docs": "Docs",
+    "settings": "Settings"
+  },
+  "theme": {
+    "darkMode": "Dark Mode",
+    "lightMode": "Light Mode",
+    "switchToDark": "Switch to dark mode",
+    "switchToLight": "Switch to light mode"
+  },
+  "sidebar": {
+    "collapse": "Collapse",
+    "expand": "Expand sidebar",
+    "collapseSidebar": "Collapse sidebar"
+  },
+  "wallet": {
+    "connect": "Connect Wallet",
+    "wrongNetwork": "Wrong Network"
+  },
+  "status": {
+    "pending": "Pending",
+    "confirmed": "Confirmed",
+    "failed": "Failed",
+    "active": "Active",
+    "spent": "Spent"
+  },
+  "actions": {
+    "retry": "Retry",
+    "refresh": "Refresh",
+    "back": "Back",
+    "next": "Next",
+    "skip": "Skip",
+    "search": "Search",
+    "copy": "Copy",
+    "copied": "Copied",
+    "close": "Close",
+    "max": "Max"
+  },
+  "labels": {
+    "asset": "Asset",
+    "amount": "Amount",
+    "status": "Status",
+    "type": "Type",
+    "block": "Block",
+    "txHash": "Tx Hash",
+    "time": "Time",
+    "none": "None",
+    "available": "Available",
+    "notAvailable": "Not available"
+  },
+  "health": {
+    "prefix": "HF:",
+    "safe": "Safe"
+  },
+  "tokens": {
+    "weth": "WETH",
+    "usdc": "USDC"
+  },
+  "protocols": {
+    "morpho": "Morpho V2",
+    "curvance": "Curvance",
+    "townSquare": "TownSquare"
+  }
+}

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 export interface HealthDisplayProps {
   healthFactor: number;
@@ -13,7 +14,8 @@ function getHealthInfo(hf: number): { color: string; dataHealth: string } {
 
 export function HealthDisplay({ healthFactor, isHealthy }: HealthDisplayProps) {
   const { color, dataHealth } = getHealthInfo(healthFactor);
-  const displayValue = healthFactor === Infinity ? 'Safe' : healthFactor.toFixed(2);
+  const { t } = useTranslation('common');
+  const displayValue = healthFactor === Infinity ? t('health.safe') : healthFactor.toFixed(2);
 
   return (
     <span
@@ -21,7 +23,7 @@ export function HealthDisplay({ healthFactor, isHealthy }: HealthDisplayProps) {
       data-testid="health-display"
       data-health={dataHealth}
     >
-      HF: {displayValue}
+      {t('health.prefix')} {displayValue}
     </span>
   );
 }

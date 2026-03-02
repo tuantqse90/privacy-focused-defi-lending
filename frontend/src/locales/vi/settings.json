@@ -1,0 +1,50 @@
+{
+  "title": "Cài đặt",
+  "wallet": {
+    "title": "Kết nối ví",
+    "status": "Trạng thái:",
+    "connected": "Đã kết nối",
+    "notConnected": "Chưa kết nối",
+    "disconnect": "Ngắt kết nối ví"
+  },
+  "language": {
+    "title": "Ngôn ngữ",
+    "description": "Chọn ngôn ngữ hiển thị ưa thích."
+  },
+  "viewKey": {
+    "title": "Xuất khóa xem",
+    "description": "Xuất gói khóa xem cho kiểm toán viên hoặc tuân thủ. Điều này cho phép truy cập chỉ đọc vào các vị thế được mã hóa.",
+    "export": "Xuất khóa xem",
+    "copy": "Sao chép"
+  },
+  "backup": {
+    "title": "Sao lưu & Khôi phục ghi chú",
+    "description": "Mã hóa và tải xuống ghi chú để bảo quản an toàn, hoặc khôi phục từ bản sao lưu trước.",
+    "passwordPlaceholder": "Mật khẩu sao lưu",
+    "backup": "Sao lưu",
+    "restore": "Khôi phục",
+    "downloaded": "Đã tải xuống bản sao lưu",
+    "passwordRequired": "Cần mật khẩu để mã hóa bản sao lưu",
+    "restorePasswordRequired": "Cần mật khẩu để khôi phục"
+  },
+  "manualKey": {
+    "title": "Ghi đè khóa thủ công",
+    "description": "Dành cho phát triển và thử nghiệm. Ghi đè khóa riêng tư được tạo từ ví.",
+    "placeholder": "0x...",
+    "submit": "Đặt khóa",
+    "required": "Cần khóa bí mật",
+    "invalidHex": "Định dạng hex không hợp lệ. Phải bắt đầu bằng 0x"
+  },
+  "config": {
+    "title": "Cấu hình",
+    "rpc": "RPC",
+    "vault": "Vault",
+    "relayer": "Relayer",
+    "indexer": "Indexer",
+    "notConfigured": "Chưa cấu hình"
+  },
+  "txHistory": {
+    "title": "Lịch sử giao dịch",
+    "noTransactions": "Chưa có giao dịch"
+  }
+}

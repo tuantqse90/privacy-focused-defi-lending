@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   LayoutDashboard,
   ArrowDownToLine,
@@ -18,21 +19,23 @@ import { useAppStore } from '../store/useAppStore.js';
 import { WalletButton } from './WalletButton.js';
 import { HamburgerNav } from './HamburgerNav.js';
 import { ShadowLogo } from './ShadowLogo.js';
+import { LanguageSelector } from './LanguageSelector.js';
 
-const NAV_ITEMS: { page: Page; label: string; icon: React.ElementType }[] = [
-  { page: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { page: 'deposit', label: 'Deposit', icon: ArrowDownToLine },
-  { page: 'borrow', label: 'Borrow', icon: HandCoins },
-  { page: 'repay', label: 'Repay', icon: RotateCcw },
-  { page: 'withdraw', label: 'Withdraw', icon: ArrowUpFromLine },
-  { page: 'explorer', label: 'Explorer', icon: Search },
-  { page: 'docs', label: 'Docs', icon: FileText },
-  { page: 'settings', label: 'Settings', icon: Settings },
+const NAV_ITEMS: { page: Page; labelKey: string; icon: React.ElementType }[] = [
+  { page: 'dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard },
+  { page: 'deposit', labelKey: 'nav.deposit', icon: ArrowDownToLine },
+  { page: 'borrow', labelKey: 'nav.borrow', icon: HandCoins },
+  { page: 'repay', labelKey: 'nav.repay', icon: RotateCcw },
+  { page: 'withdraw', labelKey: 'nav.withdraw', icon: ArrowUpFromLine },
+  { page: 'explorer', labelKey: 'nav.explorer', icon: Search },
+  { page: 'docs', labelKey: 'nav.docs', icon: FileText },
+  { page: 'settings', labelKey: 'nav.settings', icon: Settings },
 ];
 
 const MOBILE_NAV_ITEMS = NAV_ITEMS.slice(0, 5);
 
 export function Layout({ children }: { children: React.ReactNode }) {
+  const { t } = useTranslation('common');
   const { currentPage, setPage, theme, toggleTheme, sidebarCollapsed, toggleSidebar } = useAppStore();
 
   useEffect(() => {
@@ -42,7 +45,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-[10000] focus:px-6 focus:py-3 focus:bg-monad-purple focus:text-white focus:rounded-b-lg focus:left-1/2 focus:-translate-x-1/2">
-        Skip to content
+        {t('skipToContent')}
       </a>
 
       {/* Desktop Sidebar */}
@@ -55,7 +58,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <div className={`flex items-center h-16 border-b border-monad-border px-4 ${sidebarCollapsed ? 'justify-center' : 'gap-3'}`}>
           <ShadowLogo size={32} className="shrink-0" />
           {!sidebarCollapsed && (
-            <span className="text-lg font-bold text-monad-text whitespace-nowrap">ShadowLend</span>
+            <span className="text-lg font-bold text-monad-text whitespace-nowrap">{t('appName')}</span>
           )}
         </div>
 
@@ -63,6 +66,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = currentPage === item.page;
+            const label = t(item.labelKey);
             return (
               <button
                 key={item.page}
@@ -75,26 +79,27 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     : 'text-monad-muted hover:text-monad-text hover:bg-monad-border/40'
                 }`}
                 data-testid={`nav-${item.page}`}
-                title={sidebarCollapsed ? item.label : undefined}
+                title={sidebarCollapsed ? label : undefined}
               >
                 <Icon size={20} className="shrink-0" />
-                {!sidebarCollapsed && <span>{item.label}</span>}
+                {!sidebarCollapsed && <span>{label}</span>}
               </button>
             );
           })}
         </nav>
 
         <div className="border-t border-monad-border p-2 space-y-1">
+          <LanguageSelector collapsed={sidebarCollapsed} />
           <button
             onClick={toggleTheme}
             className={`flex items-center gap-3 w-full rounded-lg text-sm text-monad-muted hover:text-monad-text hover:bg-monad-border/40 transition-colors ${
               sidebarCollapsed ? 'justify-center px-2 py-3' : 'px-3 py-2.5'
             }`}
             data-testid="theme-toggle"
-            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+            aria-label={theme === 'dark' ? t('theme.switchToLight') : t('theme.switchToDark')}
           >
             {theme === 'dark' ? <Moon size={20} className="shrink-0" /> : <Sun size={20} className="shrink-0" />}
-            {!sidebarCollapsed && <span>{theme === 'dark' ? 'Dark Mode' : 'Light Mode'}</span>}
+            {!sidebarCollapsed && <span>{theme === 'dark' ? t('theme.darkMode') : t('theme.lightMode')}</span>}
           </button>
           <button
             onClick={toggleSidebar}
@@ -102,10 +107,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
               sidebarCollapsed ? 'justify-center px-2 py-3' : 'px-3 py-2.5'
             }`}
             data-testid="sidebar-toggle"
-            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-label={sidebarCollapsed ? t('sidebar.expand') : t('sidebar.collapseSidebar')}
           >
             {sidebarCollapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
-            {!sidebarCollapsed && <span>Collapse</span>}
+            {!sidebarCollapsed && <span>{t('sidebar.collapse')}</span>}
           </button>
         </div>
       </aside>
@@ -120,12 +125,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <ShadowLogo size={32} />
           </div>
           <div className="hidden lg:block text-sm text-monad-muted">
-            {NAV_ITEMS.find((n) => n.page === currentPage)?.label ?? 'Dashboard'}
+            {t(NAV_ITEMS.find((n) => n.page === currentPage)?.labelKey ?? 'nav.dashboard')}
           </div>
           <div className="flex items-center gap-3">
             <div className="lg:hidden">
               <HamburgerNav
-                items={NAV_ITEMS.slice(5).map((i) => ({ page: i.page, label: i.label }))}
+                items={NAV_ITEMS.slice(5).map((i) => ({ page: i.page, label: t(i.labelKey) }))}
                 currentPage={currentPage}
                 onNavigate={setPage}
               />
@@ -139,9 +144,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </main>
 
         <footer className="border-t border-monad-border py-4 px-4 sm:px-6 text-center text-xs text-monad-muted">
-          <span>ShadowLend</span>
+          <span>{t('appName')}</span>
           {' · '}
-          <span>Powered by{' '}
+          <span>{t('poweredBy')}{' '}
             <a href="https://monad.xyz" target="_blank" rel="noopener noreferrer" className="text-monad-purple hover:text-monad-cyan transition-colors">
               Monad
             </a>
@@ -164,7 +169,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               data-testid={`mobile-nav-${item.page}`}
             >
               <Icon size={20} />
-              <span>{item.label}</span>
+              <span>{t(item.labelKey)}</span>
             </button>
           );
         })}

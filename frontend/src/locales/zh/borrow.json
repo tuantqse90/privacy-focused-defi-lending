@@ -1,0 +1,38 @@
+{
+  "title": "借款",
+  "description": "以抵押品借款。贷款通过中继器私密处理。",
+  "howItWorks": {
+    "title": "借款工作原理",
+    "step1": "选择一个有抵押品的现有票据",
+    "step2": "输入借款金额和接收地址",
+    "step3": "ZK证明在不透露金额的情况下证明您有充足的健康因子",
+    "step4": "旧票据被作废，创建带有债务的新票据"
+  },
+  "info": {
+    "loanTitle": "私密贷款",
+    "loanDesc": "借款金额和仓位对公众隐藏",
+    "healthTitle": "健康因子",
+    "healthDesc": "借款后必须保持在1.0以上。建议：1.5以上",
+    "recipientTitle": "接收方",
+    "recipientDesc": "使用与存入无关的新地址以获得最大隐私"
+  },
+  "warning": "如果健康因子降至1.0以下，您的仓位可能被清算。监控价格变动并在需要时提前还款。",
+  "warningLabel": "警告：",
+  "form": {
+    "selectNote": "选择票据",
+    "selectPlaceholder": "-- 选择一个票据 --",
+    "collateral": "抵押品",
+    "borrowAmount": "借款金额",
+    "recipientAddress": "接收地址",
+    "submit": "借款"
+  },
+  "validation": {
+    "selectNote": "请选择一个票据",
+    "amountRequired": "需要输入金额",
+    "validRecipient": "需要有效的接收地址"
+  },
+  "toast": {
+    "confirmed": "借款已在链上确认",
+    "failed": "借款失败"
+  }
+}

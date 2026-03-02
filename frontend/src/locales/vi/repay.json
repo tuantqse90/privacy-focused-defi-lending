@@ -1,0 +1,33 @@
+{
+  "title": "Trả nợ",
+  "description": "Trả nợ chưa thanh toán trên các vị thế riêng tư.",
+  "howItWorks": {
+    "title": "Cách trả nợ hoạt động",
+    "step1": "Chọn ghi chú có nợ chưa thanh toán",
+    "step2": "Nhập số tiền trả (một phần hoặc toàn bộ)",
+    "step3": "Chứng minh ZK được tạo để xác thực việc trả nợ một cách riêng tư",
+    "step4": "Ghi chú cũ bị vô hiệu và ghi chú mới với nợ giảm được tạo"
+  },
+  "info": {
+    "privateTitle": "Trả nợ riêng tư",
+    "privateDesc": "Số tiền bạn trả được ẩn trên chuỗi",
+    "healthTitle": "Hệ số sức khỏe",
+    "healthDesc": "Trả nợ tăng hệ số sức khỏe, giảm rủi ro thanh lý",
+    "unlockTitle": "Mở khóa tài sản thế chấp",
+    "unlockDesc": "Trả hết nợ cho phép bạn rút tài sản thế chấp"
+  },
+  "tip": "Giữ hệ số sức khỏe trên 1.5 để duy trì vùng đệm an toàn trước biến động giá.",
+  "form": {
+    "selectNote": "Chọn ghi chú (có nợ)",
+    "debt": "Nợ:",
+    "repayAmount": "Số tiền trả",
+    "submit": "Trả nợ"
+  },
+  "validation": {
+    "exceedsDebt": "Số tiền trả vượt quá nợ"
+  },
+  "toast": {
+    "confirmed": "Trả nợ đã được xác nhận trên chuỗi",
+    "failed": "Trả nợ thất bại"
+  }
+}

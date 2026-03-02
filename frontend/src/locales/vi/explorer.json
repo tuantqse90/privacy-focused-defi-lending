@@ -1,0 +1,48 @@
+{
+  "title": "Trình khám phá",
+  "updated": "Cập nhật {{time}} qua {{source}}",
+  "merkleTree": {
+    "title": "Cây Merkle",
+    "root": "Gốc",
+    "leaves": "Lá",
+    "depth": "Độ sâu",
+    "fill": "Tỷ lệ lấp đầy"
+  },
+  "anonymitySet": {
+    "title": "Tập ẩn danh",
+    "activeNotes": "Ghi chú hoạt động",
+    "nullified": "Đã vô hiệu",
+    "total": "Tổng cộng",
+    "strong": "Mạnh",
+    "moderate": "Trung bình",
+    "weak": "Yếu"
+  },
+  "activity": {
+    "title": "Hoạt động giao thức",
+    "noActivity": "Chưa có hoạt động"
+  },
+  "anonymity": {
+    "label": "Ẩn danh",
+    "deposits": "khoản nạp"
+  },
+  "events": {
+    "title": "Sự kiện gần đây",
+    "block": "Khối",
+    "type": "Loại",
+    "commitmentNullifier": "Cam kết / Bộ vô hiệu",
+    "txHash": "Mã giao dịch",
+    "noEvents": "Chưa có sự kiện nào được ghi nhận"
+  },
+  "lookup": {
+    "title": "Tra cứu cam kết",
+    "placeholder": "Nhập mã cam kết (0x...)",
+    "searching": "Đang tìm kiếm...",
+    "notFound": "Không tìm thấy cam kết cho mã này",
+    "status": "Trạng thái",
+    "block": "Khối",
+    "txHash": "Mã giao dịch",
+    "encryptedData": "Dữ liệu mã hóa",
+    "storageMode": "Chế độ lưu trữ",
+    "keyVersion": "Phiên bản khóa"
+  }
+}

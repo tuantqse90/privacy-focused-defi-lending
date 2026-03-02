@@ -1,0 +1,38 @@
+{
+  "title": "대출",
+  "description": "담보로 대출합니다. 대출은 릴레이어를 통해 비공개로 처리됩니다.",
+  "howItWorks": {
+    "title": "대출 작동 방식",
+    "step1": "담보가 있는 기존 노트를 선택합니다",
+    "step2": "대출 금액과 수신 주소를 입력합니다",
+    "step3": "ZK 증명이 금액을 공개하지 않고 충분한 건전성 지표를 증명합니다",
+    "step4": "이전 노트가 무효화되고 부채가 있는 새 노트가 생성됩니다"
+  },
+  "info": {
+    "loanTitle": "프라이빗 대출",
+    "loanDesc": "대출 금액과 포지션이 공개 보기에서 숨겨집니다",
+    "healthTitle": "건전성 지표",
+    "healthDesc": "대출 후 1.0 이상 유지해야 합니다. 권장: 1.5 이상",
+    "recipientTitle": "수신자",
+    "recipientDesc": "최대 프라이버시를 위해 입금과 연결되지 않은 새 주소를 사용하세요"
+  },
+  "warning": "건전성 지표가 1.0 아래로 떨어지면 포지션이 청산될 수 있습니다. 가격 변동을 모니터링하고 필요시 조기 상환하세요.",
+  "warningLabel": "경고:",
+  "form": {
+    "selectNote": "노트 선택",
+    "selectPlaceholder": "-- 노트를 선택하세요 --",
+    "collateral": "담보",
+    "borrowAmount": "대출 금액",
+    "recipientAddress": "수신 주소",
+    "submit": "대출"
+  },
+  "validation": {
+    "selectNote": "노트를 선택해 주세요",
+    "amountRequired": "금액이 필요합니다",
+    "validRecipient": "유효한 수신 주소가 필요합니다"
+  },
+  "toast": {
+    "confirmed": "대출이 온체인에서 확인되었습니다",
+    "failed": "대출 실패"
+  }
+}

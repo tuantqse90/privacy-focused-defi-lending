@@ -1,0 +1,34 @@
+{
+  "title": "담보 출금",
+  "description": "프라이빗 포지션에서 모든 주소로 담보를 출금합니다.",
+  "howItWorks": {
+    "title": "출금 작동 방식",
+    "step1": "사용 가능한 담보가 있는 노트를 선택합니다",
+    "step2": "출금 금액과 수신 주소를 입력합니다",
+    "step3": "ZK 증명이 비공개로 소유권과 충분한 건전성 지표를 증명합니다",
+    "step4": "담보가 수신자에게 전송됩니다. 이전 노트가 무효화됩니다"
+  },
+  "info": {
+    "privateTitle": "프라이빗 출금",
+    "privateDesc": "입금과 출금 사이에 온체인 연결이 없습니다",
+    "unlinkTitle": "연결 불가",
+    "unlinkDesc": "입금-출금 연결을 끊기 위해 새 수신 주소를 사용하세요",
+    "partialTitle": "부분 출금",
+    "partialDesc": "담보의 일부를 출금합니다. 나머지에 대해 새 노트가 생성됩니다"
+  },
+  "warning": "입금한 주소와 같은 주소로 출금하지 마세요 — 직접적인 온체인 연결이 생겨 프라이버시가 깨집니다.",
+  "form": {
+    "selectNote": "노트 선택",
+    "available": "사용 가능",
+    "withdrawAmount": "출금 금액",
+    "recipientAddress": "수신 주소",
+    "submit": "출금"
+  },
+  "validation": {
+    "exceedsBalance": "출금 금액이 잔액을 초과합니다"
+  },
+  "toast": {
+    "confirmed": "출금이 온체인에서 확인되었습니다",
+    "failed": "출금 실패"
+  }
+}

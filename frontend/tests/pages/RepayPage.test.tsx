@@ -35,7 +35,7 @@ describe('RepayPage', () => {
     renderWithProviders(<RepayPage />);
 
     await waitFor(() => {
-      expect(screen.getByText('Repay')).toBeDefined();
+      expect(screen.getByText('title')).toBeDefined();
     });
   });
 });

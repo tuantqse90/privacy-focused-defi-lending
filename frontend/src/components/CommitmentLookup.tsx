@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { shortenHex } from '../utils/format.js';
 
 interface CommitmentResult {
@@ -22,6 +23,8 @@ export function CommitmentLookup({ onSearch }: Props) {
   const [query, setQuery] = useState('');
   const [result, setResult] = useState<CommitmentResult | null | undefined>(undefined);
   const [searching, setSearching] = useState(false);
+  const { t } = useTranslation('explorer');
+  const { t: tCommon } = useTranslation('common');
 
   const handleSearch = async () => {
     const trimmed = query.trim();
@@ -45,7 +48,7 @@ export function CommitmentLookup({ onSearch }: Props) {
         <input
           className={INPUT}
           type="text"
-          placeholder="Enter commitment hash (0x...)"
+          placeholder={t('lookup.placeholder')}
           value={query}
           onChange={(e) => { setQuery(e.target.value); setResult(undefined); }}
           onKeyDown={handleKeyDown}
@@ -57,13 +60,13 @@ export function CommitmentLookup({ onSearch }: Props) {
           disabled={searching || !query.trim()}
           data-testid="commitment-search-btn"
         >
-          {searching ? 'Searching...' : 'Search'}
+          {searching ? t('lookup.searching') : tCommon('actions.search')}
         </button>
       </div>
 
       {result === null && (
         <div className="text-monad-muted py-8 text-center bg-monad-surface rounded-xl mt-4" data-testid="commitment-not-found">
-          No commitment found for this hash
+          {t('lookup.notFound')}
         </div>
       )}
 
@@ -72,16 +75,16 @@ export function CommitmentLookup({ onSearch }: Props) {
           <dl>
             {[
               {
-                label: 'Status',
+                label: t('lookup.status'),
                 value: (
                   <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${result.status === 'active' ? 'bg-monad-success/15 text-monad-success' : 'bg-monad-danger/15 text-monad-danger'}`}>
                     {result.status}
                   </span>
                 ),
               },
-              { label: 'Block', value: result.blockNumber },
+              { label: t('lookup.block'), value: result.blockNumber },
               {
-                label: 'Tx Hash',
+                label: t('lookup.txHash'),
                 value: (
                   <a
                     href={`https://explorer.monad.xyz/tx/${result.txHash}`}
@@ -93,9 +96,9 @@ export function CommitmentLookup({ onSearch }: Props) {
                   </a>
                 ),
               },
-              { label: 'Encrypted Data', value: result.hasEncryptedData ? 'Available' : 'Not available' },
-              { label: 'Storage Mode', value: result.storageMode },
-              { label: 'Key Version', value: result.keyVersion },
+              { label: t('lookup.encryptedData'), value: result.hasEncryptedData ? tCommon('labels.available') : tCommon('labels.notAvailable') },
+              { label: t('lookup.storageMode'), value: result.storageMode },
+              { label: t('lookup.keyVersion'), value: result.keyVersion },
             ].map((row) => (
               <div key={row.label} className="flex justify-between py-1.5 border-b border-monad-border text-sm last:border-b-0">
                 <dt className="text-monad-muted font-medium">{row.label}</dt>

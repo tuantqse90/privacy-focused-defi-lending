@@ -15,7 +15,7 @@ describe('DocsPage', () => {
   it('renders the doc list by default', () => {
     renderWithProviders(<DocsPage />);
     expect(screen.getByTestId('docs-list')).toBeDefined();
-    expect(screen.getByText('Documentation')).toBeDefined();
+    expect(screen.getByText('title')).toBeDefined();
   });
 
   it('shows all 12 doc cards', () => {

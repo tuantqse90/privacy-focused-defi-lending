@@ -1,0 +1,57 @@
+{
+  "wizard": {
+    "welcome": "欢迎",
+    "connect": "连接",
+    "privacyKey": "隐私密钥",
+    "getStarted": "开始使用"
+  },
+  "welcome": {
+    "title": "欢迎使用ShadowLend",
+    "description": "由Monad上的零知识证明驱动的隐私保护DeFi借贷。",
+    "privateTitle": "私密交易",
+    "privateDesc": "使用零知识证明隐藏您的身份、抵押品和贷款仓位。",
+    "custodialTitle": "非托管",
+    "custodialDesc": "通过密钥保持独立控制。系统无法扣押或冻结您的资金。",
+    "multiTitle": "多协议",
+    "multiDesc": "通过单一隐私层访问Morpho V2、Curvance和TownSquare借贷池。"
+  },
+  "connect": {
+    "title": "连接您的钱包",
+    "description": "连接钱包以与ShadowLend交互。我们支持MetaMask、WalletConnect和其他流行钱包。",
+    "connected": "已连接"
+  },
+  "sign": {
+    "title": "派生您的隐私密钥",
+    "description": "用钱包签名消息以派生唯一的隐私密钥。此密钥加密您的票据并生成ZK证明。",
+    "noGasFee": "无需Gas费 — 仅需签名",
+    "neverLeaves": "密钥永不离开浏览器",
+    "deterministic": "确定性 — 相同钱包始终产生相同密钥",
+    "derived": "隐私密钥已派生",
+    "waiting": "等待签名...",
+    "signMessage": "签名消息"
+  },
+  "depositGuide": {
+    "title": "工作原理",
+    "description": "四步隐私生命周期。固定面额确保最大匿名性。",
+    "step1Title": "存入",
+    "step1": "将代币存入隐私金库。您的存入创建一个私密UTXO票据。",
+    "step2Title": "借款",
+    "step2": "在不向任何人透露仓位的情况下以抵押品借款。",
+    "step3Title": "还款",
+    "step3": "私密地偿还债务。只有您知道贷款何时结清。",
+    "step4Title": "提取",
+    "step4": "提取至任何地址。存入与提取之间的链接被断开。",
+    "denomTitle": "关于面额",
+    "denomDesc": "存入使用固定金额（0.1、1、10、100 ETH），确保同一面额的每个用户在链上看起来完全相同。面额越大，匿名集越强。",
+    "goToDeposit": "去存入"
+  },
+  "connectForm": {
+    "title": "连接钱包",
+    "description": "连接钱包以访问ShadowLend上的私密仓位。",
+    "deriving": "在钱包中签名消息以派生隐私密钥...",
+    "deriveFailed": "隐私密钥派生失败",
+    "retrySigning": "重试签名",
+    "derivedSuccess": "隐私密钥已成功派生",
+    "walletConnected": "钱包已连接。正在派生隐私密钥..."
+  }
+}

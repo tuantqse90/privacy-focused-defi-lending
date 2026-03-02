@@ -1,9 +1,11 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAccount } from 'wagmi';
 import { WalletButton } from '../WalletButton.js';
 
 export function ConnectStep() {
   const { isConnected, address } = useAccount();
+  const { t } = useTranslation('onboarding');
 
   return (
     <div className="text-center max-w-md mx-auto" data-testid="connect-step">
@@ -13,9 +15,9 @@ export function ConnectStep() {
         </svg>
       </div>
 
-      <h2 className="text-2xl font-bold mb-2">Connect Your Wallet</h2>
+      <h2 className="text-2xl font-bold mb-2">{t('connect.title')}</h2>
       <p className="text-monad-muted mb-6 text-sm leading-relaxed">
-        Connect your wallet to interact with ShadowLend. We support MetaMask, WalletConnect, and other popular wallets.
+        {t('connect.description')}
       </p>
 
       {isConnected ? (
@@ -26,7 +28,7 @@ export function ConnectStep() {
             </svg>
           </div>
           <div className="text-left">
-            <span className="block text-xs text-monad-muted">Connected</span>
+            <span className="block text-xs text-monad-muted">{t('connect.connected')}</span>
             <span className="block text-sm font-mono">
               {address ? `${address.slice(0, 6)}...${address.slice(-4)}` : ''}
             </span>

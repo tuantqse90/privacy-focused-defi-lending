@@ -1,0 +1,46 @@
+{
+  "title": "Deposit Collateral",
+  "description": "Deposit assets into a private note. Your identity and amount will be hidden using ZK proofs.",
+  "howItWorks": {
+    "title": "How Deposit Works",
+    "step1": "Choose an asset (WETH or USDC) and a fixed denomination",
+    "step2": "A ZK proof is generated client-side proving you own the tokens",
+    "step3": "Tokens are sent to the PrivacyVault smart contract",
+    "step4": "A private Note is created — only you can see it"
+  },
+  "info": {
+    "privacyTitle": "Privacy",
+    "privacyDesc": "Your identity and amount are hidden on-chain via ZK proofs",
+    "custodyTitle": "Non-custodial",
+    "custodyDesc": "Only your secret key can access your deposited funds",
+    "anonymityTitle": "Anonymity set",
+    "anonymityDesc": "Fixed denominations maximize your privacy by blending with others"
+  },
+  "tip": "Use fixed denominations (0.1 / 1 / 10 / 100 ETH) for the strongest privacy. Custom amounts have a smaller anonymity set.",
+  "tipLabel": "Tip:",
+  "form": {
+    "walletBalance": "Wallet balance:",
+    "customAmount": "Or enter custom amount",
+    "protocol": "Protocol",
+    "generatingProof": "Generating ZK proof",
+    "submittingTx": "Submitting transaction",
+    "confirmingOnChain": "Confirming on-chain",
+    "submit": "Deposit",
+    "connectFirst": "Please connect first"
+  },
+  "proof": {
+    "preparing": "Preparing inputs...",
+    "generating": "Generating ZK proof...",
+    "complete": "Proof complete",
+    "remaining": "~{{seconds}}s remaining"
+  },
+  "validation": {
+    "amountRequired": "Amount must be greater than 0",
+    "invalidAmount": "Invalid amount"
+  },
+  "toast": {
+    "confirmed": "Deposit confirmed on-chain",
+    "submitted": "Transaction submitted — waiting for confirmation...",
+    "failed": "Deposit failed"
+  }
+}

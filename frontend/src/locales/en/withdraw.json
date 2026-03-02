@@ -1,0 +1,34 @@
+{
+  "title": "Withdraw Collateral",
+  "description": "Withdraw collateral from your private positions to any address.",
+  "howItWorks": {
+    "title": "How Withdraw Works",
+    "step1": "Select a note with available collateral",
+    "step2": "Enter the withdrawal amount and a recipient address",
+    "step3": "A ZK proof proves ownership and sufficient health factor privately",
+    "step4": "Collateral is sent to the recipient. The old note is nullified"
+  },
+  "info": {
+    "privateTitle": "Private withdrawal",
+    "privateDesc": "No link between your deposit and withdrawal on-chain",
+    "unlinkTitle": "Unlinkable",
+    "unlinkDesc": "Use a fresh recipient address to break the deposit-withdrawal link",
+    "partialTitle": "Partial withdrawal",
+    "partialDesc": "Withdraw part of your collateral; a new note is created for the remainder"
+  },
+  "warning": "Do NOT withdraw to the same address you deposited from — this creates a direct on-chain link and breaks your privacy.",
+  "form": {
+    "selectNote": "Select Note",
+    "available": "available",
+    "withdrawAmount": "Withdraw Amount",
+    "recipientAddress": "Recipient Address",
+    "submit": "Withdraw"
+  },
+  "validation": {
+    "exceedsBalance": "Withdraw amount exceeds balance"
+  },
+  "toast": {
+    "confirmed": "Withdrawal confirmed on-chain",
+    "failed": "Withdrawal failed"
+  }
+}

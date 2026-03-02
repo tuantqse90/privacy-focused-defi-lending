@@ -1,0 +1,50 @@
+{
+  "title": "设置",
+  "wallet": {
+    "title": "钱包连接",
+    "status": "状态：",
+    "connected": "已连接",
+    "notConnected": "未连接",
+    "disconnect": "断开钱包"
+  },
+  "language": {
+    "title": "语言",
+    "description": "选择您偏好的显示语言。"
+  },
+  "viewKey": {
+    "title": "查看密钥导出",
+    "description": "为审计或合规导出查看密钥包。这允许对加密仓位的只读访问。",
+    "export": "导出查看密钥",
+    "copy": "复制"
+  },
+  "backup": {
+    "title": "票据备份与恢复",
+    "description": "加密并下载您的票据以妥善保管，或从以前的备份恢复。",
+    "passwordPlaceholder": "备份密码",
+    "backup": "备份",
+    "restore": "恢复",
+    "downloaded": "备份已下载",
+    "passwordRequired": "备份加密需要密码",
+    "restorePasswordRequired": "恢复需要密码"
+  },
+  "manualKey": {
+    "title": "手动密钥覆盖",
+    "description": "用于开发和测试。覆盖钱包派生的隐私密钥。",
+    "placeholder": "0x...",
+    "submit": "设置密钥",
+    "required": "需要密钥",
+    "invalidHex": "无效的十六进制格式。必须以0x开头"
+  },
+  "config": {
+    "title": "配置",
+    "rpc": "RPC",
+    "vault": "Vault",
+    "relayer": "Relayer",
+    "indexer": "Indexer",
+    "notConfigured": "未配置"
+  },
+  "txHistory": {
+    "title": "交易历史",
+    "noTransactions": "暂无交易"
+  }
+}

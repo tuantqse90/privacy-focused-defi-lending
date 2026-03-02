@@ -2,7 +2,82 @@
 
 ## Next Steps Roadmap (Post-TODO Completion)
 
-All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Vietnamese user tutorial added. Explorer page + mobile hamburger nav added. Monitoring dashboard (Prometheus + Grafana) added. SDK packages prepared for npm publish. TheGraph subgraph for decentralized event indexing. Frontend SEO, performance, accessibility & security hardening applied. SDK SubgraphClient + Explorer subgraph integration with fallback. Subgraph CI, Docker Compose, SDK docs updated. Subgraph matchstick-as tests + Error Boundary UI improved. CI hardened (type-check, CodeQL, Dependabot). Docker healthchecks + restart policies. GitHub community files added. SDK liquidate() + useViewKey hook. Frontend page tests + SettingsPage polished. English user tutorial. Hook tests. SDK docs updated. Tailwind UI overhaul: sidebar nav, glass-morphism cards, mobile bottom nav. Docs page: 8 markdown docs rendered in-app with card grid + styled viewer. Mobile WASM proving + frontend onboarding & UI polish. Circuit artifacts deployed to frontend. Real WASM proving integration tests. Latest session 2026-03-01.**
+All core TODOs complete. Project audit-ready. Real ZK verification integrated for all 5 circuits. E2E Python tests with real proof generation. CI pipeline hardened with real ZK tests, caching, coverage, and test reporting. **Mainnet deployed and operational on Monad (chain 143). Frontend deployed on Railway. Monad branding applied. Wallet connect integration complete. All 4 on-chain operations via wagmi. Dashboard with real-time sync, token balances, and persistent TX history. UX polish complete. Frontend improvements: dark/light theme, denomination selector, note detail panel, code splitting, PWA, TypeDoc. Vietnamese user tutorial added. Explorer page + mobile hamburger nav added. Monitoring dashboard (Prometheus + Grafana) added. SDK packages prepared for npm publish. TheGraph subgraph for decentralized event indexing. Frontend SEO, performance, accessibility & security hardening applied. SDK SubgraphClient + Explorer subgraph integration with fallback. Subgraph CI, Docker Compose, SDK docs updated. Subgraph matchstick-as tests + Error Boundary UI improved. CI hardened (type-check, CodeQL, Dependabot). Docker healthchecks + restart policies. GitHub community files added. SDK liquidate() + useViewKey hook. Frontend page tests + SettingsPage polished. English user tutorial. Hook tests. SDK docs updated. Tailwind UI overhaul: sidebar nav, glass-morphism cards, mobile bottom nav. Docs page: 8 markdown docs rendered in-app with card grid + styled viewer. Mobile WASM proving + frontend onboarding & UI polish. Circuit artifacts deployed to frontend. Real WASM proving integration tests. Full i18n: 6-language support (EN, TH, KO, JA, ZH, VI) with i18next + react-i18next, 66 locale files, 30+ components migrated, LanguageSelector UI, lazy-loaded bundles, 339 tests passing. Latest session 2026-03-02.**
+
+### i18n: Full 6-Language Support — COMPLETE (2026-03-02 12:55)
+
+| Phase | Task | Status | Notes |
+|-------|------|--------|-------|
+| 1 | Foundation | **Done** | Installed i18next + react-i18next + browser-languagedetector. Created `src/i18n/index.ts` (init, lazy loading, detector), `src/i18n/languages.ts` (6 languages). 11 EN locale JSON files (common, dashboard, deposit, borrow, repay, withdraw, explorer, settings, onboarding, tooltips, docs). Added `language`/`setLanguage` to useAppStore (persisted). `LanguageSync` component in App.tsx. `vendor-i18n` manual chunk in vite.config.ts |
+| 2 | English migration | **Done** | All ~30 component files migrated from hardcoded strings to `useTranslation()` + `t()` calls. 8 page files, 5 form components, WalletButton, 15 display/utility/onboarding components. `useTooltip(key)` hook created in `content/tooltips.ts`. ~284 translatable strings extracted |
+| 3 | Language Selector UI | **Done** | `LanguageSelector.tsx` — Globe icon + dropdown with 6 native names, click-outside close. Added to Layout.tsx sidebar (between theme toggle and collapse). Language section added to SettingsPage with `<select>` dropdown |
+| 4 | Non-English translations | **Done** | 55 JSON files (11 namespaces x 5 languages: TH, KO, JA, ZH, VI) + 5 barrel re-export index.ts files. All key structures verified 1:1 match with EN. Brand names, technical terms, and interpolation vars preserved |
+| 5 | Tests | **Done** | react-i18next mock in setup.ts (passthrough `t()` returns key). 28 existing tests fixed for key assertions. `tests/i18n/completeness.test.ts` — verifies all EN keys exist in all 5 languages, no extra keys, file counts. `tests/i18n/i18n.test.ts` — language config, native names, codes. Store test: language/setLanguage. **339 tests passing** (was 207) |
+
+**New files (~75):** `src/i18n/index.ts`, `src/i18n/languages.ts`, `src/components/LanguageSelector.tsx`, 66 locale JSON files, 5 barrel re-exports, 2 test files
+
+**Modified files (~30):** `package.json`, `vite.config.ts`, `main.tsx`, `App.tsx`, `store/useAppStore.ts`, `content/tooltips.ts`, `components/Layout.tsx`, 8 page files, 5 form components, `WalletButton.tsx`, 15 display/utility/onboarding components, `tests/setup.ts`, 15 test files, `tests/store/useAppStore.test.ts`
+
+**Build:** Production build succeeds. EN bundled synchronously. Non-EN bundles lazy-loaded via `import()`. `vendor-i18n` chunk (~8KB gzip) code-split. Language persisted in localStorage. Auto-detection via `i18next-browser-languagedetector`. `document.documentElement.lang` set on change.
+
+### i18n Phase 2b: Migrate Form Components + WalletButton to react-i18next — COMPLETE (2026-03-01 23:55)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| i18n-2b-1 | DepositForm.tsx | **Done** | Namespaces: `deposit`, `common`. Labels, validation, toasts, stepper steps, submit button, retry |
+| i18n-2b-2 | BorrowForm.tsx | **Done** | Namespaces: `borrow`, `common`. Note select, amount, recipient labels, validation, toasts, stepper |
+| i18n-2b-3 | RepayForm.tsx | **Done** | Namespaces: `repay`, `common`. Note select with debt, max button, validation, toasts |
+| i18n-2b-4 | WithdrawForm.tsx | **Done** | Namespaces: `withdraw`, `common`. Note select, amount, recipient, validation, toasts |
+| i18n-2b-5 | ConnectForm.tsx | **Done** | Namespace: `onboarding`. Title, description, signing status, error, success, wallet connected |
+| i18n-2b-6 | WalletButton.tsx | **Done** | Namespace: `common`. Connect Wallet, Wrong Network buttons |
+
+**Modified files (6):** `frontend/src/components/DepositForm.tsx`, `BorrowForm.tsx`, `RepayForm.tsx`, `WithdrawForm.tsx`, `ConnectForm.tsx`, `WalletButton.tsx`
+
+**Pattern:** `import { useTranslation } from 'react-i18next'` + `const { t } = useTranslation(['ns1', 'ns2'])` for multi-namespace or `useTranslation('ns')` for single. All hardcoded English strings replaced with `t()` calls using exact keys from `frontend/src/locales/en/*.json`. Logic, classNames, data-testid, event handlers unchanged.
+
+### i18n Phase 2c: Migrate Remaining Components + useTooltip Hook — COMPLETE (2026-03-01 24:30)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| i18n-2c-1 | EmptyDashboard.tsx | **Done** | Namespace: `dashboard`. Title, description, 3 step cards, CTA button via `empty.*` keys |
+| i18n-2c-2 | NotesList.tsx | **Done** | Namespace: `dashboard`. Table headers, empty message via `notes.*` keys |
+| i18n-2c-3 | NoteDetailPanel.tsx | **Done** | Namespaces: `dashboard`, `common`. All labels via `noteDetail.*` keys, "None"/"Pending" from common |
+| i18n-2c-4 | DenominationSelector.tsx | **Done** | Namespace: `common`. Amount label via `labels.amount`, tooltip via `useTooltip('denominations')` |
+| i18n-2c-5 | TxHistoryList.tsx | **Done** | Namespaces: `dashboard`, `common`. Type labels via `txHistory.*`, table headers from common labels |
+| i18n-2c-6 | EventsTable.tsx | **Done** | Namespace: `explorer`. Table headers + empty state via `events.*` keys |
+| i18n-2c-7 | CommitmentLookup.tsx | **Done** | Namespaces: `explorer`, `common`. All labels via `lookup.*` keys, Search/Available from common |
+| i18n-2c-8 | AnonymityIndicator.tsx | **Done** | Namespace: `explorer`. "Anonymity" label + "deposits" via `anonymity.*` keys |
+| i18n-2c-9 | HealthDisplay.tsx | **Done** | Namespace: `common`. "HF:" prefix + "Safe" via `health.*` keys |
+| i18n-2c-10 | ProofProgressBar.tsx | **Done** | Namespace: `deposit`. Stage labels + time remaining via `proof.*` keys with `{{seconds}}` interpolation |
+| i18n-2c-11 | OnboardingWizard.tsx | **Done** | Namespaces: `onboarding`, `common`. Step labels via `wizard.*`, nav buttons from common `actions.*` |
+| i18n-2c-12 | WelcomeStep.tsx | **Done** | Namespace: `onboarding`. Title, description, 3 feature cards via `welcome.*` keys |
+| i18n-2c-13 | ConnectStep.tsx | **Done** | Namespace: `onboarding`. Title, description, connected state via `connect.*` keys |
+| i18n-2c-14 | SignStep.tsx | **Done** | Namespace: `onboarding`. Title, description, 3 checkmarks, status text via `sign.*` keys |
+| i18n-2c-15 | DepositGuideStep.tsx | **Done** | Namespace: `onboarding`. Title, 4 lifecycle steps, denominations card, CTA via `depositGuide.*` keys |
+| i18n-2c-16 | useTooltip hook | **Done** | `frontend/src/content/tooltips.ts` — new `useTooltip(key)` hook using `tooltips` namespace, static `TOOLTIPS` preserved for backward compat |
+
+**Modified files (15 components + 1 hook):** `EmptyDashboard.tsx`, `NotesList.tsx`, `NoteDetailPanel.tsx`, `DenominationSelector.tsx`, `TxHistoryList.tsx`, `EventsTable.tsx`, `CommitmentLookup.tsx`, `AnonymityIndicator.tsx`, `HealthDisplay.tsx`, `ProofProgressBar.tsx`, `OnboardingWizard.tsx`, `WelcomeStep.tsx`, `ConnectStep.tsx`, `SignStep.tsx`, `DepositGuideStep.tsx`, `frontend/src/content/tooltips.ts`
+
+**Locale keys added:** `deposit.json` (+4 proof keys), `explorer.json` (+2 anonymity keys), `common.json` (+2 health keys), `onboarding.json` (+4 step title keys)
+
+**Pattern:** `import { useTranslation } from 'react-i18next'` + `const { t } = useTranslation('namespace')`. All hardcoded English strings replaced with `t()` calls. Logic, classNames, data-testid, event handlers unchanged. `useTooltip(key)` returns `{ title, description }` from `tooltips` namespace.
+
+### i18n Phase 2: Migrate Page Files to react-i18next — COMPLETE (2026-03-01 23:30)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| i18n-2-1 | DashboardPage.tsx | **Done** | Namespaces: `dashboard`, `common`. Stats, sections, action buttons all use `t()` |
+| i18n-2-2 | DepositPage.tsx | **Done** | Namespace: `deposit`. Title, description, howItWorks steps, info cards, tip |
+| i18n-2-3 | BorrowPage.tsx | **Done** | Namespace: `borrow`. Title, description, howItWorks steps, info cards, warning |
+| i18n-2-4 | RepayPage.tsx | **Done** | Namespace: `repay`. Title, description, howItWorks steps, info cards, tip |
+| i18n-2-5 | WithdrawPage.tsx | **Done** | Namespace: `withdraw`. Title, description, howItWorks steps, info cards, warning |
+| i18n-2-6 | ExplorerPage.tsx | **Done** | Namespaces: `explorer`, `common`. Merkle tree, anonymity set, activity, events, lookup. Uses `t('updated', { time, source })` interpolation |
+| i18n-2-7 | SettingsPage.tsx | **Done** | Namespaces: `settings`, `common`. Wallet, view key, backup, manual key, config, tx history sections |
+| i18n-2-8 | DocsPage.tsx | **Done** | Namespace: `docs`. Title, description, backToDocs, all 12 doc card titles/descriptions via `items.*` keys |
+
+**Modified files (8):** `frontend/src/pages/DashboardPage.tsx`, `DepositPage.tsx`, `BorrowPage.tsx`, `RepayPage.tsx`, `WithdrawPage.tsx`, `ExplorerPage.tsx`, `SettingsPage.tsx`, `DocsPage.tsx`
+
+**Pattern:** `import { useTranslation } from 'react-i18next'` + `const { t } = useTranslation('namespace')` or `useTranslation(['ns1', 'ns2'])` for multi-namespace. All hardcoded English strings replaced with `t()` calls using keys from `frontend/src/locales/en/*.json`.
 
 ### B31: Circuit Artifacts + Real WASM Proving Integration Tests — COMPLETE (2026-03-01 22:50)
 

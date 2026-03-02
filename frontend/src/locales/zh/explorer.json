@@ -1,0 +1,48 @@
+{
+  "title": "浏览器",
+  "updated": "{{time}}通过{{source}}更新",
+  "merkleTree": {
+    "title": "默克尔树",
+    "root": "根",
+    "leaves": "叶节点",
+    "depth": "深度",
+    "fill": "填充率"
+  },
+  "anonymitySet": {
+    "title": "匿名集",
+    "activeNotes": "活跃票据",
+    "nullified": "已作废",
+    "total": "总计",
+    "strong": "强",
+    "moderate": "中等",
+    "weak": "弱"
+  },
+  "activity": {
+    "title": "协议活动",
+    "noActivity": "暂无活动"
+  },
+  "anonymity": {
+    "label": "匿名性",
+    "deposits": "存入"
+  },
+  "events": {
+    "title": "最近事件",
+    "block": "区块",
+    "type": "类型",
+    "commitmentNullifier": "承诺值 / 作废器",
+    "txHash": "交易哈希",
+    "noEvents": "暂无记录的事件"
+  },
+  "lookup": {
+    "title": "承诺值查询",
+    "placeholder": "输入承诺值哈希 (0x...)",
+    "searching": "搜索中...",
+    "notFound": "未找到此哈希对应的承诺值",
+    "status": "状态",
+    "block": "区块",
+    "txHash": "交易哈希",
+    "encryptedData": "加密数据",
+    "storageMode": "存储模式",
+    "keyVersion": "密钥版本"
+  }
+}

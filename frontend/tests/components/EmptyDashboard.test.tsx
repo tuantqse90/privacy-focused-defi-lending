@@ -13,15 +13,15 @@ describe('EmptyDashboard', () => {
   it('renders empty state with CTA', () => {
     render(<EmptyDashboard />);
     expect(screen.getByTestId('empty-dashboard')).toBeDefined();
-    expect(screen.getByText('No Active Notes')).toBeDefined();
+    expect(screen.getByText('empty.title')).toBeDefined();
     expect(screen.getByTestId('first-deposit-btn')).toBeDefined();
   });
 
   it('shows 3-step guide', () => {
     render(<EmptyDashboard />);
-    expect(screen.getByText('Deposit')).toBeDefined();
-    expect(screen.getByText('Borrow')).toBeDefined();
-    expect(screen.getByText('Withdraw')).toBeDefined();
+    expect(screen.getByText('empty.depositTitle')).toBeDefined();
+    expect(screen.getByText('empty.borrowTitle')).toBeDefined();
+    expect(screen.getByText('empty.withdrawTitle')).toBeDefined();
   });
 
   it('navigates to deposit page on CTA click', () => {

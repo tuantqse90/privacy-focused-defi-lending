@@ -19,7 +19,7 @@ describe('ProofProgressBar', () => {
         estimatedTimeRemaining={null}
       />,
     );
-    expect(screen.getByTestId('proof-stage').textContent).toBe('Preparing inputs...');
+    expect(screen.getByTestId('proof-stage').textContent).toBe('proof.preparing');
   });
 
   it('shows proving stage label', () => {
@@ -29,8 +29,8 @@ describe('ProofProgressBar', () => {
         estimatedTimeRemaining={5000}
       />,
     );
-    expect(screen.getByTestId('proof-stage').textContent).toBe('Generating ZK proof...');
-    expect(screen.getByTestId('proof-time').textContent).toBe('~5s remaining');
+    expect(screen.getByTestId('proof-stage').textContent).toBe('proof.generating');
+    expect(screen.getByTestId('proof-time').textContent).toBe('proof.remaining');
   });
 
   it('shows done stage', () => {
@@ -40,7 +40,7 @@ describe('ProofProgressBar', () => {
         estimatedTimeRemaining={0}
       />,
     );
-    expect(screen.getByTestId('proof-stage').textContent).toBe('Proof complete');
+    expect(screen.getByTestId('proof-stage').textContent).toBe('proof.complete');
   });
 
   it('sets fill width from percent', () => {

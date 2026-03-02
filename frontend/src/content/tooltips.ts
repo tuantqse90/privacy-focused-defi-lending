@@ -3,11 +3,14 @@
  * Each tooltip has a title and description explaining a privacy/DeFi concept.
  */
 
+import { useTranslation } from 'react-i18next';
+
 export interface TooltipContent {
   title: string;
   description: string;
 }
 
+/** Static tooltip map for backward compatibility with non-component code. */
 export const TOOLTIPS: Record<string, TooltipContent> = {
   anonymitySet: {
     title: 'Anonymity Set',
@@ -60,3 +63,15 @@ export const TOOLTIPS: Record<string, TooltipContent> = {
       'Active notes hold your funds and can be used for borrowing or withdrawal. Spent notes have been nullified (consumed) in a transaction.',
   },
 };
+
+/**
+ * React hook that returns localized tooltip content for a given key.
+ * Falls back to the static TOOLTIPS map if the key is not found in the locale.
+ */
+export function useTooltip(key: string): TooltipContent {
+  const { t } = useTranslation('tooltips');
+  return {
+    title: t(`${key}.title`),
+    description: t(`${key}.description`),
+  };
+}

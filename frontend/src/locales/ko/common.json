@@ -1,0 +1,74 @@
+{
+  "appName": "ShadowLend",
+  "poweredBy": "제공",
+  "skipToContent": "콘텐츠로 건너뛰기",
+  "nav": {
+    "dashboard": "대시보드",
+    "deposit": "입금",
+    "borrow": "대출",
+    "repay": "상환",
+    "withdraw": "출금",
+    "explorer": "탐색기",
+    "docs": "문서",
+    "settings": "설정"
+  },
+  "theme": {
+    "darkMode": "다크 모드",
+    "lightMode": "라이트 모드",
+    "switchToDark": "다크 모드로 전환",
+    "switchToLight": "라이트 모드로 전환"
+  },
+  "sidebar": {
+    "collapse": "접기",
+    "expand": "사이드바 펼치기",
+    "collapseSidebar": "사이드바 접기"
+  },
+  "wallet": {
+    "connect": "지갑 연결",
+    "wrongNetwork": "잘못된 네트워크"
+  },
+  "status": {
+    "pending": "대기 중",
+    "confirmed": "확인됨",
+    "failed": "실패",
+    "active": "활성",
+    "spent": "사용됨"
+  },
+  "actions": {
+    "retry": "재시도",
+    "refresh": "새로고침",
+    "back": "뒤로",
+    "next": "다음",
+    "skip": "건너뛰기",
+    "search": "검색",
+    "copy": "복사",
+    "copied": "복사됨",
+    "close": "닫기",
+    "max": "최대"
+  },
+  "labels": {
+    "asset": "자산",
+    "amount": "수량",
+    "status": "상태",
+    "type": "유형",
+    "block": "블록",
+    "txHash": "트랜잭션 해시",
+    "time": "시간",
+    "none": "없음",
+    "available": "사용 가능",
+    "notAvailable": "사용 불가"
+  },
+  "health": {
+    "prefix": "HF:",
+    "safe": "안전"
+  },
+  "tokens": {
+    "weth": "WETH",
+    "usdc": "USDC"
+  },
+  "protocols": {
+    "morpho": "Morpho V2",
+    "curvance": "Curvance",
+    "townSquare": "TownSquare"
+  }
+}

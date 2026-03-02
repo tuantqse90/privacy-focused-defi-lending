@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import type { AnonymityStrength } from '@privacy-defi/react';
 
 export interface AnonymityIndicatorProps {
@@ -13,9 +14,11 @@ const STRENGTH_STYLES: Record<string, string> = {
 };
 
 export function AnonymityIndicator({ strength, size }: AnonymityIndicatorProps) {
+  const { t } = useTranslation('explorer');
+
   return (
     <span className={`px-3 py-1 rounded-full text-xs font-medium ${STRENGTH_STYLES[strength] ?? ''}`} data-testid="anonymity-indicator">
-      Anonymity: {strength} ({size} deposits)
+      {t('anonymity.label')}: {strength} ({size} {t('anonymity.deposits')})
     </span>
   );
 }

@@ -1,0 +1,53 @@
+{
+  "title": "Bảng điều khiển",
+  "stats": {
+    "activeNotes": "Ghi chú hoạt động",
+    "totalCollateral": "Tổng tài sản thế chấp",
+    "totalDebt": "Tổng nợ",
+    "anonymitySet": "Tập ẩn danh",
+    "wethBalance": "Số dư WETH",
+    "usdcBalance": "Số dư USDC"
+  },
+  "sections": {
+    "yourNotes": "Ghi chú của bạn",
+    "txHistory": "Lịch sử giao dịch"
+  },
+  "empty": {
+    "title": "Không có ghi chú hoạt động",
+    "description": "Bắt đầu với cho vay DeFi riêng tư trong ba bước.",
+    "depositTitle": "Nạp tiền",
+    "depositDesc": "Nạp token vào kho riêng tư để tạo ghi chú riêng tư đầu tiên.",
+    "borrowTitle": "Vay",
+    "borrowDesc": "Vay dựa trên tài sản thế chấp trong khi giữ vị thế riêng tư.",
+    "withdrawTitle": "Rút tiền",
+    "withdrawDesc": "Rút về bất kỳ địa chỉ nào với quyền riêng tư không thể liên kết.",
+    "cta": "Thực hiện khoản nạp đầu tiên"
+  },
+  "notes": {
+    "emptyMessage": "Chưa có ghi chú. Nạp tài sản thế chấp để tạo vị thế riêng tư đầu tiên.",
+    "commitment": "Cam kết",
+    "asset": "Tài sản",
+    "amount": "Số lượng",
+    "debt": "Nợ",
+    "status": "Trạng thái"
+  },
+  "noteDetail": {
+    "title": "Chi tiết ghi chú",
+    "commitment": "Cam kết",
+    "asset": "Tài sản",
+    "collateral": "Tài sản thế chấp",
+    "debt": "Nợ",
+    "healthFactor": "Hệ số sức khỏe",
+    "protocol": "Giao thức",
+    "leafIndex": "Chỉ số lá",
+    "status": "Trạng thái"
+  },
+  "txHistory": {
+    "noTransactions": "Chưa có giao dịch",
+    "deposit": "Nạp tiền",
+    "borrow": "Vay",
+    "repay": "Trả nợ",
+    "withdraw": "Rút tiền",
+    "liquidate": "Thanh lý"
+  }
+}

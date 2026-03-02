@@ -11,6 +11,7 @@ describe('useAppStore', () => {
       lastSyncedBlock: 0,
       onboardingCompleted: {},
       seenFeatures: {},
+      language: 'en',
     });
   });
 
@@ -104,5 +105,17 @@ describe('useAppStore', () => {
     useAppStore.getState().markOnboardingComplete('0xbbb');
     expect(useAppStore.getState().onboardingCompleted['0xaaa']).toBe(true);
     expect(useAppStore.getState().onboardingCompleted['0xbbb']).toBe(true);
+  });
+
+  it('defaults language to en', () => {
+    expect(useAppStore.getState().language).toBe('en');
+  });
+
+  it('sets language', () => {
+    useAppStore.getState().setLanguage('ja');
+    expect(useAppStore.getState().language).toBe('ja');
+
+    useAppStore.getState().setLanguage('ko');
+    expect(useAppStore.getState().language).toBe('ko');
   });
 });

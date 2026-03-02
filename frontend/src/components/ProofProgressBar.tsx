@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import type { ProofProgress } from '@privacy-defi/sdk';
 
 export interface ProofProgressBarProps {
@@ -6,22 +7,25 @@ export interface ProofProgressBarProps {
   estimatedTimeRemaining: number | null;
 }
 
-const STAGE_LABELS: Record<string, string> = {
-  preparing: 'Preparing inputs...',
-  proving: 'Generating ZK proof...',
-  done: 'Proof complete',
+const STAGE_KEYS: Record<string, string> = {
+  preparing: 'proof.preparing',
+  proving: 'proof.generating',
+  done: 'proof.complete',
 };
 
-function formatTime(ms: number): string {
-  const seconds = Math.ceil(ms / 1000);
-  return `~${seconds}s remaining`;
-}
-
 export function ProofProgressBar({ progress, estimatedTimeRemaining }: ProofProgressBarProps) {
+  const { t } = useTranslation('deposit');
+
   if (!progress) return null;
 
-  const label = STAGE_LABELS[progress.stage] ?? progress.stage;
+  const stageKey = STAGE_KEYS[progress.stage];
+  const label = stageKey ? t(stageKey) : progress.stage;
   const percent = Math.min(100, Math.max(0, progress.percent));
+
+  const formatTime = (ms: number): string => {
+    const seconds = Math.ceil(ms / 1000);
+    return t('proof.remaining', { seconds });
+  };
 
   return (
     <div className="my-3 max-w-lg" data-testid="proof-progress">

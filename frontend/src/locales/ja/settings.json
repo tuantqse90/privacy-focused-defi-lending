@@ -1,0 +1,50 @@
+{
+  "title": "設定",
+  "wallet": {
+    "title": "ウォレット接続",
+    "status": "ステータス:",
+    "connected": "接続済み",
+    "notConnected": "未接続",
+    "disconnect": "ウォレット切断"
+  },
+  "language": {
+    "title": "言語",
+    "description": "希望の表示言語を選択してください。"
+  },
+  "viewKey": {
+    "title": "ビューキーエクスポート",
+    "description": "監査またはコンプライアンスのためにビューキーバンドルをエクスポートします。暗号化されたポジションへの読み取り専用アクセスを許可します。",
+    "export": "ビューキーをエクスポート",
+    "copy": "コピー"
+  },
+  "backup": {
+    "title": "ノートバックアップと復元",
+    "description": "安全保管のためにノートを暗号化してダウンロードするか、以前のバックアップから復元します。",
+    "passwordPlaceholder": "バックアップパスワード",
+    "backup": "バックアップ",
+    "restore": "復元",
+    "downloaded": "バックアップがダウンロードされました",
+    "passwordRequired": "バックアップ暗号化にはパスワードが必要です",
+    "restorePasswordRequired": "復元にはパスワードが必要です"
+  },
+  "manualKey": {
+    "title": "手動キーオーバーライド",
+    "description": "開発およびテスト用。ウォレット由来のプライバシーキーをオーバーライドします。",
+    "placeholder": "0x...",
+    "submit": "キーを設定",
+    "required": "秘密鍵が必要です",
+    "invalidHex": "無効な16進数形式。0xで始まる必要があります"
+  },
+  "config": {
+    "title": "設定",
+    "rpc": "RPC",
+    "vault": "Vault",
+    "relayer": "Relayer",
+    "indexer": "Indexer",
+    "notConfigured": "未設定"
+  },
+  "txHistory": {
+    "title": "トランザクション履歴",
+    "noTransactions": "トランザクションはまだありません"
+  }
+}

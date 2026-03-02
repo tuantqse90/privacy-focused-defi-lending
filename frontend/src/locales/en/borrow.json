@@ -1,0 +1,38 @@
+{
+  "title": "Borrow",
+  "description": "Borrow against your collateral. The loan is processed privately through a relayer.",
+  "howItWorks": {
+    "title": "How Borrow Works",
+    "step1": "Select an existing note with collateral",
+    "step2": "Enter the amount you want to borrow and a recipient address",
+    "step3": "A ZK proof proves you have sufficient health factor — without revealing amounts",
+    "step4": "The old note is nullified and a new note with debt is created"
+  },
+  "info": {
+    "loanTitle": "Private loan",
+    "loanDesc": "Borrowed amount and position are hidden from public view",
+    "healthTitle": "Health factor",
+    "healthDesc": "Must stay above 1.0 after borrowing. Recommended: above 1.5",
+    "recipientTitle": "Recipient",
+    "recipientDesc": "Use a fresh address unlinked to your deposit for maximum privacy"
+  },
+  "warning": "If your health factor drops below 1.0, your position may be liquidated. Monitor price movements and repay early if needed.",
+  "warningLabel": "Warning:",
+  "form": {
+    "selectNote": "Select Note",
+    "selectPlaceholder": "-- Select a note --",
+    "collateral": "collateral",
+    "borrowAmount": "Borrow Amount",
+    "recipientAddress": "Recipient Address",
+    "submit": "Borrow"
+  },
+  "validation": {
+    "selectNote": "Please select a note",
+    "amountRequired": "Amount is required",
+    "validRecipient": "Valid recipient address required"
+  },
+  "toast": {
+    "confirmed": "Borrow confirmed on-chain",
+    "failed": "Borrow failed"
+  }
+}

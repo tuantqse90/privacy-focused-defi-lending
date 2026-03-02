@@ -1,0 +1,57 @@
+{
+  "wizard": {
+    "welcome": "환영합니다",
+    "connect": "연결",
+    "privacyKey": "프라이버시 키",
+    "getStarted": "시작하기"
+  },
+  "welcome": {
+    "title": "ShadowLend에 오신 것을 환영합니다",
+    "description": "Monad에서 영지식 증명으로 구동되는 프라이버시 DeFi 대출.",
+    "privateTitle": "프라이빗 트랜잭션",
+    "privateDesc": "영지식 증명을 사용하여 신원, 담보 및 대출 포지션이 숨겨집니다.",
+    "custodialTitle": "비수탁",
+    "custodialDesc": "비밀 키를 통해 단독 제어를 유지합니다. 시스템이 자금을 압류하거나 동결할 수 없습니다.",
+    "multiTitle": "멀티 프로토콜",
+    "multiDesc": "단일 프라이버시 레이어를 통해 Morpho V2, Curvance, TownSquare 대출 풀에 접근합니다."
+  },
+  "connect": {
+    "title": "지갑 연결",
+    "description": "ShadowLend와 상호작용하려면 지갑을 연결하세요. MetaMask, WalletConnect 및 기타 인기 지갑을 지원합니다.",
+    "connected": "연결됨"
+  },
+  "sign": {
+    "title": "프라이버시 키 파생",
+    "description": "지갑으로 메시지에 서명하여 고유한 프라이버시 키를 파생합니다. 이 키는 노트를 암호화하고 ZK 증명을 생성합니다.",
+    "noGasFee": "가스비 불필요 — 서명만",
+    "neverLeaves": "키가 브라우저를 벗어나지 않습니다",
+    "deterministic": "결정론적 — 같은 지갑은 항상 같은 키를 생성합니다",
+    "derived": "프라이버시 키 파생됨",
+    "waiting": "서명 대기 중...",
+    "signMessage": "메시지 서명"
+  },
+  "depositGuide": {
+    "title": "작동 방식",
+    "description": "네 단계의 프라이버시 라이프사이클. 고정 금액으로 최대 익명성을 보장합니다.",
+    "step1Title": "입금",
+    "step1": "프라이버시 금고에 토큰을 입금합니다. 입금 시 프라이빗 UTXO 노트가 생성됩니다.",
+    "step2Title": "대출",
+    "step2": "누구에게도 포지션을 공개하지 않고 담보로 대출합니다.",
+    "step3Title": "상환",
+    "step3": "비공개로 부채를 상환합니다. 대출이 종료된 시점은 본인만 알 수 있습니다.",
+    "step4Title": "출금",
+    "step4": "모든 주소로 출금합니다. 입금과 출금 간의 연결이 끊어집니다.",
+    "denomTitle": "금액 단위 안내",
+    "denomDesc": "입금은 고정 금액(0.1, 1, 10, 100 ETH)을 사용하여 같은 단위의 모든 사용자가 온체인에서 동일하게 보입니다. 단위가 클수록 익명 집합이 강해집니다.",
+    "goToDeposit": "입금하러 가기"
+  },
+  "connectForm": {
+    "title": "지갑 연결",
+    "description": "ShadowLend의 프라이빗 포지션에 접근하려면 지갑을 연결하세요.",
+    "deriving": "지갑에서 메시지에 서명하여 프라이버시 키를 파생합니다...",
+    "deriveFailed": "프라이버시 키 파생 실패",
+    "retrySigning": "서명 재시도",
+    "derivedSuccess": "프라이버시 키가 성공적으로 파생되었습니다",
+    "walletConnected": "지갑 연결됨. 프라이버시 키 파생 중..."
+  }
+}

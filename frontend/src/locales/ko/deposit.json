@@ -1,0 +1,46 @@
+{
+  "title": "담보 입금",
+  "description": "프라이빗 노트에 자산을 입금합니다. ZK 증명을 사용하여 신원과 금액이 숨겨집니다.",
+  "howItWorks": {
+    "title": "입금 작동 방식",
+    "step1": "자산(WETH 또는 USDC)과 고정 금액을 선택합니다",
+    "step2": "토큰을 소유하고 있음을 증명하는 ZK 증명이 클라이언트 측에서 생성됩니다",
+    "step3": "토큰이 PrivacyVault 스마트 컨트랙트로 전송됩니다",
+    "step4": "프라이빗 노트가 생성됩니다 — 본인만 볼 수 있습니다"
+  },
+  "info": {
+    "privacyTitle": "프라이버시",
+    "privacyDesc": "ZK 증명을 통해 온체인에서 신원과 금액이 숨겨집니다",
+    "custodyTitle": "비수탁",
+    "custodyDesc": "비밀 키만으로 입금된 자금에 접근할 수 있습니다",
+    "anonymityTitle": "익명 집합",
+    "anonymityDesc": "고정 금액으로 다른 사용자와 섞여 프라이버시가 극대화됩니다"
+  },
+  "tip": "가장 강력한 프라이버시를 위해 고정 금액(0.1 / 1 / 10 / 100 ETH)을 사용하세요. 사용자 지정 금액은 더 작은 익명 집합을 가집니다.",
+  "tipLabel": "팁:",
+  "form": {
+    "walletBalance": "지갑 잔액:",
+    "customAmount": "또는 사용자 지정 금액 입력",
+    "protocol": "프로토콜",
+    "generatingProof": "ZK 증명 생성 중",
+    "submittingTx": "트랜잭션 제출 중",
+    "confirmingOnChain": "온체인 확인 중",
+    "submit": "입금",
+    "connectFirst": "먼저 연결해 주세요"
+  },
+  "proof": {
+    "preparing": "입력 준비 중...",
+    "generating": "ZK 증명 생성 중...",
+    "complete": "증명 완료",
+    "remaining": "~{{seconds}}초 남음"
+  },
+  "validation": {
+    "amountRequired": "금액은 0보다 커야 합니다",
+    "invalidAmount": "잘못된 금액"
+  },
+  "toast": {
+    "confirmed": "입금이 온체인에서 확인되었습니다",
+    "submitted": "트랜잭션 제출됨 — 확인 대기 중...",
+    "failed": "입금 실패"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "wizard": {
+    "welcome": "Welcome",
+    "connect": "Connect",
+    "privacyKey": "Privacy Key",
+    "getStarted": "Get Started"
+  },
+  "welcome": {
+    "title": "Welcome to ShadowLend",
+    "description": "Privacy-preserving DeFi lending powered by Zero-Knowledge proofs on Monad.",
+    "privateTitle": "Private Transactions",
+    "privateDesc": "Your identity, collateral, and loan positions are hidden using Zero-Knowledge proofs.",
+    "custodialTitle": "Non-Custodial",
+    "custodialDesc": "You retain sole control via secret keys. The system cannot seize or freeze your funds.",
+    "multiTitle": "Multi-Protocol",
+    "multiDesc": "Access Morpho V2, Curvance, and TownSquare lending pools through a single privacy layer."
+  },
+  "connect": {
+    "title": "Connect Your Wallet",
+    "description": "Connect your wallet to interact with ShadowLend. We support MetaMask, WalletConnect, and other popular wallets.",
+    "connected": "Connected"
+  },
+  "sign": {
+    "title": "Derive Your Privacy Key",
+    "description": "Sign a message with your wallet to derive a unique privacy key. This key encrypts your notes and generates ZK proofs.",
+    "noGasFee": "No gas fee required — just a signature",
+    "neverLeaves": "Key never leaves your browser",
+    "deterministic": "Deterministic — same wallet always produces same key",
+    "derived": "Privacy key derived",
+    "waiting": "Waiting for signature...",
+    "signMessage": "Sign Message"
+  },
+  "depositGuide": {
+    "title": "How It Works",
+    "description": "The privacy lifecycle in four steps. Fixed denomination amounts ensure maximum anonymity.",
+    "step1Title": "Deposit",
+    "step1": "Deposit tokens into a privacy vault. Your deposit creates a private UTXO note.",
+    "step2Title": "Borrow",
+    "step2": "Borrow against your collateral without revealing your position to anyone.",
+    "step3Title": "Repay",
+    "step3": "Repay your debt privately. Only you know when your loan is closed.",
+    "step4Title": "Withdraw",
+    "step4": "Withdraw to any address. The link between deposit and withdrawal is broken.",
+    "denomTitle": "About Denominations",
+    "denomDesc": "Deposits use fixed amounts (0.1, 1, 10, 100 ETH) to ensure every user in a denomination tier looks identical on-chain. The larger the tier, the stronger your anonymity set.",
+    "goToDeposit": "Go to Deposit"
+  },
+  "connectForm": {
+    "title": "Connect Wallet",
+    "description": "Connect your wallet to access your private positions on ShadowLend.",
+    "deriving": "Sign the message in your wallet to derive your privacy key...",
+    "deriveFailed": "Failed to derive privacy key",
+    "retrySigning": "Retry Signing",
+    "derivedSuccess": "Privacy key derived successfully",
+    "walletConnected": "Wallet connected. Deriving privacy key..."
+  }
+}

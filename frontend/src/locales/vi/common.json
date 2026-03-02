@@ -1,0 +1,74 @@
+{
+  "appName": "ShadowLend",
+  "poweredBy": "Được hỗ trợ bởi",
+  "skipToContent": "Chuyển đến nội dung",
+  "nav": {
+    "dashboard": "Bảng điều khiển",
+    "deposit": "Nạp tiền",
+    "borrow": "Vay",
+    "repay": "Trả nợ",
+    "withdraw": "Rút tiền",
+    "explorer": "Trình khám phá",
+    "docs": "Tài liệu",
+    "settings": "Cài đặt"
+  },
+  "theme": {
+    "darkMode": "Chế độ tối",
+    "lightMode": "Chế độ sáng",
+    "switchToDark": "Chuyển sang chế độ tối",
+    "switchToLight": "Chuyển sang chế độ sáng"
+  },
+  "sidebar": {
+    "collapse": "Thu gọn",
+    "expand": "Mở rộng thanh bên",
+    "collapseSidebar": "Thu gọn thanh bên"
+  },
+  "wallet": {
+    "connect": "Kết nối ví",
+    "wrongNetwork": "Sai mạng"
+  },
+  "status": {
+    "pending": "Đang chờ",
+    "confirmed": "Đã xác nhận",
+    "failed": "Thất bại",
+    "active": "Hoạt động",
+    "spent": "Đã sử dụng"
+  },
+  "actions": {
+    "retry": "Thử lại",
+    "refresh": "Làm mới",
+    "back": "Quay lại",
+    "next": "Tiếp theo",
+    "skip": "Bỏ qua",
+    "search": "Tìm kiếm",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép",
+    "close": "Đóng",
+    "max": "Tối đa"
+  },
+  "labels": {
+    "asset": "Tài sản",
+    "amount": "Số lượng",
+    "status": "Trạng thái",
+    "type": "Loại",
+    "block": "Khối",
+    "txHash": "Mã giao dịch",
+    "time": "Thời gian",
+    "none": "Không có",
+    "available": "Khả dụng",
+    "notAvailable": "Không khả dụng"
+  },
+  "health": {
+    "prefix": "HF:",
+    "safe": "An toàn"
+  },
+  "tokens": {
+    "weth": "WETH",
+    "usdc": "USDC"
+  },
+  "protocols": {
+    "morpho": "Morpho V2",
+    "curvance": "Curvance",
+    "townSquare": "TownSquare"
+  }
+}

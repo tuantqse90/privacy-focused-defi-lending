@@ -1,0 +1,55 @@
+{
+  "title": "文档",
+  "description": "协议文档、规范和指南。",
+  "backToDocs": "返回文档",
+  "items": {
+    "whitepaper": {
+      "title": "白皮书",
+      "description": "面向投资者和研究人员的ShadowLend协议概述"
+    },
+    "technicalSpec": {
+      "title": "技术规范",
+      "description": "完整的系统架构、合约规范、电路规范、API参考"
+    },
+    "sdkReference": {
+      "title": "SDK参考",
+      "description": "TypeScript SDK类、方法、示例手册、React Hooks"
+    },
+    "tutorialEn": {
+      "title": "Tutorial (EN)",
+      "description": "ShadowLend使用步骤指南"
+    },
+    "tutorialVi": {
+      "title": "Hướng dẫn (VI)",
+      "description": "Hướng dẫn sử dụng ShadowLend bằng tiếng Việt"
+    },
+    "tutorialTh": {
+      "title": "คู่มือ (TH)",
+      "description": "คู่มือการใช้งาน ShadowLend ภาษาไทย"
+    },
+    "tutorialKo": {
+      "title": "가이드 (KO)",
+      "description": "ShadowLend 사용 가이드 한국어"
+    },
+    "tutorialZh": {
+      "title": "指南 (ZH)",
+      "description": "ShadowLend 使用指南 中文"
+    },
+    "tutorialJa": {
+      "title": "ガイド (JA)",
+      "description": "ShadowLend ユーザーガイド 日本語"
+    },
+    "tokenomics": {
+      "title": "代币经济学",
+      "description": "费用架构、中继器经济学、清算激励"
+    },
+    "threatModel": {
+      "title": "威胁模型",
+      "description": "对手画像、隐私分析、事件响应"
+    },
+    "compliance": {
+      "title": "合规",
+      "description": "查看密钥、制裁筛查、KYC层级、GDPR、监管分析"
+    }
+  }
+}

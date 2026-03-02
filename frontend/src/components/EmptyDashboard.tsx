@@ -1,29 +1,22 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAppStore } from '../store/useAppStore.js';
 
-const STEPS = [
-  {
-    number: '1',
-    title: 'Deposit',
-    description: 'Deposit tokens into a privacy vault to create your first private note.',
-    gradient: 'from-monad-purple to-[#8B6FFF]',
-  },
-  {
-    number: '2',
-    title: 'Borrow',
-    description: 'Borrow against your collateral while keeping your position private.',
-    gradient: 'from-monad-cyan to-[#00B4D8]',
-  },
-  {
-    number: '3',
-    title: 'Withdraw',
-    description: 'Withdraw to any address with unlinkable privacy.',
-    gradient: 'from-monad-success to-[#2DD4BF]',
-  },
+const STEP_GRADIENTS = [
+  'from-monad-purple to-[#8B6FFF]',
+  'from-monad-cyan to-[#00B4D8]',
+  'from-monad-success to-[#2DD4BF]',
+];
+
+const STEP_KEYS = [
+  { titleKey: 'empty.depositTitle', descKey: 'empty.depositDesc' },
+  { titleKey: 'empty.borrowTitle', descKey: 'empty.borrowDesc' },
+  { titleKey: 'empty.withdrawTitle', descKey: 'empty.withdrawDesc' },
 ];
 
 export function EmptyDashboard() {
   const { setPage } = useAppStore();
+  const { t } = useTranslation('dashboard');
 
   return (
     <div className="text-center py-8" data-testid="empty-dashboard">
@@ -33,21 +26,21 @@ export function EmptyDashboard() {
         </svg>
       </div>
 
-      <h3 className="text-xl font-semibold mb-2">No Active Notes</h3>
+      <h3 className="text-xl font-semibold mb-2">{t('empty.title')}</h3>
       <p className="text-monad-muted text-sm mb-8 max-w-md mx-auto">
-        Get started with private DeFi lending in three steps.
+        {t('empty.description')}
       </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto mb-8">
-        {STEPS.map((step) => (
-          <div key={step.title} className="glass-card p-5 text-left">
+        {STEP_KEYS.map((step, i) => (
+          <div key={step.titleKey} className="glass-card p-5 text-left">
             <div
-              className={`w-8 h-8 rounded-lg bg-gradient-to-br ${step.gradient} flex items-center justify-center mb-3`}
+              className={`w-8 h-8 rounded-lg bg-gradient-to-br ${STEP_GRADIENTS[i]} flex items-center justify-center mb-3`}
             >
-              <span className="text-white font-bold text-xs">{step.number}</span>
+              <span className="text-white font-bold text-xs">{i + 1}</span>
             </div>
-            <h4 className="font-semibold text-sm mb-1">{step.title}</h4>
-            <p className="text-xs text-monad-muted leading-relaxed">{step.description}</p>
+            <h4 className="font-semibold text-sm mb-1">{t(step.titleKey)}</h4>
+            <p className="text-xs text-monad-muted leading-relaxed">{t(step.descKey)}</p>
           </div>
         ))}
       </div>
@@ -58,7 +51,7 @@ export function EmptyDashboard() {
         onClick={() => setPage('deposit')}
         data-testid="first-deposit-btn"
       >
-        Make Your First Deposit
+        {t('empty.cta')}
       </button>
     </div>
   );

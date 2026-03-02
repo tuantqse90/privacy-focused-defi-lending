@@ -1,0 +1,55 @@
+{
+  "title": "Documentation",
+  "description": "Protocol documentation, specs, and guides.",
+  "backToDocs": "Back to docs",
+  "items": {
+    "whitepaper": {
+      "title": "Whitepaper",
+      "description": "ShadowLend protocol overview for investors and researchers"
+    },
+    "technicalSpec": {
+      "title": "Technical Spec",
+      "description": "Full system architecture, contract specs, circuit specs, API reference"
+    },
+    "sdkReference": {
+      "title": "SDK Reference",
+      "description": "TypeScript SDK classes, methods, cookbook examples, React hooks"
+    },
+    "tutorialEn": {
+      "title": "Tutorial (EN)",
+      "description": "Step-by-step guide to using ShadowLend"
+    },
+    "tutorialVi": {
+      "title": "Hướng dẫn (VI)",
+      "description": "Hướng dẫn sử dụng ShadowLend bằng tiếng Việt"
+    },
+    "tutorialTh": {
+      "title": "คู่มือ (TH)",
+      "description": "คู่มือการใช้งาน ShadowLend ภาษาไทย"
+    },
+    "tutorialKo": {
+      "title": "가이드 (KO)",
+      "description": "ShadowLend 사용 가이드 한국어"
+    },
+    "tutorialZh": {
+      "title": "指南 (ZH)",
+      "description": "ShadowLend 使用指南 中文"
+    },
+    "tutorialJa": {
+      "title": "ガイド (JA)",
+      "description": "ShadowLend ユーザーガイド 日本語"
+    },
+    "tokenomics": {
+      "title": "Tokenomics",
+      "description": "Fee architecture, relayer economics, liquidation incentives"
+    },
+    "threatModel": {
+      "title": "Threat Model",
+      "description": "Adversary profiles, privacy analysis, incident response"
+    },
+    "compliance": {
+      "title": "Compliance",
+      "description": "View keys, sanctions screening, KYC tiers, GDPR, regulatory analysis"
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "wizard": {
+    "welcome": "Chào mừng",
+    "connect": "Kết nối",
+    "privacyKey": "Khóa riêng tư",
+    "getStarted": "Bắt đầu"
+  },
+  "welcome": {
+    "title": "Chào mừng đến ShadowLend",
+    "description": "Cho vay DeFi bảo vệ quyền riêng tư được hỗ trợ bởi chứng minh Không-Kiến-thức trên Monad.",
+    "privateTitle": "Giao dịch riêng tư",
+    "privateDesc": "Danh tính, tài sản thế chấp và vị thế cho vay được ẩn bằng chứng minh Không-Kiến-thức.",
+    "custodialTitle": "Không ủy thác",
+    "custodialDesc": "Bạn giữ quyền kiểm soát duy nhất qua khóa bí mật. Hệ thống không thể tịch thu hoặc đóng băng tài sản.",
+    "multiTitle": "Đa giao thức",
+    "multiDesc": "Truy cập các bể cho vay Morpho V2, Curvance và TownSquare qua một lớp riêng tư duy nhất."
+  },
+  "connect": {
+    "title": "Kết nối ví của bạn",
+    "description": "Kết nối ví để tương tác với ShadowLend. Chúng tôi hỗ trợ MetaMask, WalletConnect và các ví phổ biến khác.",
+    "connected": "Đã kết nối"
+  },
+  "sign": {
+    "title": "Tạo khóa riêng tư của bạn",
+    "description": "Ký tin nhắn bằng ví để tạo khóa riêng tư duy nhất. Khóa này mã hóa ghi chú và tạo chứng minh ZK.",
+    "noGasFee": "Không cần phí gas — chỉ cần chữ ký",
+    "neverLeaves": "Khóa không bao giờ rời khỏi trình duyệt",
+    "deterministic": "Xác định — cùng ví luôn tạo cùng khóa",
+    "derived": "Đã tạo khóa riêng tư",
+    "waiting": "Đang chờ chữ ký...",
+    "signMessage": "Ký tin nhắn"
+  },
+  "depositGuide": {
+    "title": "Cách hoạt động",
+    "description": "Vòng đời riêng tư trong bốn bước. Mệnh giá cố định đảm bảo ẩn danh tối đa.",
+    "step1Title": "Nạp tiền",
+    "step1": "Nạp token vào kho riêng tư. Khoản nạp tạo ghi chú UTXO riêng tư.",
+    "step2Title": "Vay",
+    "step2": "Vay dựa trên tài sản thế chấp mà không tiết lộ vị thế cho bất kỳ ai.",
+    "step3Title": "Trả nợ",
+    "step3": "Trả nợ một cách riêng tư. Chỉ bạn biết khi nào khoản vay được đóng.",
+    "step4Title": "Rút tiền",
+    "step4": "Rút về bất kỳ địa chỉ nào. Liên kết giữa nạp và rút bị phá vỡ.",
+    "denomTitle": "Về mệnh giá",
+    "denomDesc": "Nạp tiền sử dụng số tiền cố định (0.1, 1, 10, 100 ETH) để đảm bảo mọi người dùng trong cùng mệnh giá trông giống nhau trên chuỗi. Mệnh giá càng lớn, tập ẩn danh càng mạnh.",
+    "goToDeposit": "Đi đến nạp tiền"
+  },
+  "connectForm": {
+    "title": "Kết nối ví",
+    "description": "Kết nối ví để truy cập các vị thế riêng tư trên ShadowLend.",
+    "deriving": "Ký tin nhắn trong ví để tạo khóa riêng tư...",
+    "deriveFailed": "Không thể tạo khóa riêng tư",
+    "retrySigning": "Thử ký lại",
+    "derivedSuccess": "Đã tạo khóa riêng tư thành công",
+    "walletConnected": "Ví đã kết nối. Đang tạo khóa riêng tư..."
+  }
+}

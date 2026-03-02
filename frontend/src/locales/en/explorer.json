@@ -1,0 +1,48 @@
+{
+  "title": "Explorer",
+  "updated": "Updated {{time}} via {{source}}",
+  "merkleTree": {
+    "title": "Merkle Tree",
+    "root": "Root",
+    "leaves": "Leaves",
+    "depth": "Depth",
+    "fill": "Fill"
+  },
+  "anonymitySet": {
+    "title": "Anonymity Set",
+    "activeNotes": "Active Notes",
+    "nullified": "Nullified",
+    "total": "Total",
+    "strong": "Strong",
+    "moderate": "Moderate",
+    "weak": "Weak"
+  },
+  "activity": {
+    "title": "Protocol Activity",
+    "noActivity": "No activity yet"
+  },
+  "anonymity": {
+    "label": "Anonymity",
+    "deposits": "deposits"
+  },
+  "events": {
+    "title": "Recent Events",
+    "block": "Block",
+    "type": "Type",
+    "commitmentNullifier": "Commitment / Nullifier",
+    "txHash": "Tx Hash",
+    "noEvents": "No events recorded yet"
+  },
+  "lookup": {
+    "title": "Commitment Lookup",
+    "placeholder": "Enter commitment hash (0x...)",
+    "searching": "Searching...",
+    "notFound": "No commitment found for this hash",
+    "status": "Status",
+    "block": "Block",
+    "txHash": "Tx Hash",
+    "encryptedData": "Encrypted Data",
+    "storageMode": "Storage Mode",
+    "keyVersion": "Key Version"
+  }
+}

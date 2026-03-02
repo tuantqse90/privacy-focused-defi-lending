@@ -35,7 +35,7 @@ describe('DepositPage', () => {
     renderWithProviders(<DepositPage />);
 
     await waitFor(() => {
-      expect(screen.getByText('Deposit')).toBeDefined();
+      expect(screen.getByText('title')).toBeDefined();
     });
   });
 });

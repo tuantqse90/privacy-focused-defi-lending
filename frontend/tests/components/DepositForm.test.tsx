@@ -30,7 +30,7 @@ describe('DepositForm', () => {
     fireEvent.click(screen.getByTestId('deposit-submit'));
     await waitFor(() => {
       expect(screen.getByTestId('validation-error')).toBeDefined();
-      expect(screen.getByTestId('validation-error').textContent).toContain('Amount must be greater than 0');
+      expect(screen.getByTestId('validation-error').textContent).toContain('validation.amountRequired');
     });
   });
 

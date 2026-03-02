@@ -1,0 +1,55 @@
+{
+  "title": "เอกสาร",
+  "description": "เอกสารโปรโตคอล ข้อมูลจำเพาะ และคู่มือ",
+  "backToDocs": "กลับไปที่เอกสาร",
+  "items": {
+    "whitepaper": {
+      "title": "เอกสารขาว",
+      "description": "ภาพรวมโปรโตคอล ShadowLend สำหรับนักลงทุนและนักวิจัย"
+    },
+    "technicalSpec": {
+      "title": "ข้อมูลจำเพาะทางเทคนิค",
+      "description": "สถาปัตยกรรมระบบทั้งหมด ข้อมูลจำเพาะสัญญา ข้อมูลจำเพาะวงจร อ้างอิง API"
+    },
+    "sdkReference": {
+      "title": "อ้างอิง SDK",
+      "description": "คลาส TypeScript SDK เมธอด ตัวอย่างการใช้งาน React hooks"
+    },
+    "tutorialEn": {
+      "title": "Tutorial (EN)",
+      "description": "คู่มือการใช้งาน ShadowLend แบบทีละขั้นตอน"
+    },
+    "tutorialVi": {
+      "title": "Hướng dẫn (VI)",
+      "description": "Hướng dẫn sử dụng ShadowLend bằng tiếng Việt"
+    },
+    "tutorialTh": {
+      "title": "คู่มือ (TH)",
+      "description": "คู่มือการใช้งาน ShadowLend ภาษาไทย"
+    },
+    "tutorialKo": {
+      "title": "가이드 (KO)",
+      "description": "ShadowLend 사용 가이드 한국어"
+    },
+    "tutorialZh": {
+      "title": "指南 (ZH)",
+      "description": "ShadowLend 使用指南 中文"
+    },
+    "tutorialJa": {
+      "title": "ガイド (JA)",
+      "description": "ShadowLend ユーザーガイド 日本語"
+    },
+    "tokenomics": {
+      "title": "โทเคโนมิกส์",
+      "description": "สถาปัตยกรรมค่าธรรมเนียม เศรษฐศาสตร์รีเลเยอร์ สิ่งจูงใจการชำระบัญชี"
+    },
+    "threatModel": {
+      "title": "แบบจำลองภัยคุกคาม",
+      "description": "โปรไฟล์ผู้โจมตี การวิเคราะห์ความเป็นส่วนตัว การตอบสนองต่อเหตุการณ์"
+    },
+    "compliance": {
+      "title": "การปฏิบัติตามกฎระเบียบ",
+      "description": "กุญแจดู การคัดกรองการคว่ำบาตร ระดับ KYC, GDPR การวิเคราะห์กฎระเบียบ"
+    }
+  }
+}

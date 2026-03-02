@@ -1,0 +1,55 @@
+{
+  "title": "문서",
+  "description": "프로토콜 문서, 사양 및 가이드.",
+  "backToDocs": "문서로 돌아가기",
+  "items": {
+    "whitepaper": {
+      "title": "백서",
+      "description": "투자자 및 연구자를 위한 ShadowLend 프로토콜 개요"
+    },
+    "technicalSpec": {
+      "title": "기술 사양",
+      "description": "전체 시스템 아키텍처, 컨트랙트 사양, 회로 사양, API 레퍼런스"
+    },
+    "sdkReference": {
+      "title": "SDK 레퍼런스",
+      "description": "TypeScript SDK 클래스, 메서드, 요리책 예제, React 훅"
+    },
+    "tutorialEn": {
+      "title": "Tutorial (EN)",
+      "description": "ShadowLend 사용 단계별 가이드"
+    },
+    "tutorialVi": {
+      "title": "Hướng dẫn (VI)",
+      "description": "Hướng dẫn sử dụng ShadowLend bằng tiếng Việt"
+    },
+    "tutorialTh": {
+      "title": "คู่มือ (TH)",
+      "description": "คู่มือการใช้งาน ShadowLend ภาษาไทย"
+    },
+    "tutorialKo": {
+      "title": "가이드 (KO)",
+      "description": "ShadowLend 사용 가이드 한국어"
+    },
+    "tutorialZh": {
+      "title": "指南 (ZH)",
+      "description": "ShadowLend 使用指南 中文"
+    },
+    "tutorialJa": {
+      "title": "ガイド (JA)",
+      "description": "ShadowLend ユーザーガイド 日本語"
+    },
+    "tokenomics": {
+      "title": "토크노믹스",
+      "description": "수수료 아키텍처, 릴레이어 경제학, 청산 인센티브"
+    },
+    "threatModel": {
+      "title": "위협 모델",
+      "description": "적대자 프로필, 프라이버시 분석, 사고 대응"
+    },
+    "compliance": {
+      "title": "규정 준수",
+      "description": "뷰 키, 제재 심사, KYC 티어, GDPR, 규제 분석"
+    }
+  }
+}

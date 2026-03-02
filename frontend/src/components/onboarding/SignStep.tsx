@@ -1,9 +1,11 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { usePrivacyKey } from '../../hooks/usePrivacyKey.js';
 import { Spinner } from '../Spinner.js';
 
 export function SignStep() {
   const { status, error, deriveKey } = usePrivacyKey();
+  const { t } = useTranslation('onboarding');
 
   return (
     <div className="text-center max-w-md mx-auto" data-testid="sign-step">
@@ -13,9 +15,9 @@ export function SignStep() {
         </svg>
       </div>
 
-      <h2 className="text-2xl font-bold mb-2">Derive Your Privacy Key</h2>
+      <h2 className="text-2xl font-bold mb-2">{t('sign.title')}</h2>
       <p className="text-monad-muted mb-4 text-sm leading-relaxed">
-        Sign a message with your wallet to derive a unique privacy key. This key encrypts your notes and generates ZK proofs.
+        {t('sign.description')}
       </p>
 
       <div className="glass-card p-4 mb-6 text-left space-y-2">
@@ -23,19 +25,19 @@ export function SignStep() {
           <svg className="w-4 h-4 text-monad-success mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
           </svg>
-          <span className="text-xs text-monad-muted">No gas fee required — just a signature</span>
+          <span className="text-xs text-monad-muted">{t('sign.noGasFee')}</span>
         </div>
         <div className="flex items-start gap-2">
           <svg className="w-4 h-4 text-monad-success mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
           </svg>
-          <span className="text-xs text-monad-muted">Key never leaves your browser</span>
+          <span className="text-xs text-monad-muted">{t('sign.neverLeaves')}</span>
         </div>
         <div className="flex items-start gap-2">
           <svg className="w-4 h-4 text-monad-success mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
           </svg>
-          <span className="text-xs text-monad-muted">Deterministic — same wallet always produces same key</span>
+          <span className="text-xs text-monad-muted">{t('sign.deterministic')}</span>
         </div>
       </div>
 
@@ -44,12 +46,12 @@ export function SignStep() {
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
           </svg>
-          <span className="text-sm font-medium">Privacy key derived</span>
+          <span className="text-sm font-medium">{t('sign.derived')}</span>
         </div>
       ) : status === 'signing' ? (
         <div className="inline-flex items-center gap-2 text-monad-muted" data-testid="key-signing">
           <Spinner size="sm" />
-          <span className="text-sm">Waiting for signature...</span>
+          <span className="text-sm">{t('sign.waiting')}</span>
         </div>
       ) : (
         <button
@@ -58,7 +60,7 @@ export function SignStep() {
           onClick={deriveKey}
           data-testid="derive-key-btn"
         >
-          Sign Message
+          {t('sign.signMessage')}
         </button>
       )}
 

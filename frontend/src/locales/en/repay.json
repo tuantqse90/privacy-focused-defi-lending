@@ -1,0 +1,33 @@
+{
+  "title": "Repay Debt",
+  "description": "Repay outstanding debt on your private positions.",
+  "howItWorks": {
+    "title": "How Repay Works",
+    "step1": "Select a note that has outstanding debt",
+    "step2": "Enter the repayment amount (partial or full)",
+    "step3": "A ZK proof is generated to validate the repayment privately",
+    "step4": "The old note is nullified and a new note with reduced debt is created"
+  },
+  "info": {
+    "privateTitle": "Private repayment",
+    "privateDesc": "The amount you repay is hidden on-chain",
+    "healthTitle": "Health factor",
+    "healthDesc": "Repaying increases your health factor, reducing liquidation risk",
+    "unlockTitle": "Unlock collateral",
+    "unlockDesc": "Fully repaying debt allows you to withdraw your collateral"
+  },
+  "tip": "Keep your health factor above 1.5 to maintain a safety buffer against price volatility.",
+  "form": {
+    "selectNote": "Select Note (with debt)",
+    "debt": "Debt:",
+    "repayAmount": "Repay Amount",
+    "submit": "Repay"
+  },
+  "validation": {
+    "exceedsDebt": "Repay amount exceeds debt"
+  },
+  "toast": {
+    "confirmed": "Repayment confirmed on-chain",
+    "failed": "Repayment failed"
+  }
+}

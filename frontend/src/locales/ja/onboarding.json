@@ -1,0 +1,57 @@
+{
+  "wizard": {
+    "welcome": "ようこそ",
+    "connect": "接続",
+    "privacyKey": "プライバシーキー",
+    "getStarted": "始める"
+  },
+  "welcome": {
+    "title": "ShadowLendへようこそ",
+    "description": "Monad上のゼロ知識証明によるプライバシー保護DeFiレンディング。",
+    "privateTitle": "プライベートトランザクション",
+    "privateDesc": "ゼロ知識証明を使用して、アイデンティティ、担保、ローンポジションが隠されます。",
+    "custodialTitle": "ノンカストディアル",
+    "custodialDesc": "秘密鍵による独自の管理を維持します。システムは資金を差し押さえたり凍結したりできません。",
+    "multiTitle": "マルチプロトコル",
+    "multiDesc": "単一のプライバシーレイヤーを通じてMorpho V2、Curvance、TownSquareレンディングプールにアクセスします。"
+  },
+  "connect": {
+    "title": "ウォレットを接続",
+    "description": "ShadowLendと対話するにはウォレットを接続してください。MetaMask、WalletConnect、その他の人気ウォレットをサポートしています。",
+    "connected": "接続済み"
+  },
+  "sign": {
+    "title": "プライバシーキーを導出",
+    "description": "ウォレットでメッセージに署名して固有のプライバシーキーを導出します。このキーはノートを暗号化し、ZK証明を生成します。",
+    "noGasFee": "ガス代不要 — 署名のみ",
+    "neverLeaves": "キーはブラウザから離れません",
+    "deterministic": "決定論的 — 同じウォレットは常に同じキーを生成します",
+    "derived": "プライバシーキーが導出されました",
+    "waiting": "署名を待っています...",
+    "signMessage": "メッセージに署名"
+  },
+  "depositGuide": {
+    "title": "仕組み",
+    "description": "4つのステップのプライバシーライフサイクル。固定額面で最大の匿名性を確保します。",
+    "step1Title": "入金",
+    "step1": "プライバシーボルトにトークンを入金します。入金によりプライベートUTXOノートが作成されます。",
+    "step2Title": "借入",
+    "step2": "ポジションを誰にも明かさずに担保で借入します。",
+    "step3Title": "返済",
+    "step3": "プライベートに負債を返済します。ローンが完了した時期はあなただけが知っています。",
+    "step4Title": "出金",
+    "step4": "任意のアドレスに出金します。入金と出金のリンクが断たれます。",
+    "denomTitle": "額面について",
+    "denomDesc": "入金は固定金額（0.1、1、10、100 ETH）を使用して、同じ額面のすべてのユーザーがオンチェーンで同一に見えるようにします。額面が大きいほど匿名セットが強くなります。",
+    "goToDeposit": "入金へ"
+  },
+  "connectForm": {
+    "title": "ウォレット接続",
+    "description": "ShadowLendのプライベートポジションにアクセスするにはウォレットを接続してください。",
+    "deriving": "ウォレットでメッセージに署名してプライバシーキーを導出します...",
+    "deriveFailed": "プライバシーキーの導出に失敗しました",
+    "retrySigning": "署名を再試行",
+    "derivedSuccess": "プライバシーキーが正常に導出されました",
+    "walletConnected": "ウォレット接続済み。プライバシーキーを導出中..."
+  }
+}

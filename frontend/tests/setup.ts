@@ -1,5 +1,47 @@
 import { vi } from 'vitest';
 
+// Mock react-i18next — passthrough t() returns the key
+vi.mock('react-i18next', () => ({
+  useTranslation: (ns?: string | string[]) => ({
+    t: (key: string, opts?: any) => {
+      // Strip namespace prefix if present (e.g. 'common:wallet.connect' -> 'wallet.connect')
+      const bare = key.includes(':') ? key.split(':').pop()! : key;
+      if (opts && typeof opts === 'object') {
+        // Replace {{var}} interpolations with their values
+        return bare.replace(/\{\{(\w+)\}\}/g, (_: string, v: string) => opts[v] ?? `{{${v}}}`);
+      }
+      return bare;
+    },
+    i18n: {
+      language: 'en',
+      changeLanguage: vi.fn().mockResolvedValue(undefined),
+    },
+  }),
+  initReactI18next: { type: '3rdParty', init: vi.fn() },
+  I18nextProvider: ({ children }: { children: React.ReactNode }) => children,
+}));
+
+// Mock i18n init module
+vi.mock('../src/i18n/index.js', () => ({
+  default: {},
+  loadLanguageBundle: vi.fn().mockResolvedValue(undefined),
+  NAMESPACES: ['common', 'dashboard', 'deposit', 'borrow', 'repay', 'withdraw', 'explorer', 'settings', 'onboarding', 'tooltips', 'docs'],
+}));
+
+// Mock i18n languages
+vi.mock('../src/i18n/languages.js', () => ({
+  SUPPORTED_LANGUAGES: [
+    { code: 'en', name: 'English', nativeName: 'English' },
+    { code: 'th', name: 'Thai', nativeName: 'ไทย' },
+    { code: 'ko', name: 'Korean', nativeName: '한국어' },
+    { code: 'ja', name: 'Japanese', nativeName: '日本語' },
+    { code: 'zh', name: 'Chinese', nativeName: '中文' },
+    { code: 'vi', name: 'Vietnamese', nativeName: 'Tiếng Việt' },
+  ],
+  DEFAULT_LANGUAGE: 'en',
+  LANGUAGE_CODES: ['en', 'th', 'ko', 'ja', 'zh', 'vi'],
+}));
+
 // Default mock for @privacy-defi/sdk
 vi.mock('@privacy-defi/sdk', () => ({
   PrivacyClient: class {

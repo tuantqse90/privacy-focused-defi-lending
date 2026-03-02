@@ -1,0 +1,34 @@
+{
+  "title": "提取抵押品",
+  "description": "从私密仓位提取抵押品至任何地址。",
+  "howItWorks": {
+    "title": "提取工作原理",
+    "step1": "选择一个有可用抵押品的票据",
+    "step2": "输入提取金额和接收地址",
+    "step3": "ZK证明私密地证明所有权和充足的健康因子",
+    "step4": "抵押品发送给接收方。旧票据被作废"
+  },
+  "info": {
+    "privateTitle": "私密提取",
+    "privateDesc": "存入和提取之间没有链上链接",
+    "unlinkTitle": "不可链接",
+    "unlinkDesc": "使用新的接收地址来断开存入-提取链接",
+    "partialTitle": "部分提取",
+    "partialDesc": "提取部分抵押品；为剩余部分创建新票据"
+  },
+  "warning": "不要提取到与存入相同的地址 — 这会创建直接的链上链接并破坏您的隐私。",
+  "form": {
+    "selectNote": "选择票据",
+    "available": "可用",
+    "withdrawAmount": "提取金额",
+    "recipientAddress": "接收地址",
+    "submit": "提取"
+  },
+  "validation": {
+    "exceedsBalance": "提取金额超过余额"
+  },
+  "toast": {
+    "confirmed": "提取已在链上确认",
+    "failed": "提取失败"
+  }
+}

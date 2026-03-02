@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAppStore } from '../store/useAppStore.js';
 import { AssetClass } from '@privacy-defi/sdk';
 import { parseAmount, formatAmount } from '../utils/format.js';
@@ -23,6 +24,7 @@ function getAssetClass(asset: string): AssetClass {
 }
 
 export function DepositForm() {
+  const { t } = useTranslation(['deposit', 'common']);
   const { secretKey, addTx } = useAppStore();
   const {
     executeDeposit,
@@ -62,22 +64,22 @@ export function DepositForm() {
     if (step === 'confirmed' && txHash && toastedTxRef.current !== txHash) {
       toastedTxRef.current = txHash;
       addTx({ type: 'deposit', txHash, timestamp: Date.now(), status: 'confirmed' });
-      showToast('Deposit confirmed on-chain', 'success');
+      showToast(t('deposit:toast.confirmed'), 'success');
     }
-  }, [step, txHash, addTx, showToast]);
+  }, [step, txHash, addTx, showToast, t]);
 
   useEffect(() => {
     if (step === 'confirming') {
-      showToast('Transaction submitted — waiting for confirmation...', 'info');
+      showToast(t('deposit:toast.submitted'), 'info');
     }
-  }, [step, showToast]);
+  }, [step, showToast, t]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setValidationError('');
 
     if (!secretKey) {
-      setValidationError('Please connect first');
+      setValidationError(t('deposit:form.connectFirst'));
       return;
     }
 
@@ -87,13 +89,13 @@ export function DepositForm() {
     } else {
       const trimmedAmount = amount.trim();
       if (!trimmedAmount || trimmedAmount === '0') {
-        setValidationError('Amount must be greater than 0');
+        setValidationError(t('deposit:validation.amountRequired'));
         return;
       }
       try {
         depositAmount = parseAmount(trimmedAmount);
       } catch {
-        setValidationError('Invalid amount');
+        setValidationError(t('deposit:validation.invalidAmount'));
         return;
       }
     }
@@ -106,14 +108,14 @@ export function DepositForm() {
         secretKey: secretKey as `0x${string}`,
       });
     } catch {
-      showToast('Deposit failed', 'error');
+      showToast(t('deposit:toast.failed'), 'error');
     }
   };
 
   return (
     <form className="glass-card p-6 max-w-lg space-y-4" onSubmit={handleSubmit} data-testid="deposit-form">
       <div>
-        <label htmlFor="deposit-asset" className="block text-sm text-monad-muted mb-1">Asset</label>
+        <label htmlFor="deposit-asset" className="block text-sm text-monad-muted mb-1">{t('common:labels.asset')}</label>
         <select
           id="deposit-asset"
           value={asset}
@@ -121,16 +123,16 @@ export function DepositForm() {
           className={`${INPUT} cursor-pointer`}
           data-testid="deposit-asset"
         >
-          <option value={WETH_ADDRESS}>WETH</option>
-          <option value={USDC_ADDRESS}>USDC</option>
+          <option value={WETH_ADDRESS}>{t('common:tokens.weth')}</option>
+          <option value={USDC_ADDRESS}>{t('common:tokens.usdc')}</option>
         </select>
       </div>
 
       <div className="text-sm text-monad-muted" data-testid="deposit-balance">
-        <span>Wallet balance: </span>
+        <span>{t('deposit:form.walletBalance')} </span>
         <TokenBalance
           tokenAddress={asset as `0x${string}`}
-          symbol={asset === WETH_ADDRESS ? 'WETH' : 'USDC'}
+          symbol={asset === WETH_ADDRESS ? t('common:tokens.weth') : t('common:tokens.usdc')}
         />
       </div>
 
@@ -141,7 +143,7 @@ export function DepositForm() {
       />
 
       <div>
-        <label htmlFor="deposit-amount" className="block text-sm text-monad-muted mb-1">Or enter custom amount</label>
+        <label htmlFor="deposit-amount" className="block text-sm text-monad-muted mb-1">{t('deposit:form.customAmount')}</label>
         <input
           id="deposit-amount"
           type="text"
@@ -154,7 +156,7 @@ export function DepositForm() {
       </div>
 
       <div>
-        <label htmlFor="deposit-protocol" className="block text-sm text-monad-muted mb-1">Protocol</label>
+        <label htmlFor="deposit-protocol" className="block text-sm text-monad-muted mb-1">{t('deposit:form.protocol')}</label>
         <select
           id="deposit-protocol"
           value={protocol}
@@ -162,9 +164,9 @@ export function DepositForm() {
           className={`${INPUT} cursor-pointer`}
           data-testid="deposit-protocol"
         >
-          <option value={0}>Morpho V2</option>
-          <option value={1}>Curvance</option>
-          <option value={2}>TownSquare</option>
+          <option value={0}>{t('common:protocols.morpho')}</option>
+          <option value={1}>{t('common:protocols.curvance')}</option>
+          <option value={2}>{t('common:protocols.townSquare')}</option>
         </select>
       </div>
 
@@ -173,9 +175,9 @@ export function DepositForm() {
       {isLoading && (
         <TransactionStepper
           steps={[
-            { label: 'Generating ZK proof', status: step === 'generating-proof' ? 'active' : step === 'approving' || step === 'depositing' || step === 'confirming' || step === 'confirmed' ? 'completed' : 'pending' },
-            { label: 'Submitting transaction', status: step === 'approving' || step === 'depositing' ? 'active' : step === 'confirming' || step === 'confirmed' ? 'completed' : 'pending' },
-            { label: 'Confirming on-chain', status: step === 'confirming' ? 'active' : step === 'confirmed' ? 'completed' : 'pending' },
+            { label: t('deposit:form.generatingProof'), status: step === 'generating-proof' ? 'active' : step === 'approving' || step === 'depositing' || step === 'confirming' || step === 'confirmed' ? 'completed' : 'pending' },
+            { label: t('deposit:form.submittingTx'), status: step === 'approving' || step === 'depositing' ? 'active' : step === 'confirming' || step === 'confirmed' ? 'completed' : 'pending' },
+            { label: t('deposit:form.confirmingOnChain'), status: step === 'confirming' ? 'active' : step === 'confirmed' ? 'completed' : 'pending' },
           ] satisfies StepperStep[]}
         />
       )}
@@ -186,7 +188,7 @@ export function DepositForm() {
         disabled={isLoading}
         data-testid="deposit-submit"
       >
-        {isLoading ? <><Spinner size="sm" /> {stepLabel}</> : 'Deposit'}
+        {isLoading ? <><Spinner size="sm" /> {stepLabel}</> : t('deposit:form.submit')}
       </button>
 
       {validationError && <p className="text-monad-danger text-sm mt-2" data-testid="validation-error">{validationError}</p>}
@@ -194,7 +196,7 @@ export function DepositForm() {
         <div className="flex items-center gap-3 mt-2" data-testid="error-actions">
           <p className="text-monad-danger text-sm" data-testid="deposit-error">{error.message}</p>
           <button type="button" className="px-3 py-1 rounded text-xs bg-monad-surface border border-monad-border text-monad-text hover:border-monad-purple transition-colors" onClick={reset} data-testid="retry-btn">
-            Retry
+            {t('common:actions.retry')}
           </button>
         </div>
       )}

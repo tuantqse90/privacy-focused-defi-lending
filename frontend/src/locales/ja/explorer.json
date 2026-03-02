@@ -1,0 +1,48 @@
+{
+  "title": "エクスプローラー",
+  "updated": "{{time}}に{{source}}経由で更新",
+  "merkleTree": {
+    "title": "マークルツリー",
+    "root": "ルート",
+    "leaves": "リーフ",
+    "depth": "深さ",
+    "fill": "充填率"
+  },
+  "anonymitySet": {
+    "title": "匿名セット",
+    "activeNotes": "アクティブノート",
+    "nullified": "無効化済み",
+    "total": "合計",
+    "strong": "強い",
+    "moderate": "中程度",
+    "weak": "弱い"
+  },
+  "activity": {
+    "title": "プロトコル活動",
+    "noActivity": "まだ活動がありません"
+  },
+  "anonymity": {
+    "label": "匿名性",
+    "deposits": "入金"
+  },
+  "events": {
+    "title": "最近のイベント",
+    "block": "ブロック",
+    "type": "タイプ",
+    "commitmentNullifier": "コミットメント / ナリファイア",
+    "txHash": "トランザクションハッシュ",
+    "noEvents": "まだイベントが記録されていません"
+  },
+  "lookup": {
+    "title": "コミットメント検索",
+    "placeholder": "コミットメントハッシュを入力 (0x...)",
+    "searching": "検索中...",
+    "notFound": "このハッシュのコミットメントは見つかりません",
+    "status": "ステータス",
+    "block": "ブロック",
+    "txHash": "トランザクションハッシュ",
+    "encryptedData": "暗号化データ",
+    "storageMode": "ストレージモード",
+    "keyVersion": "キーバージョン"
+  }
+}

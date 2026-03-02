@@ -32,14 +32,14 @@ describe('App', () => {
 
   it('renders layout with navigation', () => {
     renderApp();
-    expect(screen.getAllByText('ShadowLend').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText('Dashboard').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText('Deposit').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('appName').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('nav.dashboard').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('nav.deposit').length).toBeGreaterThanOrEqual(1);
   });
 
   it('navigates between pages', async () => {
     renderApp();
-    fireEvent.click(screen.getByText('Settings'));
+    fireEvent.click(screen.getByText('nav.settings'));
 
     await waitFor(() => {
       expect(screen.getByTestId('settings-page')).toBeDefined();

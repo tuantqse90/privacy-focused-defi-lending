@@ -1,0 +1,46 @@
+{
+  "title": "担保入金",
+  "description": "プライベートノートに資産を入金します。ZK証明を使用してアイデンティティと金額が隠されます。",
+  "howItWorks": {
+    "title": "入金の仕組み",
+    "step1": "資産（WETHまたはUSDC）と固定額面を選択します",
+    "step2": "トークンの所有を証明するZK証明がクライアント側で生成されます",
+    "step3": "トークンがPrivacyVaultスマートコントラクトに送信されます",
+    "step4": "プライベートノートが作成されます — あなただけが閲覧可能です"
+  },
+  "info": {
+    "privacyTitle": "プライバシー",
+    "privacyDesc": "ZK証明によりオンチェーンでアイデンティティと金額が隠されます",
+    "custodyTitle": "ノンカストディアル",
+    "custodyDesc": "秘密鍵のみで入金した資金にアクセスできます",
+    "anonymityTitle": "匿名セット",
+    "anonymityDesc": "固定額面により他のユーザーと混合してプライバシーが最大化されます"
+  },
+  "tip": "最も強力なプライバシーのために固定額面（0.1 / 1 / 10 / 100 ETH）を使用してください。カスタム金額はより小さい匿名セットになります。",
+  "tipLabel": "ヒント:",
+  "form": {
+    "walletBalance": "ウォレット残高:",
+    "customAmount": "またはカスタム金額を入力",
+    "protocol": "プロトコル",
+    "generatingProof": "ZK証明を生成中",
+    "submittingTx": "トランザクションを送信中",
+    "confirmingOnChain": "オンチェーンで確認中",
+    "submit": "入金",
+    "connectFirst": "まず接続してください"
+  },
+  "proof": {
+    "preparing": "入力を準備中...",
+    "generating": "ZK証明を生成中...",
+    "complete": "証明完了",
+    "remaining": "残り約{{seconds}}秒"
+  },
+  "validation": {
+    "amountRequired": "金額は0より大きくなければなりません",
+    "invalidAmount": "無効な金額"
+  },
+  "toast": {
+    "confirmed": "入金がオンチェーンで確認されました",
+    "submitted": "トランザクション送信済み — 確認待ち...",
+    "failed": "入金失敗"
+  }
+}
