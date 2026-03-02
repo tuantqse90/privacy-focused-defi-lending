@@ -217,35 +217,35 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Download Solidity coverage
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: solidity-coverage
           path: coverage/solidity
         continue-on-error: true
 
       - name: Download Indexer coverage
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: coverage-indexer
           path: coverage/indexer
         continue-on-error: true
 
       - name: Download Relayer coverage
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: coverage-relayer
           path: coverage/relayer
         continue-on-error: true
 
       - name: Download Liquidation Bot coverage
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: coverage-liquidation_bot
           path: coverage/liquidation_bot
         continue-on-error: true
 
       - name: Download TypeScript coverage
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: coverage-typescript
           path: coverage/typescript
@@ -514,7 +514,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Download all test results
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: test-results-*
           merge-multiple: true
