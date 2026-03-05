@@ -36,7 +36,7 @@
     "@privacy-defi/core": "workspace:*",
     "@privacy-defi/circuits": "workspace:*",
     "@privacy-defi/relayer-client": "workspace:*",
-    "viem": "^2.0.0"
+    "viem": "^2.47.0"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^1.0.0",
