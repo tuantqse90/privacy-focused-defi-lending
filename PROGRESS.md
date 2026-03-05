@@ -62,6 +62,7 @@ ShadowLend is live on Monad mainnet (chain 143) with 15 deployed contracts, full
 - **a11y testing**: axe-core integration, 7 accessibility tests, fixed heading order + nav landmark issues
 - **PROGRESS.md consolidation**: Archived 2365-line history, created concise index
 - **Operational runbooks**: Pause/upgrade vault, add adapter, monitor gas
+- **CurvanceAdapter**: Full ILendingAdapter implementation for Curvance protocol (ERC-4626 cToken/dToken + MarketManager), ICurvance interface, MockCurvance, 22 unit tests
 
 ## Architecture
 
@@ -83,5 +84,7 @@ See `deployments/monad-mainnet-latest.json` for all 15 contract addresses.
 ## Pending
 
 - [ ] Faucet MON for deployer wallet, rerun full testnet suite
+- [ ] TownSquareAdapter: Hub-and-spoke cross-chain adapter (addresses researched, implementation pending)
+- [ ] Deploy CurvanceAdapter to Monad mainnet + register on vault (protocol ID 1)
 - [ ] TODO-7: Multi-collateral support (post-launch)
 - [ ] Shamir threshold liquidation keys (upgrade from single ECIES keypair)
