@@ -4,9 +4,9 @@ import { render, screen, fireEvent, act } from '@testing-library/react';
 import React from 'react';
 import { ToastProvider, useToast } from '../../src/context/ToastContext.js';
 
-function ToastTrigger({ message, variant }: { message: string; variant?: 'success' | 'error' | 'info' }) {
+function ToastTrigger({ message, variant, txHash }: { message: string; variant?: 'success' | 'error' | 'info'; txHash?: string }) {
   const { showToast } = useToast();
-  return <button data-testid="trigger" onClick={() => showToast(message, variant)}>Show</button>;
+  return <button data-testid="trigger" onClick={() => showToast(message, variant, txHash ? { txHash } : undefined)}>Show</button>;
 }
 
 function renderWithToast(ui: React.ReactElement) {
@@ -60,5 +60,27 @@ describe('Toast', () => {
     fireEvent.click(screen.getByTestId('trigger'));
     const toasts = screen.getAllByTestId('toast');
     expect(toasts.length).toBe(2);
+  });
+
+  it('renders tx hash link when txHash provided', () => {
+    renderWithToast(<ToastTrigger message="Confirmed" variant="success" txHash="0xabc123" />);
+    fireEvent.click(screen.getByTestId('trigger'));
+    const link = screen.getByTestId('toast-tx-link');
+    expect(link.tagName).toBe('A');
+    expect(link.getAttribute('href')).toBe('https://explorer.monad.xyz/tx/0xabc123');
+    expect(link.getAttribute('target')).toBe('_blank');
+  });
+
+  it('does not render tx link when no txHash', () => {
+    renderWithToast(<ToastTrigger message="No hash" variant="success" />);
+    fireEvent.click(screen.getByTestId('trigger'));
+    expect(screen.queryByTestId('toast-tx-link')).toBeNull();
+  });
+
+  it('tx link text contains "View tx"', () => {
+    renderWithToast(<ToastTrigger message="Done" variant="success" txHash="0xdef456" />);
+    fireEvent.click(screen.getByTestId('trigger'));
+    const link = screen.getByTestId('toast-tx-link');
+    expect(link.textContent).toContain('View tx');
   });
 });

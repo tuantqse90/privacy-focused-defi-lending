@@ -39,7 +39,7 @@ export function BorrowForm() {
     if (step === 'confirmed' && txHash && toastedTxRef.current !== txHash) {
       toastedTxRef.current = txHash;
       addTx({ type: 'borrow', txHash, timestamp: Date.now(), status: 'confirmed' });
-      showToast(t('borrow:toast.confirmed'), 'success');
+      showToast(t('borrow:toast.confirmed'), 'success', { txHash });
     }
   }, [step, txHash, addTx, showToast, t]);
 

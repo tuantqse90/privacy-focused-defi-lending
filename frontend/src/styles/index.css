@@ -88,3 +88,9 @@
   width: 4rem;
   vertical-align: middle;
 }
+
+/* Touch-friendly targets for mobile */
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}

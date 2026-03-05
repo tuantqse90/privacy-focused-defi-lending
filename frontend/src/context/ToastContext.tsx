@@ -13,10 +13,11 @@ export interface ToastItem {
   message: string;
   variant: ToastVariant;
   action?: ToastAction;
+  txHash?: string;
 }
 
 interface ToastContextValue {
-  showToast: (message: string, variant?: ToastVariant, options?: { action?: ToastAction; duration?: number }) => void;
+  showToast: (message: string, variant?: ToastVariant, options?: { action?: ToastAction; duration?: number; txHash?: string }) => void;
 }
 
 const ToastContext = createContext<ToastContextValue | null>(null);
@@ -30,9 +31,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const showToast = useCallback(
-    (message: string, variant: ToastVariant = 'info', options?: { action?: ToastAction; duration?: number }) => {
+    (message: string, variant: ToastVariant = 'info', options?: { action?: ToastAction; duration?: number; txHash?: string }) => {
       const id = ++idRef.current;
-      setToasts((prev) => [...prev, { id, message, variant, action: options?.action }]);
+      setToasts((prev) => [...prev, { id, message, variant, action: options?.action, txHash: options?.txHash }]);
       setTimeout(() => dismiss(id), options?.duration ?? 4000);
     },
     [dismiss],

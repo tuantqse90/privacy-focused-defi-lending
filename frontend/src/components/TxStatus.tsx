@@ -1,5 +1,5 @@
 import React from 'react';
-import { shortenHex } from '../utils/format.js';
+import { shortenHex, getExplorerTxUrl } from '../utils/format.js';
 
 export interface TxStatusProps {
   txHash: string;
@@ -18,7 +18,15 @@ export function TxStatus({ txHash, status }: TxStatusProps) {
       className={`inline-flex gap-2 px-3 py-1.5 rounded-lg text-xs font-mono mt-2 ${STATUS_STYLES[status] ?? STATUS_STYLES.pending}`}
       data-testid="tx-status"
     >
-      <span>{shortenHex(txHash)}</span>
+      <a
+        href={getExplorerTxUrl(txHash)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="hover:underline"
+        data-testid="tx-status-link"
+      >
+        {shortenHex(txHash)}
+      </a>
       <span>{status}</span>
     </div>
   );

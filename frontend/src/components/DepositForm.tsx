@@ -66,7 +66,7 @@ export function DepositForm() {
     if (step === 'confirmed' && txHash && toastedTxRef.current !== txHash) {
       toastedTxRef.current = txHash;
       addTx({ type: 'deposit', txHash, timestamp: Date.now(), status: 'confirmed' });
-      showToast(t('deposit:toast.confirmed'), 'success');
+      showToast(t('deposit:toast.confirmed'), 'success', { txHash });
     }
   }, [step, txHash, addTx, showToast, t]);
 

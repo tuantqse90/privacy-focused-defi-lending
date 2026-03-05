@@ -46,9 +46,9 @@ describe('App', () => {
     });
   });
 
-  it('shows connect form on dashboard when not connected', () => {
+  it('shows landing page on dashboard when not connected', () => {
     renderApp();
-    expect(screen.getByTestId('connect-form')).toBeDefined();
+    expect(screen.getByTestId('landing-page')).toBeDefined();
   });
 
   it('shows wallet connect button in header', () => {

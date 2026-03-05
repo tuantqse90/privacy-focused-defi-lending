@@ -37,7 +37,7 @@ export function WithdrawForm() {
     if (step === 'confirmed' && txHash && toastedTxRef.current !== txHash) {
       toastedTxRef.current = txHash;
       addTx({ type: 'withdraw', txHash, timestamp: Date.now(), status: 'confirmed' });
-      showToast(t('withdraw:toast.confirmed'), 'success');
+      showToast(t('withdraw:toast.confirmed'), 'success', { txHash });
     }
   }, [step, txHash, addTx, showToast, t]);
 

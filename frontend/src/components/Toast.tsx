@@ -1,5 +1,6 @@
 import React from 'react';
 import type { ToastItem } from '../context/ToastContext.js';
+import { getExplorerTxUrl } from '../utils/format.js';
 
 const VARIANT_BORDER: Record<string, string> = {
   success: 'border-l-monad-success',
@@ -23,6 +24,17 @@ export function Toast({ toast, onDismiss }: ToastProps) {
       role="alert"
     >
       <span className="flex-1">{toast.message}</span>
+      {toast.txHash && (
+        <a
+          href={getExplorerTxUrl(toast.txHash)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="shrink-0 text-xs font-medium text-monad-purple hover:text-monad-cyan transition-colors"
+          data-testid="toast-tx-link"
+        >
+          View tx &rarr;
+        </a>
+      )}
       {toast.action && (
         <button
           className="shrink-0 px-2 py-0.5 rounded text-xs font-medium text-monad-purple border border-monad-purple/30 hover:bg-monad-purple/10 transition-colors"

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { shortenHex } from '../utils/format.js';
+import { shortenHex, getExplorerTxUrl } from '../utils/format.js';
 
 interface EventEntry {
   id: string;
@@ -31,7 +31,7 @@ const EventRow = React.memo(function EventRow({ event }: { event: EventEntry }) 
       <td className="px-3 py-2 border-b border-monad-border font-mono text-xs">{shortenHex(event.commitment ?? event.nullifier ?? '—')}</td>
       <td className="px-3 py-2 border-b border-monad-border font-mono text-xs">
         <a
-          href={`https://explorer.monad.xyz/tx/${event.txHash}`}
+          href={getExplorerTxUrl(event.txHash)}
           target="_blank"
           rel="noopener noreferrer"
           className="text-monad-purple hover:text-monad-cyan transition-colors"
@@ -52,7 +52,7 @@ export function EventsTable({ events }: { events: EventEntry[] }) {
 
   return (
     <div className="overflow-x-auto my-2" data-testid="events-table">
-      <table className="w-full border-collapse">
+      <table className="w-full border-collapse min-w-[600px]">
         <thead>
           <tr>
             <th className="text-left px-3 py-2 text-sm text-monad-muted font-medium border-b border-monad-border whitespace-nowrap">{t('events.block')}</th>

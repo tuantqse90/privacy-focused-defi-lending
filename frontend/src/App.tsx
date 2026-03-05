@@ -5,6 +5,7 @@ import { useAppStore } from './store/useAppStore.js';
 import { ToastProvider } from './context/ToastContext.js';
 import { Spinner } from './components/Spinner.js';
 import { OnboardingOverlay } from './components/onboarding/OnboardingOverlay.js';
+import { InstallPrompt } from './components/InstallPrompt.js';
 import { loadLanguageBundle } from './i18n/index.js';
 import { useAnalytics } from './hooks/useAnalytics.js';
 
@@ -88,6 +89,7 @@ export function App() {
           <PageRouter />
         </Suspense>
       </Layout>
+      <InstallPrompt />
     </ToastProvider>
   );
 }

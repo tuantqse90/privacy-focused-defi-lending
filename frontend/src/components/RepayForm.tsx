@@ -39,7 +39,7 @@ export function RepayForm() {
     if (step === 'confirmed' && txHash && toastedTxRef.current !== txHash) {
       toastedTxRef.current = txHash;
       addTx({ type: 'repay', txHash, timestamp: Date.now(), status: 'confirmed' });
-      showToast(t('repay:toast.confirmed'), 'success');
+      showToast(t('repay:toast.confirmed'), 'success', { txHash });
     }
   }, [step, txHash, addTx, showToast, t]);
 

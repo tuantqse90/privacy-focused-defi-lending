@@ -5,7 +5,7 @@ import { useNotes, useAnonymitySet, usePrivacyClient } from '@privacy-defi/react
 import { NotesList } from '../components/NotesList.js';
 import { NoteDetailPanel } from '../components/NoteDetailPanel.js';
 import { AnonymityIndicator } from '../components/AnonymityIndicator.js';
-import { ConnectForm } from '../components/ConnectForm.js';
+import { LandingPage } from './LandingPage.js';
 import { TokenBalance } from '../components/TokenBalance.js';
 import { TxHistoryList } from '../components/TxHistoryList.js';
 import { useAppStore } from '../store/useAppStore.js';
@@ -13,6 +13,7 @@ import { useTxHistory } from '../hooks/useTxHistory.js';
 import { formatAmount } from '../utils/format.js';
 import { EmptyDashboard } from '../components/EmptyDashboard.js';
 import { InfoTooltip } from '../components/InfoTooltip.js';
+import { SkeletonKPICard, SkeletonTable } from '../components/Skeleton.js';
 import { TOOLTIPS } from '../content/tooltips.js';
 
 const WETH_ADDRESS = '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2' as `0x${string}`;
@@ -54,17 +55,22 @@ export function DashboardPage() {
   }, [secretKey, syncAndRefresh]);
 
   if (!walletAddress || !secretKey) {
-    return <ConnectForm />;
+    return <LandingPage />;
   }
 
   if (isLoading) {
     return (
       <div data-testid="dashboard-loading">
         <h2 className="text-2xl font-semibold mb-4">{t('dashboard:title')}</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="glass-card p-5"><div className="skeleton skeleton-text" /></div>
-          ))}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <SkeletonKPICard />
+          <SkeletonKPICard />
+          <SkeletonKPICard />
+          <SkeletonKPICard />
+        </div>
+        <SkeletonTable rows={3} cols={5} />
+        <div className="mt-6">
+          <SkeletonTable rows={3} cols={4} />
         </div>
       </div>
     );

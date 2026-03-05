@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { formatAmount, formatAddress, shortenHex, parseAmount } from '../../src/utils/format.js';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { formatAmount, formatAddress, shortenHex, parseAmount, getExplorerTxUrl, timeAgo } from '../../src/utils/format.js';
 
 describe('formatAmount', () => {
   it('formats whole numbers', () => {
@@ -47,5 +47,43 @@ describe('parseAmount', () => {
 describe('shortenHex', () => {
   it('shortens long hex strings', () => {
     expect(shortenHex('0xabcdef1234567890abcdef1234567890abcdef12')).toBe('0xabcdef...cdef12');
+  });
+});
+
+describe('getExplorerTxUrl', () => {
+  it('builds correct Monad explorer URL', () => {
+    expect(getExplorerTxUrl('0xabc123')).toBe('https://explorer.monad.xyz/tx/0xabc123');
+  });
+
+  it('handles full tx hash', () => {
+    const hash = '0x' + 'ab'.repeat(32);
+    expect(getExplorerTxUrl(hash)).toBe(`https://explorer.monad.xyz/tx/${hash}`);
+  });
+});
+
+describe('timeAgo', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-03-04T12:00:00Z'));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('returns "just now" for recent timestamps', () => {
+    expect(timeAgo(Date.now() - 30_000)).toBe('just now');
+  });
+
+  it('returns minutes ago', () => {
+    expect(timeAgo(Date.now() - 5 * 60_000)).toBe('5m ago');
+  });
+
+  it('returns hours ago', () => {
+    expect(timeAgo(Date.now() - 2 * 3600_000)).toBe('2h ago');
+  });
+
+  it('returns days ago', () => {
+    expect(timeAgo(Date.now() - 3 * 86400_000)).toBe('3d ago');
   });
 });

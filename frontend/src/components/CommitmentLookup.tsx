@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { shortenHex } from '../utils/format.js';
+import { shortenHex, getExplorerTxUrl } from '../utils/format.js';
 
 interface CommitmentResult {
   commitment: string;
@@ -87,7 +87,7 @@ export function CommitmentLookup({ onSearch }: Props) {
                 label: t('lookup.txHash'),
                 value: (
                   <a
-                    href={`https://explorer.monad.xyz/tx/${result.txHash}`}
+                    href={getExplorerTxUrl(result.txHash)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-monad-purple hover:text-monad-cyan transition-colors"

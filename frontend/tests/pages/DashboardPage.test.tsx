@@ -20,9 +20,9 @@ describe('DashboardPage', () => {
     });
   });
 
-  it('shows connect form when not connected', () => {
+  it('shows landing page when not connected', () => {
     renderWithProviders(<DashboardPage />);
-    expect(screen.getByTestId('connect-form')).toBeDefined();
+    expect(screen.getByTestId('landing-page')).toBeDefined();
   });
 
   it('shows dashboard when connected', async () => {
